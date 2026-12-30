@@ -8,6 +8,8 @@ To explore the first timing study offline, open [index.html](output/cutline-hugg
 
 The [model archive](https://huggingface.co/kamikaz1k/cutline) and [historical predictions](https://huggingface.co/datasets/kamikaz1k/cutline-predictions) require separate access. The [local demo guide](docs/LOCAL_DEMOS.md) covers private playback and research dashboards. Paths under `artifacts/` and `models/` generally refer to files generated on the research machine. Recordings, signing credentials and private listening pages are excluded from Git.
 
+[Restore models and saved comparisons](backups/README.md) · [Check for private data before sharing](backups/README.md#before-sharing)
+
 ## Results
 
 **[Phone choices](docs/PHONE_VALIDATION.md)** · [Listening tradeoffs](docs/LOCAL_DEMOS.md#dashboard) · [One-page PDF](output/pdf/cutline-listening-choices.pdf) · [Compare on your phone](docs/LOCAL_DEMOS.md#dashboard) · [Listen blind](docs/LOCAL_DEMOS.md#blind-listening) · [Replay the validation](docs/PHONE_REPLAY.md) · [Earlybird distillation](docs/EARLYBIRD_DISTILL.md) · [Protocol](docs/EARLYBIRD_DISTILL_PROTOCOL.md)
@@ -31,10 +33,10 @@ With the first sound allowed and 10 ms mute precision, checking every 20 ms reac
 On your phone, open the [Cutline dashboard](docs/LOCAL_DEMOS.md#dashboard) with Tailscale. Pick a delay and tap a group below the dots to highlight gains or losses. **Settings** changes the comparison, alert limits and cut precision.
 
 - [Playback](docs/LOCAL_DEMOS.md#dashboard) shows the continuous recording and shifted clips.
-- [Training](docs/LOCAL_DEMOS.md#dashboard) compares the four smaller Nemotrons at three delays and three alert settings. The [private mix](docs/LOCAL_DEMOS.md#depth-comparison) switches models at the same time in the recording. It contains explicit language. [Restart listening](scripts/depth_listen.command) or use the [offline player](artifacts/detection/depth/listen.html). The dashboard also retains all five Earlybird runs and the earlier 24-layer training charts.
+- [Training](docs/LOCAL_DEMOS.md#dashboard) compares the four smaller Nemotrons at three delays and three alert settings. The [private mix](docs/LOCAL_DEMOS.md#depth-comparison) switches models at the same time in the recording. It contains explicit language. [Restart listening](scripts/depth_listen.command) or open `artifacts/detection/depth/listen.html` on the research Mac. The dashboard also retains all five Earlybird runs and the earlier 24-layer training charts.
 - [Archive](docs/LOCAL_DEMOS.md#dashboard) compares nine detector settings at the original 20 ms cut precision. Switch between on-time mutes, full mutes and fully audible words. The six earlier studies appear below the chart.
 - [Ideas](docs/LOCAL_DEMOS.md#dashboard) lists proposed experiments in priority order. Open an entry for the test and decision rule.
-- [Offline snapshot](artifacts/detection/cadence20/dashboard.html) opens on the Mac. [Restart the dashboard](scripts/monitor_podcast.command) to make the latest version available on your phone.
+- The local snapshot is at `artifacts/detection/cadence20/dashboard.html` on the research Mac. [Restart the dashboard](scripts/monitor_podcast.command) to make the latest version available on your phone.
 
 Tap **Listen** for a [private comparison](docs/LOCAL_DEMOS.md#cadence) at the selected delay, precision and alert setting. The audio reference is always the prior leader. The 51-second player and eight blind A/B excerpts contain explicit speech. The Mac [launcher](scripts/cadence20.command) restarts the private page. An [audio-free comparison](output/cutline-huggingface/space/index.html) is available separately.
 
@@ -42,15 +44,15 @@ Tap **Listen** for a [private comparison](docs/LOCAL_DEMOS.md#cadence) at the se
 
 Updating all 24 speech layers improved on the frozen encoder at 100, 250 and 500 ms. The main settings missed the previous best at all three delays. At 250 ms a second preset covered 582 of 938 words on time against 589, with 22 / 8 ordinary and similar false alerts against 31 / 15. A separate 10 ms editing check reached 597 against 589. On an uninterrupted subset it covered 54 of 116 against 59 and made one more ordinary false alert. Keep Direct as the 250 ms reference.
 
-On the phone, choose **250 ms** and **Previous matched** under **Tuned alerts**. Switch between **Prior** and **Tuned** to compare the original 20 ms editing rule. The separate [offline review](artifacts/detection/nemotron-finetune/review/index.html) on the Mac includes the 10 ms version on 12 deliberately selected disagreements. Both contain explicit speech.
+On the phone, choose **250 ms** and **Previous matched** under **Tuned alerts**. Switch between **Prior** and **Tuned** to compare the original 20 ms editing rule. The separate [offline review](docs/NEMOTRON_FINETUNE_REPLAY.md#inspect-selected-disagreements-locally) on the Mac includes the 10 ms version on 12 deliberately selected disagreements. Both contain explicit speech.
 
 **[Second classifier on Modal](docs/EARLYBIRD_RECOVERY.md)** · [Listen on Tailscale](docs/LOCAL_DEMOS.md#recovery) · [Training speed and cost](docs/EARLYBIRD_MODAL.md) · [Features](docs/EARLYBIRD_FEATURES.md) · [Run a local WAV](docs/EARLYBIRD_RECOVERY_REPLAY.md)
 
 Compare the original audio, adaptive Earlybird, Earlybird with a second classifier, and Nemotron at 100, 250 and 500 ms. The phone player uses a rendered 51-second mix of real podcast excerpts with explicit speech. The [Mac launcher](scripts/earlybird_recovery.command) restarts the read-only player.
 
-**[Local Earlybird experiment](docs/EARLYBIRD_LOCAL.md)** · [Measurements](docs/EARLYBIRD_LOCAL_TABLES.md) · [Private listening comparison](docs/LOCAL_DEMOS.md#earlybird) · [Mac detector](artifacts/detection/earlybird-pilot/cutline-earlybird.zip)
+**[Local Earlybird experiment](docs/EARLYBIRD_LOCAL.md)** · [Measurements](docs/EARLYBIRD_LOCAL_TABLES.md) · [Private listening comparison](docs/LOCAL_DEMOS.md#earlybird) · [Mac detector instructions](docs/EARLYBIRD_LOCAL_REPLAY.md)
 
-The Earlybird experiment runs independently of the iPhone app. In the [offline podcast mix](artifacts/detection/earlybird-pilot/listen/index.html), compare the original audio, Nemotron, Earlybird and an adaptive version that can extend the mute. Use **Loop clip** to repeat a passage while switching methods. The recording includes explicit speech.
+The Earlybird experiment runs independently of the iPhone app. In the local podcast mix at `artifacts/detection/earlybird-pilot/listen/index.html`, compare the original audio, Nemotron, Earlybird and an adaptive version that can extend the mute. Use **Loop clip** to repeat a passage while switching methods. The recording includes explicit speech.
 
 **[Cutline Pods for iPhone](podcasts/README.md)** · [Xcode project](podcasts/CutlinePods.xcodeproj) · [Install on the paired iPhone](podcasts/Scripts/Install.command)
 
@@ -70,7 +72,9 @@ On 10,610 podcast clips, a 4-bit Nemotron streaming encoder and a small classifi
 
 The 500 ms figure is an alert deadline from word onset and, in the edit simulation, an actual playback buffer. Past context is separate. On the same 4-bit alerts, 11 arrived by 250 ms and the shorter playback queue could cover 10 words fully. When the first sound may pass and everything after it must be hidden, the [estimated count](docs/DETECTION_FIRST_SOUND.md) rises to **387/938 at 250 ms**. Results depend strongly on automatic phoneme times. In the newly passing single-target clips with one beep, an offline recognizer still identified 6 of 173 previously recognized /f/ words and 51 of 155 other words. Human listening remains untested. A player with decoded recordings can work ahead. Live speech cannot supply those future samples.
 
-[Try a recording](docs/DETECTION.md) · [Live monitor over Tailscale](docs/LOCAL_DEMOS.md#dashboard) · [Saved results](artifacts/matchbox/Cutline-progress.html) · [Protocol](docs/DETECTION_PROTOCOL.md) · [Standalone small CPU detectors](artifacts/detection/Cutline-small.zip)
+[Try a recording](docs/DETECTION.md) · [Live monitor over Tailscale](docs/LOCAL_DEMOS.md#dashboard) · [Saved results](docs/DETECTION_RESULTS.md) · [Protocol](docs/DETECTION_PROTOCOL.md) · [Local detector setup](docs/DETECTION.md#environments-and-local-copies)
+
+These commands use the research environment and a local audio fixture. Supply a WAV you have permission to use if the fixture is absent.
 
 ```sh
 ./scripts/detect.sh balanced apple/Assets/Example.wav
@@ -78,13 +82,15 @@ The 500 ms figure is an alert deadline from word onset and, in the edit simulati
 ./scripts/detect.sh student apple/Assets/Example.wav
 ```
 
-These commands return word alerts for a synthetic clip with explicit language. [Listen to the original](apple/Assets/Example.wav), the [4-bit acoustic filter](artifacts/detection/Example-500-staged.wav) or the [version with a spelling check](artifacts/detection/Example-500-stagedtext.wav). All can contain explicit speech. The [rendering instructions](docs/DETECTION.md#check-a-500-ms-edit) cover filtering another WAV. All models and retained speech are for local research.
+The local example is a synthetic clip with explicit language. The two filtered versions in `artifacts/detection/` are `Example-500-staged.wav` and `Example-500-stagedtext.wav`. The latter adds a spelling check. All three can contain explicit speech. The [rendering instructions](docs/DETECTION.md#check-a-500-ms-edit) cover filtering another WAV.
 
 ## Earlier podcast masking experiment
 
 The 74,118-parameter MatchboxNet covered 269 of 938 marked words at 500 ms on unseen podcast clips. The original covered 38. Random clean podcast clips had 1.55 false cuts per hour with the newer build. Most marked words still had some audio exposed. Both listening examples contain explicit speech.
 
-[Results and limitations](docs/PODCAST_RESULTS.md) · [Saved dashboard](artifacts/matchbox/Cutline-progress.html) · [iPhone project](artifacts/matchbox/Cutline-Podcasts.zip) · [Original example](artifacts/matchbox/Cutline-Podcasts/Assets/Example.wav) · [Filtered example](artifacts/matchbox/naturalvoices/native/Filtered.wav)
+[Results and limitations](docs/PODCAST_RESULTS.md) · [Local dashboard](docs/LOCAL_DEMOS.md#dashboard) · [iPhone build and playback](docs/PODCAST_RESULTS.md#core-ml-and-iphone-checks)
+
+On the research Mac, `artifacts/matchbox/` contains the saved `Cutline-progress.html` dashboard, `Cutline-Podcasts.zip` project and the listening pair in `Cutline-Podcasts/Assets/Example.wav` and `naturalvoices/native/Filtered.wav`.
 
 The [podcast training guide](docs/PODCAST.md) covers the retained local data, GPU memory limits, new MatchboxNet fine-tunes and separate iPhone build. [Open the training monitor](scripts/monitor_podcast.command) to follow batch and epoch progress on the Mac or phone. [Scoring rules](docs/PODCAST_PROTOCOL.md) and the [overlap audit](docs/PODCAST_SPLIT_AUDIT.md) describe how real speech is split and counted.
 

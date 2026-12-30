@@ -151,7 +151,15 @@ $cpu -B -m scripts.student_stream_check --check
 
 ## E02 stages
 
+Primary results and the dashboard remain available offline. To replay all ten historical classifiers after cleanup, restore the 14 secondary score arrays first. Use a signed-in environment with `huggingface_hub` and access to the [private archive](../backups/README.md).
+
+```sh
+HF_HUB_OFFLINE=0 python3 scripts/restore_cutline.py predictions --prefix artifacts/detection/student --restore
+```
+
 Run the following only to revalidate the training cache. These steps do inference and verify arrays. The payload is reproducible from the training split alone.
+
+If the original front-end receipts remain after [cache cleanup](../backups/README.md), run `$mlx -B scripts/restore_cutline.py front --restore` first. It rebuilds missing arrays in scratch space and checks them against the archived hashes. A fresh run without those receipts can start directly with the commands below.
 
 ```sh
 $cpu -B -m detection.student.original

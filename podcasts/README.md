@@ -2,6 +2,8 @@
 
 Cutline Pods is a standalone iPhone podcast player for testing listening and filter controls. It runs on iOS 18 or later. The device build uses your local signing settings. It leaves the Cutline lab app and web demo intact.
 
+The research build uses local listening fixtures and device weights. A fresh checkout excludes recordings, reference marks, device IDs and signing settings. See the [recovery guide](../backups/README.md) for the two Metal exports, and the [listening check](#listening-check) for rebuilding the mix from the retained corpus.
+
 ## Choosing a setting
 
 Open **Discover → Detector results**. Choose a delay and tap the button at the bottom to use its leading detector. For podcast coverage, start with **Nemotron · 500 ms**. For the new fine-tune, try **Tuned 20 ms · 250 ms**. [The model guide](Tuned.md) explains the sound checks, text fallback and recorded results.
@@ -47,11 +49,11 @@ See [protocol and paired results](Comparison.md) for the evaluation, the differe
 
 The app streams direct HTTPS files using byte ranges. It keeps the header and up to seven further 384 KiB compressed pages in memory. The player caches up to 25 original 400 ms blocks for in-place handoffs. It queues four filtered blocks at 1× and eight at 2×. One decoder and one HTTP connection manager serve the entire run between seeks. Playback uses stereo audio at 48 kHz, or a native 16 kHz for low-rate fixtures. Only the analysis copy is reduced to mono. After a seek, earlier context is decoded and discarded before playback. Deep MP3 seeks can be approximate. Servers without range support, unstable enclosures and unsupported formats may require manually selecting Original. The separate clip comparison has a 12 MiB compressed download limit and a 60-second deadline.
 
-This is a research filter. Explicit speech can get through, and clean speech can be removed. The app uses no microphone or external transcription service. Podcast audio and recognized words stay on the device. See the [model credits](App/Resources/ResearchCredits.txt) and [recording credits](App/Resources/PodcastSources.txt). Keep this build for private noncommercial research.
+This is a research filter. Explicit speech can get through, and clean speech can be removed. The app uses no microphone or external transcription service. Podcast audio and recognized words stay on the device. See the [model credits](App/Resources/ResearchCredits.txt) and local recording credits in `App/Resources/PodcastSources.txt`. Keep this build for private noncommercial research.
 
 ## Listening check
 
-The bundled mix uses recordings tagged CC BY in NaturalVoices. [The builder](Scripts/build-listening-mix.py) verifies the original WAV hashes and license tags, applies gain and short fades, and inserts short gaps between unrelated clips. It selects no recordings by detector scores. The app includes a copy of the [reference marks](Tests/PodcastMix.labels.json) solely for scoring and display. The two recognizers and the filter renderer never receive the marks. To rebuild from the retained local corpus, run `python3 podcasts/Scripts/build-listening-mix.py` from the project root.
+The bundled mix uses recordings tagged CC BY in NaturalVoices. [The builder](Scripts/build-listening-mix.py) verifies the original WAV hashes and license tags, applies gain and short fades, and inserts short gaps between unrelated clips. It selects no recordings by detector scores. The app includes a copy of the reference marks in `Tests/PodcastMix.labels.json` solely for scoring and display. The two recognizers and the filter renderer never receive the marks. To rebuild from the retained local corpus, run `python3 podcasts/Scripts/build-listening-mix.py` from the project root.
 
 ### Build 6 on iPhone 17 Pro
 

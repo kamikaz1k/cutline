@@ -40,6 +40,13 @@ The first two commands replay all preselected configurations with their existing
 
 ## Recreate missing feature or decision caches
 
+To recover the original arrays after cleanup, use the [local restore tool](../backups/README.md). The first command unpacks both training views and the probe's training array. The second rebuilds the two evaluation arrays from retained feature shards. Both check the original hashes before installing a file.
+
+```sh
+PYTHONPATH=.:.phonemeenv:src "$T" -B scripts/restore_cutline.py packed --restore
+PYTHONPATH=.:.phonemeenv:src "$T" -B scripts/restore_cutline.py probe --restore
+```
+
 These commands describe the data dependencies and the order used in the experiment. Run in a separate experiment directory when changing code, checkpoints or inputs. The locks are checked before scoring. The training inputs and reference sets are described in [the local pilot](EARLYBIRD_LOCAL_REPLAY.md). Feature files contain private speech information. The local-only reference metadata includes manually curated exclusions and recording or speaker links.
 
 ```sh

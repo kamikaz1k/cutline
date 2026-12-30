@@ -16,6 +16,8 @@ M=../lfm-audio-inference-lab/.venv/bin/python
 
 ### Verify or rebuild the feature cache
 
+For the original training views after cleanup, run `"$T" -B scripts/restore_cutline.py packed --restore` first. The [retained feature packs](../backups/README.md) contain the exact arrays for both views and the training layer probe. This step uses the local CPU and Zstandard.
+
 ```sh
 nice -n 12 "$T" -Bu -m detection.bird_data
 nice -n 12 .earlybirdenv/bin/python -Bu -m detection.bird_reference

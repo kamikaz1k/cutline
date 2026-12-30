@@ -1,0 +1,49 @@
+{
+ "dataset": {
+  "bytes": 21533092254,
+  "content_bytes": 21532876543,
+  "content_files": 1198,
+  "files": 1200,
+  "history_commits_checked": 26,
+  "id": "kamikaz1k/cutline-predictions",
+  "manifest_sha256": "0f1d3fa8af311439bf456d17d72cb6fa14991312a7d24953ba2245111fb10f73",
+  "private_at_verification": true,
+  "revision": "d6e23fa2c0ccc74402362b8fab8c1692f76a9234",
+  "url": "https://huggingface.co/datasets/kamikaz1k/cutline-predictions",
+  "verification": "SHA-256 after a fresh download of every project file at the pinned revision",
+  "verified": "2026-12-30T06:37:52+00:00"
+ },
+ "model": {
+  "bytes": 18513382923,
+  "content_bytes": 18513295445,
+  "content_files": 474,
+  "files": 476,
+  "history_commits_checked": 18,
+  "id": "kamikaz1k/cutline",
+  "manifest_sha256": "9209e405ecac41f9f36eca6852a5ef1597f0116dce83cf5f0575f0a58ce76588",
+  "private_at_verification": true,
+  "revision": "50a1a93836a0a46caadabc3367d2aa4c103e31f5",
+  "url": "https://huggingface.co/kamikaz1k/cutline",
+  "verification": "SHA-256 after a fresh download of every project file at the pinned revision",
+  "verified": "2026-12-30T06:51:08+00:00"
+ },
+ "space": {
+  "bytes": 99391,
+  "files": 6,
+  "history_commits_checked": 2,
+  "id": "kamikaz1k/cutline",
+  "private_at_verification": true,
+  "revision": "ecd375db497838ec23624ed8cd13787f8a833468",
+  "space_sha256": {
+   "METHODS.md": "1a1dac558569b7286e06a2ef2658071f051a4f4ae6710ee2a23283370f8e9921",
+   "README.md": "b3d345722fa961beda1e90b97063c972c7cfd62f69237296e511d6872ba43d5c",
+   "aggregate.csv": "22529250cae94a486bfb84319e577cb32e645c8c4a1e366a40d2760d9481ca35",
+   "checks.csv": "4bc7e15d597a9b915beb115d853cc0af7f16b3c212f68810612dd9ac53768aff",
+   "index.html": "5ca178f0c5a1a07bd14ab76f116dc6dac6fea12c82618aacaaf6eebfc64aaa4b",
+   "metric.py": "0d738c7477311e0eb0476675867b8f56945b71244931b29d8f14122c7856cd2e"
+  },
+  "url": "https://huggingface.co/spaces/kamikaz1k/cutline",
+  "verification": "SHA-256 after a fresh download of every project file at the pinned revision",
+  "verified": "2026-12-30T05:41:13+00:00"
+ }
+}

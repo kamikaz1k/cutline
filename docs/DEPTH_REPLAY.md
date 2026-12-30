@@ -4,7 +4,7 @@
 
 ## What is saved
 
-The experiment artifacts are local. The Mac also uses a sibling MLX environment for inference. Paths below are relative to the project root. Keep the earlier cadence, teacher, podcast and fresh-speech data alongside this run.
+The Mac retains the inputs, weights, reports and primary test scores. The [recovery guide](../backups/README.md) covers the archived scores. The Mac uses a sibling MLX environment for inference. Paths below are relative to the project root. Keep the earlier cadence, teacher, podcast and fresh-speech data alongside this run.
 
 | Item | Location |
 | --- | --- |
@@ -14,7 +14,7 @@ The experiment artifacts are local. The Mac also uses a sibling MLX environment 
 | Weights before dense-layer quantization | The same folder contains 92 NumPy files across the eight checkpoints. Saved encoder arrays are FP16 and classifier arrays are FP32. Optimizer state was not exported. |
 | Self-contained detector weights and metadata | `models/detection/nemotron-depth/` holds paired SafeTensors and JSON files. `locked-w4.json` and `locked-w16.json` index the files, hashes and all operating settings. |
 | Training-free verification records | `artifacts/detection/depth/w4/` and `w16/` hold calibration results, `selection.json`, its SHA-256, comparison tables and per-clip decisions. |
-| Score streams | `w4/dev/` and `w4/test/` retain the raw scores. The FP16 control keeps checksums, choices and scored edits. Its per-tick arrays use temporary scratch space. |
+| Score streams | The private prediction archive holds 360 development and 210 secondary test files under `w4/`. Their checksum records remain local. The FP16 control keeps checksums, choices and scored edits. Its per-tick arrays use temporary scratch space. |
 | Additional checks | `artifacts/detection/depth/validation/` contains shared acoustic inputs, decisions and a summary. `w4/stream/` holds active service times for the listening mix. |
 
 A name such as `d12-e08-w4` means twelve retained encoder layers, the end of the eighth training pass, and 4-bit groups of 64 dense weights. The first five passes changed only the detection head. Pass eight includes three full passes of joint training and pass twelve includes seven. A file ending in `-half` uses FP16 storage for the classifier, widened at load. Use the matching file and JSON as a pair. No teacher or speech decoder runs in the student path.
@@ -42,6 +42,12 @@ node tests/depth_listen.cjs
 The two comparison CSVs include every checkpoint and sensitivity. Filter `chosen_for_depth` to true, `tier` to primary and `half_head` to false for the four official rows per delay. `development_pick` marks the preferred size at each delay before testing. `one_checkpoint_pick` marks the separate checkpoint chosen across delays. The `match` and `retain_95` flags include both control limits. Compare `bytes` with `reference_bytes` separately when assessing a storage saving. The more conservative `within_if_also_count_unmatched` flag additionally requires no increase on positive clips.
 
 ## Repeat or resume local inference
+
+For a full replay of the original 4-bit sweep after cleanup, restore the historical arrays first. The inference runner treats an existing completion record as a finished prediction run. Use a signed-in environment with `huggingface_hub`. Reading the saved reports and comparing the primary choices requires no download.
+
+```sh
+HF_HUB_OFFLINE=0 python3 scripts/restore_cutline.py predictions --prefix artifacts/detection/depth/w4 --restore
+```
 
 Each command below reuses the saved training receipts. The local wrapper runs one process at a time with a small rest between batches. Existing valid artifacts are checked and reused. A full replay is easiest in a separate project copy with the source data and training receipts, and empty output directories for the comparison being repeated. Do not replace an old selection file to try a new threshold.
 

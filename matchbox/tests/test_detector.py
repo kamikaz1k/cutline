@@ -8,14 +8,18 @@ import torch
 
 from matchbox.data import example, records
 from matchbox.evaluate import detect, match, metrics, union
-from matchbox.model import HOP, SPAN, MFCC, Matchbox, pretrained, restore
+from matchbox.model import HOP, SPAN, MFCC, WEIGHTS, Matchbox, pretrained, restore
 from matchbox.spatial import Valid
 from matchbox.stream import BLOCK, Gate, Policy, Playout, Scores, Event, interval, replay
 
 torch.set_num_threads(1)
 ROOT = Path("artifacts/matchbox")
+requires_base = pytest.mark.skipif(
+    not WEIGHTS.exists(), reason="Optional Matchbox weights missing. See scripts/setup_matchbox.sh"
+)
 
 
+@requires_base
 def test_pretraining_loaded_and_head_is_new():
     state = pretrained()
     model = Matchbox()
@@ -29,6 +33,7 @@ def test_pretraining_loaded_and_head_is_new():
 
 
 @pytest.mark.parametrize("views", [1, 6])
+@requires_base
 def test_apple_rewrite_logits(views):
     torch.manual_seed(58)
     m = Matchbox()
@@ -41,6 +46,7 @@ def test_apple_rewrite_logits(views):
 
 
 @pytest.mark.parametrize("views,right", [(1, 30), (1, 13), (6, 24), (1, 0)])
+@requires_base
 def test_streaming_equals_dense_and_obeys_deadline(views, right):
     torch.manual_seed(410)
     model = Matchbox().eval()
@@ -112,6 +118,7 @@ def test_silence_and_empty_metrics():
 
 
 @pytest.mark.parametrize("length", [1, 319, 320, 321, 6461])
+@requires_base
 def test_flush_length_and_no_unmasked_changes(length):
     audio = np.linspace(-0.05, 0.05, length, dtype=np.float32)
     model = Matchbox().eval()
@@ -166,6 +173,7 @@ def test_demo_streaming_matches_sweep():
     assert masks == [[round(a * rate), round(b * rate)] for a, b in report["masks_s"]]
 
 
+@requires_base
 def test_stereo_call_chunked_matches_full_waveform(tmp_path):
     from matchbox.evaluate import call_scores, dense_probs
     from scipy.signal import resample_poly

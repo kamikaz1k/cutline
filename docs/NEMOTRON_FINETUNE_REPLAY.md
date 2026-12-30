@@ -77,7 +77,10 @@ PYTHONPATH=.phonemeenv "$T" -B -m detection.nemotune.dashboard --done --player
 
 To rebuild missing prediction shards from local checkpoints, run the corresponding MLX steps before scoring. Calibration returns the existing selection if present. A different training or calibration experiment needs a separate experiment directory so it cannot overwrite the locked record.
 
+If only the receipts remain for the frozen development cache, restore its 36 files first. The [restore tool](../backups/README.md) uses a 1,344-frame batch budget for this pass and checks every file against the original. The later classifier runs use 2,048 frames. Switching the frozen pass to that larger budget changes some float16 values in the last batch of a shard.
+
 ```sh
+"$M" -B scripts/restore_cutline.py stock --restore
 "$M" -B -m detection.nemotune.predict dev all --limit 2048 --rest 0.045
 PYTHONPATH=.phonemeenv "$T" -B -m detection.nemotune.calibration --seal
 "$M" -B -m detection.nemotune.predict test all --limit 2048 --rest 0.04
