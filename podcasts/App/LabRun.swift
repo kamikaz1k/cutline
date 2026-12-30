@@ -11,7 +11,7 @@ import SwiftUI
     private var active:UUID?
     private var oldIdleSetting = false
 
-    func start(_ input:@escaping () async throws -> LabInput, completion:@escaping (LabSession)->Void) {
+    func start(inspectSpeech:Bool = true,_ input:@escaping () async throws -> LabInput, completion:@escaping (LabSession)->Void) {
         guard !running else { return }
         let id = UUID()
         active = id
@@ -31,7 +31,7 @@ import SwiftUI
                 try Task.checkCancellation()
                 duration = samples.pcm.count/16+3000
                 status = "Preparing both models…"
-                let result = try await PhoneComparison.run(samples) { [weak self] engine,done,goal in
+                let result = try await PhoneComparison.run(samples,inspectSpeech:inspectSpeech) { [weak self] engine,done,goal in
                     Task { @MainActor in
                         guard let self,self.active == id else { return }
                         self.status = "Listening at 1×"

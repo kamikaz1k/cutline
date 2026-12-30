@@ -15,6 +15,22 @@ import Foundation
         precondition(LabPolicy.cuts([event],budget:500,end:1000) == [40..<740])
         precondition(LabPolicy.cuts([event],budget:3000,end:600) == [0..<600])
         precondition(LabPolicy.cuts([SpeechAlert(label:1,heard:100,ready:900,final:true)],budget:100,end:500).isEmpty)
+        let transcript = SpeechUpdate(text:"Privately heard content",startMS:0,endMS:200,
+                                      heard:500,received:518,final:false,alerts:[event])
+        let recorded = SpeechTrace(alerts:[event],samples:16000,results:1,volatile:1,lastHeard:4000,
+                                   feedP99MS:1,feedMaxMS:2,elapsedMS:4000,prepareMS:40,updates:[transcript])
+        let bytes = try JSONEncoder().encode(recorded)
+        let keys = try JSONSerialization.jsonObject(with:bytes) as! [String:Any]
+        precondition(keys["updates"] == nil && !String(decoding:bytes,as:UTF8.self).contains(transcript.text))
+        let restored = try JSONDecoder().decode(SpeechTrace.self,from:bytes)
+        precondition(restored.updates == nil && restored.alerts.first?.ready == 520)
+        let mark = LabWord(word:"shit",a:10,b:170,label:2,first:65,agreement:true)
+        let clip = LabClip(clip:"late",kind:"target",a:0,b:1000,events:[mark])
+        let track = LabRecord(clips:[clip],samples:16000,pcmSha256:"test",nemotron:restored,apple:recorded)
+        let late = LabResult(track,engine:.apple,budget:100)
+        precondition(late.matched == 1 && late.byStart == 0 && late.missed == 1 && late.medianResponseMS == 510)
+        precondition(LabResult(track,engine:.apple,budget:3000).full == 1)
+        print("Passed private transcript encoding, alert attribution and late-but-matched checks.")
         let root = URL(fileURLWithPath:FileManager.default.currentDirectoryPath)
         let resources = root.appendingPathComponent("podcasts/App/Resources")
         let reports = root.appendingPathComponent("artifacts/podcasts/paired")

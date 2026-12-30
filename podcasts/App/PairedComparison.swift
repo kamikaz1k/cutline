@@ -108,6 +108,12 @@ struct LabResult: Sendable {
     var partial:Int { details.filter { $0.outcome == .partial }.count }
     var missed:Int { details.count-full-partial }
     var tailCovered:Int { details.filter(\.coversRest).count }
+    var matched:Int { details.filter { $0.readyAfter != nil }.count }
+    var medianResponseMS:Int? {
+        let times = details.compactMap(\.readyAfter).sorted()
+        guard !times.isEmpty else { return nil }
+        return (times[(times.count-1)/2]+times[times.count/2]+1)/2
+    }
     var totalMS:Int { cuts.reduce(0) { $0+$1.count } }
 
     init(_ data:LabRecord, engine:LabEngine, budget:Int,shorter:Bool = false) {

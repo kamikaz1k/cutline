@@ -3,58 +3,254 @@ import SwiftUI
 struct DiscoverView: View {
     @EnvironmentObject private var nav:Navigation
     @EnvironmentObject private var library:Library
-    @ScaledMetric private var size:CGFloat = 130
+    @Environment(\.dynamicTypeSize) private var type
+    @ScaledMetric private var poster:CGFloat = 137
+
+    private var unfinished:Receipt? {
+        library.recent.first { !$0.finished && !$0.item.isExample && $0.seconds > 1 &&
+            ($0.duration <= 0 || $0.seconds < $0.duration) }
+    }
 
     var body:some View {
         let shows = library.chart
-        ScrollView {
-            LazyVStack(alignment:.leading,spacing:0) {
-                DetectorGuideLink().padding(.bottom,10)
-                LabEntry().padding(.bottom,16)
-                if let top = shows.first {
-                    Hero(show:top)
-                    HStack(spacing:7) {
-                        ForEach(Provider.allCases) { p in
-                            Button { nav.find(on:p) } label: {
-                                HStack(spacing:5) {
-                                    Image(systemName:p.symbol).foregroundStyle(Theme.accent(p))
-                                    Text(p == .rss ? "RSS" : p.rawValue).lineLimit(1).minimumScaleFactor(0.72)
-                                }.font(.system(.subheadline,design:.rounded,weight:.semibold))
-                                 .frame(maxWidth:.infinity,minHeight:42)
-                                 .background(Theme.tile,in:Capsule()).overlay(Capsule().stroke(Theme.line,lineWidth:0.9))
-                            }.accessibilityLabel("Search " + p.rawValue)
-                        }
-                    }.buttonStyle(.plain).padding(.top,15)
-                    DemoButton()
-                        .padding(.vertical,11).padding(.horizontal,14)
-                        .background(Theme.wash,in:.rect(cornerRadius:17)).padding(.top,16)
-                    if let recent = library.recent.first(where: { !$0.finished && $0.seconds > 1 }) {
-                        SectionTitle(title:"Continue listening").padding(.top,25)
-                        EpisodeRow(item:recent.item,showName:true)
+        let recent = unfinished
+        // Keep the chart's original rankings without repeating the featured
+        // show immediately below its own cover.
+        let lineup = shows.enumerated().filter { rank,show in
+            if let recent { return !show.sameShow(as:recent.item.show) }
+            return rank > 0
+        }
+        let shelf = Array(lineup.prefix(8).map(\.element))
+        GeometryReader { proxy in
+            ScrollView {
+                LazyVStack(alignment:.leading,spacing:0) {
+                    if let featured = recent?.item.show ?? shows.first {
+                        Spotlight(show:featured,recent:recent,width:proxy.size.width-40)
+                            .id(recent?.id ?? featured.id)
+                    } else {
+                        SpotlightLoading()
                     }
-                    SectionTitle(title:library.popular ? "Popular now":"Starter shows",
-                                 detail:library.popular ? Directory.market.uppercased() + "  ·  Apple Podcasts" : "")
-                    .padding(.top,24).padding(.bottom,13)
-                    ScrollView(.horizontal) {
-                        LazyHStack(alignment:.top,spacing:14) {
-                            ForEach(Array(shows.dropFirst().prefix(8))) { show in
-                                Poster(show:show,size:min(170,size))
-                            }
-                        }.padding(.horizontal,20)
-                    }.scrollIndicators(.hidden).padding(.horizontal,-20)
-                    if shows.count > 9 {
-                        SectionTitle(title:"More to explore").padding(.top,24).padding(.bottom,6)
-                        ForEach(Array(shows.dropFirst(9).enumerated()), id:\.element.id) { offset,show in
-                            PodcastRow(show:show,number:offset + 10)
-                        }
-                    } else if !library.popular {
-                        Text("Live charts are unavailable. Pull down to retry.").font(.footnote).foregroundStyle(Theme.soft).padding(.top,16)
+                    if !shelf.isEmpty {
+                        SectionTitle(title:library.popular ? "Popular now":"Start exploring",
+                                     detail:library.popular ? "Apple Podcasts · " + Directory.market.uppercased() : "")
+                            .padding(.top,26).padding(.bottom,14)
+                        ScrollView(.horizontal) {
+                            LazyHStack(alignment:.top,spacing:14) {
+                                ForEach(shelf) { show in
+                                    Poster(show:show,size:min(196,max(poster,(proxy.size.width-40)*0.37)))
+                                }
+                            }.scrollTargetLayout()
+                        }.scrollIndicators(.hidden).scrollTargetBehavior(.viewAligned)
+                            .contentMargins(.horizontal,20,for:.scrollContent).padding(.horizontal,-20)
+                            .accessibilityIdentifier("popular-shows")
                     }
-                } else {
-                    ProgressView("Loading shows…").frame(maxWidth:.infinity,minHeight:270)
+                    SectionTitle(title:"Browse by topic").padding(.top,24).padding(.bottom,13)
+                    LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:11),
+                                            count:type.isAccessibilitySize ? 1:2),spacing:11) {
+                        ForEach(Topic.allCases,id:\.self) { topic in
+                            Button { nav.find(topic.rawValue) } label: {
+                                TopicLabel(topic:topic)
+                            }.buttonStyle(.plain).accessibilityIdentifier("topic-"+topic.rawValue)
+                        }
+                    }
+                    if lineup.count > shelf.count {
+                        SectionTitle(title:"More on the charts").padding(.top,29).padding(.bottom,6)
+                        ForEach(Array(lineup.dropFirst(shelf.count)),id:\.element.id) { rank,show in
+                            PodcastRow(show:show,number:rank + 1)
+                        }
+                    } else if !library.popular && !library.trending {
+                        Button {
+                            Task { await library.loadCharts(force:true) }
+                        } label: {
+                            Label("Refresh podcast charts",systemImage:"arrow.clockwise")
+                                .font(Theme.label(15)).frame(maxWidth:.infinity,minHeight:48)
+                        }.padding(.top,14)
+                    }
+                }.padding(.horizontal,20).padding(.top,10).padding(.bottom,26)
+            }.scrollIndicators(.hidden)
+                .refreshable { await library.loadCharts(force:true) }
+                .task { await library.loadCharts() }
+        }
+    }
+}
+
+private struct SpotlightLoading:View {
+    var body:some View {
+        HStack {
+            ProgressView("Finding shows…").tint(Theme.lime).foregroundStyle(.white)
+                .font(Theme.label(14)).frame(maxWidth:.infinity)
+            RecordSleeve(url:nil,title:"Cutline",size:108)
+        }.frame(maxWidth:.infinity,minHeight:204)
+            .background(Theme.dark,in:.rect(cornerRadius:24))
+    }
+}
+
+private struct Spotlight:View {
+    let show:Podcast
+    let recent:Receipt?
+    let width:CGFloat
+    @EnvironmentObject private var nav:Navigation
+    @EnvironmentObject private var library:Library
+    @EnvironmentObject private var audio:Playback
+    @Environment(\.dynamicTypeSize) private var type
+    @State private var request:Task<Void,Never>?
+    @State private var issue:String?
+
+    private var active:Bool {
+        if let item = recent?.item { return audio.current?.id == item.id && audio.engaged }
+        return false
+    }
+    private var headline:String { recent?.item.episode.title ?? show.title }
+    private var action:String { active ? "Open player":recent == nil ? "Play latest":"Resume" }
+    private var badge:String {
+        if recent != nil { return active ? "Now playing":"Keep listening" }
+        return library.popular ? "Top show":"Featured show"
+    }
+
+    var body:some View {
+        let vertical = type >= .xxLarge || width < 310
+        let size = vertical ? min(168,width*0.58):min(172,width*0.376)
+        let layout = vertical ? AnyLayout(VStackLayout(alignment:.leading,spacing:22)) :
+                                AnyLayout(HStackLayout(spacing:10))
+        layout {
+            VStack(alignment:.leading,spacing:0) {
+                HStack(spacing:6) {
+                    Image(systemName:recent == nil ? "chart.line.uptrend.xyaxis":"waveform")
+                        .font(.caption.bold())
+                    Text(badge.uppercased()).font(Theme.label(11,relativeTo:.caption)).tracking(1.12)
+                        .lineLimit(2).minimumScaleFactor(0.8)
+                }.foregroundStyle(Theme.lime)
+                Button(action:openDetail) {
+                    VStack(alignment:.leading,spacing:5) {
+                        Text(headline).font(Theme.display(recent == nil ? 29:23,relativeTo:.title))
+                            .tracking(-0.75).lineLimit(vertical ? nil:3).minimumScaleFactor(0.8)
+                            .fixedSize(horizontal:false,vertical:true)
+                        Text(recent == nil ? show.author:show.title).font(Theme.label(14))
+                            .foregroundStyle(.white.opacity(0.78)).lineLimit(2)
+                    }.frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle())
+                }.padding(.vertical,12).accessibilityIdentifier("hero")
+                    .accessibilityHint(recent == nil ? "View show":"View episode")
+                if let recent, recent.duration > 0 {
+                    ProgressView(value:min(1,recent.seconds/recent.duration))
+                        .tint(Theme.orange).accessibilityLabel("Episode progress")
+                    Text(ClockText.duration(recent.duration - recent.seconds) + " left")
+                        .font(Theme.label(12,relativeTo:.caption)).foregroundStyle(.white.opacity(0.85))
+                        .padding(.top,4).padding(.bottom,12)
                 }
-            }.padding(.horizontal,20).padding(.top,7).padding(.bottom,24)
-        }.refreshable { await library.loadCharts(force:true) }.task { await library.loadCharts() }
+                Button(action:play) {
+                    HStack(spacing:8) {
+                        if request != nil { ProgressView().controlSize(.small).tint(Theme.dark) }
+                        else { Image(systemName:active ? "waveform":"play.fill").font(.footnote.bold()) }
+                        Text(request == nil ? action:"Loading").font(Theme.label(15))
+                            .lineLimit(1).minimumScaleFactor(0.75)
+                    }.padding(.horizontal,17).frame(minHeight:44)
+                        .background(Theme.lime,in:Capsule()).foregroundStyle(Theme.dark)
+                }.disabled(request != nil).accessibilityIdentifier(recent == nil ? "hero-play":"hero-resume")
+            }.frame(maxWidth:.infinity,alignment:.leading)
+            Button(action:openDetail) {
+                RecordSleeve(url:recent?.item.cover ?? show.cover,title:show.title,size:size,reveal:0.49)
+                    .rotationEffect(.degrees(5))
+            }.padding(.trailing,vertical ? 0:-size*0.19)
+                .accessibilityHidden(true)
+        }.buttonStyle(.plain).foregroundStyle(.white).multilineTextAlignment(.leading)
+            .padding(.leading,20).padding(.trailing,vertical ? 20:0).padding(.vertical,22)
+            .frame(maxWidth:.infinity,minHeight:211,alignment:.leading)
+            .background {
+                ZStack {
+                    Theme.dark
+                    LinearGradient(colors:[.clear,Color(red:0.12,green:0.36,blue:0.26)],
+                                   startPoint:.leading,endPoint:.trailing)
+                    ForEach(0..<6,id:\.self) { index in
+                        Circle().stroke(.white.opacity(0.075),lineWidth:0.9)
+                            .frame(width:size * (1.45+CGFloat(index)*0.19))
+                            .offset(x:width*0.30,y:size*0.06)
+                    }
+                }
+            }.clipShape(.rect(cornerRadius:25,style:.continuous))
+            .onDisappear { request?.cancel(); request = nil }
+            .alert("Couldn’t start the episode",isPresented:Binding(get:{issue != nil},set:{ if !$0 { issue = nil } })) {
+                Button("View show") { nav.show(show) }
+                Button("Cancel",role:.cancel) {}
+            } message: { Text(issue ?? "") }
+    }
+
+    private func openDetail() {
+        request?.cancel()
+        request = nil
+        if let item = recent?.item { nav.panel = .episode(item) }
+        else { nav.show(show) }
+    }
+
+    private func play() {
+        if let item = recent?.item { openPlayer(item); return }
+        guard request == nil else { return }
+        request = Task {
+            defer { request = nil }
+            do {
+                let feed = try await library.load(show)
+                try Task.checkCancellation()
+                guard nav.section == .discover, nav.stack.isEmpty, nav.panel == nil else { return }
+                guard let episode = feed.episodes.first else { throw PodError.noEpisodes }
+                openPlayer(QueueItem(show:feed.show,episode:episode))
+            } catch { if !Task.isCancelled { issue = error.localizedDescription } }
+        }
+    }
+
+    private func openPlayer(_ item:QueueItem) {
+        if audio.current?.id == item.id {
+            if !audio.engaged { audio.resume() }
+        } else { audio.start(item) }
+        nav.panel = .player
+    }
+}
+
+private enum Topic:String,CaseIterable {
+    case comedy = "Comedy", crime = "True crime", science = "Science"
+    case news = "News", history = "History", business = "Business"
+
+    var symbol:String {
+        switch self {
+        case .comedy: return "theatermasks.fill"
+        case .crime: return "magnifyingglass"
+        case .science: return "atom"
+        case .news: return "newspaper.fill"
+        case .history: return "building.columns.fill"
+        case .business: return "chart.line.uptrend.xyaxis"
+        }
+    }
+    var paper:Color {
+        switch self {
+        case .comedy: return Theme.pair(0xFFD4AB,0x60351E)
+        case .crime: return Theme.pair(0xCCD6F4,0x2F3957)
+        case .science: return Theme.pair(0xC3E8DA,0x154C41)
+        case .news: return Theme.pair(0xF2E7AB,0x554518)
+        case .history: return Theme.pair(0xEDCFCD,0x553234)
+        case .business: return Theme.pair(0xD8E7B7,0x3E522C)
+        }
+    }
+    var ink:Color {
+        switch self {
+        case .comedy: return Theme.pair(0xA64615,0xFFB576)
+        case .crime: return Theme.pair(0x495A96,0xBBC8FF)
+        case .science: return Theme.pair(0x166D62,0x88DCC3)
+        case .news: return Theme.pair(0x97701D,0xF3D987)
+        case .history: return Theme.pair(0x994054,0xEEB3B1)
+        case .business: return Theme.pair(0x496517,0xCCEB9A)
+        }
+    }
+}
+
+private struct TopicLabel:View {
+    let topic:Topic
+    var body:some View {
+        HStack {
+            Text(topic.rawValue).font(Theme.label(16,relativeTo:.body)).foregroundStyle(Theme.ink)
+                .lineLimit(2).minimumScaleFactor(0.9).multilineTextAlignment(.leading)
+            Spacer(minLength:4)
+            Image(systemName:topic.symbol).font(.system(size:43,weight:.medium)).foregroundStyle(topic.ink)
+                .rotationEffect(.degrees(-13)).offset(x:10,y:8).frame(width:37).accessibilityHidden(true)
+        }.frame(maxWidth:.infinity,minHeight:68,alignment:.leading).padding(.horizontal,15)
+            .background(topic.paper).clipShape(.rect(cornerRadius:16)).contentShape(.rect(cornerRadius:16))
     }
 }
 
@@ -72,55 +268,14 @@ struct DemoButton: View {
                     .frame(width:46,height:46).background(Theme.dark,in:.rect(cornerRadius:13))
                 VStack(alignment:.leading,spacing:4) {
                     Text("Real podcast mix").font(.headline)
-                    Text("51 sec · 12 clips · Explicit").font(.caption).foregroundStyle(Theme.soft)
+                    Text("51 sec · 12 clips · Explicit").font(.subheadline).foregroundStyle(Theme.soft)
                 }
                 Spacer()
                 Image(systemName:"play.circle.fill").font(.title).foregroundStyle(Theme.green)
             }.frame(maxWidth:.infinity).contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityIdentifier("real-mix")
             .accessibilityLabel("Play real podcast mix with filtering. 51 seconds. Explicit language.")
-    }
-}
-
-private struct Hero: View {
-    @EnvironmentObject private var nav:Navigation
-    @EnvironmentObject private var library:Library
-    @Environment(\.dynamicTypeSize) private var type
-    let show: Podcast
-    var body:some View {
-        Button { nav.show(show) } label: {
-            let vertical = type.isAccessibilitySize
-            let layout = vertical ? AnyLayout(VStackLayout(alignment:.leading,spacing:14)) : AnyLayout(HStackLayout(spacing:14))
-            layout {
-                VStack(alignment:.leading,spacing:0) {
-                    HStack(spacing:5) {
-                        Image(systemName:"chart.line.uptrend.xyaxis").font(.system(size:12,weight:.bold))
-                        Eyebrow(text:library.popular ? "Top show":"Featured")
-                    }.foregroundStyle(Theme.lime)
-                    Text(show.title).font(.system(.title,design:.rounded,weight:.bold)).tracking(-0.8).lineLimit(3)
-                        .minimumScaleFactor(0.72).padding(.top,9)
-                    if !show.author.isEmpty {
-                        Text(show.author).font(.subheadline.weight(.medium)).foregroundStyle(Color.white.opacity(0.76)).lineLimit(2).padding(.top,3)
-                    }
-                    HStack(spacing:7) {
-                        Text("View show")
-                        Image(systemName:"arrow.right")
-                    }.font(.system(.footnote,design:.rounded,weight:.bold))
-                        .foregroundStyle(Theme.dark).padding(.horizontal,15).frame(minHeight:38)
-                        .background(Theme.lime,in:Capsule()).padding(.top,16)
-                }.frame(maxWidth:.infinity,alignment:.leading)
-                Cover(url:show.cover,title:show.title,size:vertical ? 150:134,radius:16)
-                    .shadow(color:.black.opacity(0.22),radius:12,y:6)
-            }
-            .foregroundStyle(.white).multilineTextAlignment(.leading).padding(19).frame(minHeight:194)
-            .background {
-                ZStack {
-                    Theme.dark
-                    Circle().fill(.white.opacity(0.035)).frame(width:310,height:310).offset(x:123,y:18)
-                    Circle().stroke(.white.opacity(0.065),lineWidth:1).frame(width:246,height:246).offset(x:115,y:20)
-                }
-            }.clipShape(.rect(cornerRadius:26,style:.continuous)).contentShape(.rect(cornerRadius:26))
-        }.buttonStyle(.plain).accessibilityIdentifier("hero")
+            .accessibilityHint("Uses \(audio.preferredEngine.rawValue) with \(audio.lookahead.title) of lookahead.")
     }
 }
 
@@ -131,14 +286,14 @@ struct Poster: View {
     var body:some View {
         Button { nav.show(show) } label: {
             VStack(alignment:.leading,spacing:0) {
-                Cover(url:show.cover,title:show.title,size:size)
-                Text(show.title).font(.system(.subheadline,design:.rounded,weight:.bold))
-                    .lineLimit(2).multilineTextAlignment(.leading).padding(.top,9)
+                Cover(url:show.cover,title:show.title,size:size,radius:15)
+                Text(show.title).font(Theme.label(15))
+                    .lineLimit(2).multilineTextAlignment(.leading).padding(.top,10)
                 if !show.author.isEmpty {
-                    Text(show.author).font(.caption).foregroundStyle(Theme.soft).lineLimit(1).padding(.top,3)
+                    Text(show.author).font(.caption).foregroundStyle(Theme.soft).lineLimit(1).padding(.top,2)
                 }
             }.frame(width:size,alignment:.leading).contentShape(Rectangle())
-        }.buttonStyle(.plain)
+        }.buttonStyle(.plain).accessibilityIdentifier("poster-"+(show.appleID ?? show.id))
     }
 }
 

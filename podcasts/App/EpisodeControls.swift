@@ -1,5 +1,86 @@
 import SwiftUI
 
+extension SoundMode {
+    var listenerTitle:String {
+        switch self {
+        case .bleep: return "Bleep"
+        case .mute: return "Mute"
+        case .original: return "Off"
+        }
+    }
+    var listenerDetail:String {
+        switch self {
+        case .bleep: return "Replaces detected words with a tone."
+        case .mute: return "Replaces detected words with silence."
+        case .original: return "Plays the original audio without filtering."
+        }
+    }
+}
+
+struct LanguagePicker:View {
+    @EnvironmentObject private var audio:Playback
+    @Environment(\.dynamicTypeSize) private var type
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var active
+    var player = false
+
+    var body:some View {
+        let layout = type.isAccessibilitySize ? AnyLayout(VStackLayout(spacing:4)):AnyLayout(HStackLayout(spacing:4))
+        layout {
+            ForEach([SoundMode.bleep,.mute,.original],id:\.self) { mode in
+                let selected = (player ? audio.mode : audio.episodeMode) == mode
+                Button { audio.select(mode,forEpisodes:!player) } label: {
+                    Text(mode.listenerTitle).font(Theme.label(16,relativeTo:.body))
+                        .frame(maxWidth:.infinity,minHeight:44)
+                        .background {
+                            if selected {
+                                RoundedRectangle(cornerRadius:12,style:.continuous)
+                                    .fill(player ? Theme.lime:Theme.ink)
+                                    .matchedGeometryEffect(id:"mode",in:active)
+                            }
+                        }
+                        .foregroundStyle(selected ? (player ? Theme.dark:Theme.paper) : (player ? .white:Theme.ink))
+                        .contentShape(Rectangle())
+                }.buttonStyle(.plain)
+                    .accessibilityAddTraits(selected ? .isSelected:[])
+                    .accessibilityHint(mode.listenerDetail)
+                    .accessibilityIdentifier((player ? "episode-":"settings-")+mode.rawValue)
+            }
+        }.padding(4)
+            .background(player ? Color.white.opacity(0.105):Theme.wash,in:.rect(cornerRadius:16))
+            .animation(reduceMotion ? nil:.snappy(duration:0.23),value:player ? audio.mode : audio.episodeMode)
+    }
+}
+
+struct LookaheadSuggestion:View {
+    @EnvironmentObject private var audio:Playback
+    var player = false
+
+    private var reason:String {
+        switch audio.preferredEngine {
+        case .nemotron: return "500 ms gives Nemotron time to check sound and spelling."
+        case .rapid: return "250 ms is a good starting point for testing shorter delays."
+        case .speech: return "2 s gives Apple Speech time to finish more words before playback."
+        case .compact: return "2 s gives this smaller model more time to detect words."
+        }
+    }
+
+    var body:some View {
+        let suggested = audio.preferredEngine.recommendedLookahead
+        if audio.lookahead == suggested {
+            Text(reason).font(.footnote).foregroundStyle(player ? Color.white.opacity(0.78) : Theme.soft)
+                .fixedSize(horizontal:false,vertical:true)
+        } else {
+            Button { audio.setLookahead(suggested) } label: {
+                Label("Use suggested \(suggested.title)",systemImage:"arrow.counterclockwise")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(player ? Theme.lime : Theme.green)
+                    .frame(minHeight:36).contentShape(Rectangle())
+            }.buttonStyle(.plain).accessibilityIdentifier("reset-lookahead")
+        }
+    }
+}
+
 struct EpisodeControls:View {
     @EnvironmentObject private var audio:Playback
     @EnvironmentObject private var nav:Navigation
@@ -8,12 +89,11 @@ struct EpisodeControls:View {
 
     private var enabled:Bool { audio.mode != .original }
     private var engines:[FilterEngine] {
-        var list:[FilterEngine] = []
-        if NemoMetal.bundled { list.append(.nemotron) }
-        if NemoRapid.bundled { list.append(.rapid) }
-        if audio.speechReady != false { list.append(.speech) }
-        if audio.speechReady == false || list.count < 2 || audio.preferredEngine == .compact { list.append(.compact) }
-        return list
+        let all = audio.availability.engines
+        if all.count > 2 && audio.speechReady != false && audio.preferredEngine != .compact {
+            return all.filter { $0 != .compact }
+        }
+        return all
     }
 
     var body:some View {
@@ -28,8 +108,6 @@ struct EpisodeControls:View {
                     .foregroundStyle(audio.switching ? Theme.lime:.white.opacity(0.84))
                     .lineLimit(1).minimumScaleFactor(0.75).accessibilityIdentifier("filter-status")
             }
-            choices(SoundMode.allCases,selection:audio.mode,tint:Theme.lime,
-                    title:{ $0.rawValue },id:{ "episode-"+$0.rawValue },choose:audio.select)
             VStack(alignment:.leading,spacing:5) {
                 HStack {
                     Text("Detector").font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.8))
@@ -48,16 +126,20 @@ struct EpisodeControls:View {
                     }.accessibilityLabel("How lookahead works")
                     Spacer()
                     if audio.preferredEngine.usesMetal {
-                        Text("In background · \(audio.backgroundEngine.rawValue)")
+                        Text("Background · \(audio.backgroundLabel)")
                             .font(.caption2).foregroundStyle(.white.opacity(0.72)).lineLimit(1).minimumScaleFactor(0.8)
                     }
                 }
                 choices(audio.availableLookaheads,selection:audio.lookahead,tint:.white,
                         title:{ $0.title },id:{ "lookahead-\($0.rawValue)" },choose:audio.setLookahead)
+                LookaheadSuggestion(player:true)
             }.disabled(!enabled).opacity(enabled ? 1:0.48)
+            if !enabled {
+                Text("Tap Hide to turn on Bleep or Mute.").font(.footnote).foregroundStyle(Theme.lime)
+            }
             if audio.speechReady == false {
                 if #available(iOS 26,*) {
-                    Button("Set up Apple Speech in Settings") { nav.panel = .preferences }
+                    Button("Set up Apple Speech in Settings") { nav.panel = .advanced }
                         .font(.footnote.weight(.semibold)).foregroundStyle(Theme.lime).padding(.vertical,5)
                 }
             }
@@ -66,7 +148,7 @@ struct EpisodeControls:View {
         .alert("How lookahead works",isPresented:$explaining) {
             Button("Got it",role:.cancel) {}
         } message: {
-            Text("Lookahead limits how much future speech can affect a cut. Try Nemotron at 500 ms for podcasts.\n\nNemotron checks sound and spelling every 80 ms. Tuned 20 ms checks sound alone every 20 ms. Both can use 500 ms of lookahead.\n\nApple Speech checks every 250 ms at the short settings. A 100 ms limit only lets it change the last 100 ms of each check.\n\nQueued audio is already filtered. Changes take effect as it plays out. When you leave the app, \(audio.backgroundEngine.rawValue) takes over for either Nemotron.")
+            Text("Lookahead is how far into a podcast each detector can listen before a cut. Your choice is saved separately for each detector.\n\nStart with Nemotron at 500 ms. Tuned checks sounds every 20 ms and starts at 250 ms of lookahead. Apple Speech starts at 2 s so it can read ahead. Its transcript is available here during playback.\n\nAlready filtered audio plays first when you switch. \(audio.backgroundExplanation)")
         }
     }
 
@@ -91,7 +173,7 @@ struct EpisodeControls:View {
 
     private var activeName:String {
         if !enabled { return "Filter off" }
-        let actual = audio.applied ?? audio.selectedFilter
+        guard let actual = audio.applied ?? audio.selectedFilter else { return "Filter unavailable" }
         if actual.engine == .rapid { return "Tuned · "+actual.lookahead.title+" ahead" }
         return actual.engine.rawValue+" · "+actual.lookahead.title
     }

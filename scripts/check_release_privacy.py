@@ -77,11 +77,23 @@ def git(*arguments):
     return subprocess.check_output(["git", *arguments])
 
 
-def hub_issues(pin, info, refs):
+def hub_issues(pin, info, refs, *, kind=None):
     """A changed ref or commit requires a new review, even if main looks familiar."""
     problems = []
-    if info.id != pin["id"] or info.private is not True:
+    # The Space and model share the same ID. Only the reviewed static Space
+    # is public. Keep the private default for every other preflight.
+    public_space = kind == "space" and pin["id"] == "kamikaz1k/cutline"
+    expect_private = not public_space
+    if info.id != pin["id"] or info.private is not expect_private:
         problems.append("unexpected repository or visibility")
+    if public_space and (
+        getattr(info, "sdk", None) != "static"
+        or getattr(info, "visibility", "public") not in ("public", None)
+        or set(pin.get("space_sha256", {})) != {
+            "index.html", "README.md", "METHODS.md", "aggregate.csv", "checks.csv", "metric.py"
+        }
+    ):
+        problems.append("unexpected Space type or contents")
     if info.sha != pin["revision"]:
         problems.append("the reviewed commit is no longer current")
     if [(r.name, r.target_commit) for r in refs.branches] != [("main", pin["revision"])]:
@@ -89,6 +101,8 @@ def hub_issues(pin, info, refs):
     if refs.tags or refs.converts or refs.pull_requests:
         problems.append("additional tags, conversions or pull requests need review")
     sizes = {entry.rfilename: entry.size for entry in info.siblings or []}
+    if public_space and set(sizes) - {".gitattributes"} != set(pin.get("space_sha256", {})):
+        problems.append("Space file list changed")
     # The Hub creates its own .gitattributes in the initial commit.
     if sizes.pop(".gitattributes", None) is None or len(sizes) != pin["files"]:
         problems.append("file count changed")
@@ -123,7 +137,7 @@ def check_hub(tree):
                 failures.append((kind, "the local manifest differs from the reviewed archive"))
         info = api.repo_info(repo, repo_type=kind, files_metadata=True)
         refs = api.list_repo_refs(repo, repo_type=kind, include_pull_requests=True)
-        problems = hub_issues(pin, info, refs)
+        problems = hub_issues(pin, info, refs, kind=kind)
         failures.extend((kind, problem) for problem in problems)
         print(f"Checked {kind} against {pin['revision'][:12]}.")
     return failures
@@ -183,7 +197,7 @@ def scan(staged=False, hub=False):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--staged", action="store_true", help="Check the entire staged tree instead of local Git history.")
-    parser.add_argument("--hub", action="store_true", help="Also check private Hub revisions and refs with the signed-in Hugging Face SDK.")
+    parser.add_argument("--hub", action="store_true", help="Check the public Space and both private archives with the signed-in Hugging Face SDK.")
     args = parser.parse_args(argv)
     if not (Path(".git").is_dir() or Path(".git").is_file()):
         parser.error("Run from the repository root")

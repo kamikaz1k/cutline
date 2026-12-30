@@ -12,6 +12,16 @@ struct SpeechAlert: Codable, Sendable {
     let final:Bool
 }
 
+// Inspect the exact words that produced an alert, including tentative spellings
+// that Apple subsequently revised. Source ranges never determine alert times.
+struct SpeechUpdate: Sendable {
+    let text:String
+    let startMS,endMS:Int?
+    let heard,received:Int
+    let final:Bool
+    let alerts:[SpeechAlert]
+}
+
 struct SpeechTrace: Codable, Sendable {
     let alerts:[SpeechAlert]
     let samples:Int
@@ -22,6 +32,13 @@ struct SpeechTrace: Codable, Sendable {
     let feedMaxMS:Double
     let elapsedMS:Int
     let prepareMS:Int
+
+    // Local comparisons may expose this in memory. Never serialize text into
+    // UserDefaults, automated phone reports, or the Mac comparison archives.
+    var updates:[SpeechUpdate]? = nil
+    private enum CodingKeys:String,CodingKey {
+        case alerts,samples,results,volatile,lastHeard,feedP99MS,feedMaxMS,elapsedMS,prepareMS
+    }
 }
 
 // Apple may send an entire provisional sentence in one untimed run. Read
@@ -64,22 +81,24 @@ enum LiveSpeech {
     // Deliver contiguous 20 ms PCM packets at 1x, including a short silent drain.
     // Do not push a whole recording into SpeechAnalyzer and use the timestamp of
     // a word as the time when the system could first have acted on it.
-    static func record(_ samples:[Int16],progress:@escaping @Sendable (Int,Int)->Void = {_,_ in}) async throws -> SpeechTrace {
+    static func record(_ samples:[Int16],inspect:Bool = false,wordTimes:Bool = true,
+                       progress:@escaping @Sendable (Int,Int)->Void = {_,_ in}) async throws -> SpeechTrace {
         let before = DispatchTime.now().uptimeNanoseconds
         guard SpeechTranscriber.isAvailable, await SpeechTranscriber.installedLocales.contains(where:{
             $0.language == Locale(identifier:"en-US").language
-        }) else { throw PodError.invalid("Install Apple’s English speech model in Settings to run this test.") }
+        }) else { throw PodError.invalid("Install Apple’s English speech model under Settings → Advanced to run this test.") }
         guard !samples.isEmpty, let format = AVAudioFormat(commonFormat:.pcmFormatInt16,sampleRate:16000,channels:1,interleaved:false)
         else { throw PodError.invalid("Missing comparison audio.") }
         let module = SpeechTranscriber(locale:Locale(identifier:"en-US"),transcriptionOptions:[],
-                                       reportingOptions:[.volatileResults,.fastResults],attributeOptions:[.audioTimeRange])
+                                       reportingOptions:[.volatileResults,.fastResults],attributeOptions:wordTimes ? [.audioTimeRange]:[])
         let analyzer = SpeechAnalyzer(modules:[module],options:.init(priority:.userInitiated,modelRetention:.lingering))
         try await analyzer.prepareToAnalyze(in:format)
         let (stream,sink) = AsyncStream.makeStream(of:AnalyzerInput.self,bufferingPolicy:.bufferingOldest(250))
         let totalFrames = (samples.count+319)/320 + 150
         try await analyzer.start(inputSequence:stream)
         let clock = InputClock()
-        let results = Task { () throws -> ([SpeechAlert],Int,Int) in
+        let results = Task { () throws -> ([SpeechAlert],Int,Int,[SpeechUpdate]?) in
+            var updates:[SpeechUpdate]? = inspect ? []:nil
             var hits = [SpeechAlert]()
             var tracker = ProvisionalWords()
             var observed = 0, provisional = 0
@@ -87,9 +106,12 @@ enum LiveSpeech {
                 try Task.checkCancellation()
                 observed += 1
                 if !result.isFinal { provisional += 1 }
-                let updated = tracker.push(String(result.text.characters),final:result.isFinal,heard:clock.heard)
+                let heard = clock.heard
+                let receipt = max(heard,clock.elapsed)
+                let text = String(result.text.characters)
+                let updated = tracker.push(text,final:result.isFinal,heard:heard)
+                let firstHit = hits.count
                 for label in updated {
-                    let heard = clock.heard
                     let event = SpeechAlert(label:label,heard:heard,ready:max(heard,clock.elapsed),final:result.isFinal)
                     hits.append(event)
                     #if PAIR_CLI
@@ -97,8 +119,17 @@ enum LiveSpeech {
                     fflush(stdout)
                     #endif
                 }
+                if inspect {
+                    func ms(_ time:CMTime) -> Int? {
+                        guard time.seconds.isFinite,time.seconds >= 0,time.seconds < 86_400 else { return nil }
+                        return Int((time.seconds*1000).rounded())
+                    }
+                    updates?.append(SpeechUpdate(text:text,startMS:ms(result.range.start),endMS:ms(result.range.end),
+                                                 heard:heard,received:receipt,final:result.isFinal,
+                                                 alerts:Array(hits[firstHit...])))
+                }
             }
-            return (hits,observed,provisional)
+            return (hits,observed,provisional,updates)
         }
         return try await withTaskCancellationHandler {
             do {
@@ -128,12 +159,12 @@ enum LiveSpeech {
                 }
                 sink.finish()
                 try await analyzer.finalizeAndFinishThroughEndOfInput()
-                let (hits,observed,partials) = try await results.value
+                let (hits,observed,partials,updates) = try await results.value
                 let elapsed = clock.elapsed
                 lateness.sort()
                 return SpeechTrace(alerts:hits,samples:samples.count,results:observed,volatile:partials,
                                    lastHeard:clock.heard,feedP99MS:lateness[Int(Double(lateness.count-1)*0.99)],
-                                   feedMaxMS:lateness.last ?? 0,elapsedMS:elapsed,prepareMS:prepMS)
+                                   feedMaxMS:lateness.last ?? 0,elapsedMS:elapsed,prepareMS:prepMS,updates:updates)
             } catch {
                 sink.finish()
                 results.cancel()

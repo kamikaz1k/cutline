@@ -17,13 +17,17 @@ The [model index](model.json) and [prediction index](dataset.json) give the exac
 
 On 30 December 2026, fresh downloads of all 1,682 project files matched the originals by size and SHA-256. That count includes two archive cards, two manifests and the six files in the Space. The history review covered 18 model commits, 26 prediction commits and two Space commits. Anonymous access failed for all three private repositories. A separate restore test recovered a Nemotron score array and an Earlybird weight file, then verified that a second restore left both files untouched.
 
+Later on 30 December, the [GitHub checkout](https://github.com/kamikaz1k/cutline) and the [Space](https://huggingface.co/spaces/kamikaz1k/cutline) became public. Both archives stayed private. The original verification record preserves their status at backup time. The [release notes](../docs/HUGGING_FACE.md) record the independent signed-out checks.
+
 The 50.07 GB cleanup set has two recovery paths. The 21.53 GB of historical scores require access to the private prediction archive. The other 28.54 GB can be rebuilt offline on the original Mac. The recovery test reconstructed all 1,160 local files in temporary directories and matched every original SHA-256. That included 9,196 development clips for Nemotron and 30,768 training clips for Earlybird. Neither reconstruction trains a model.
 
 Recordings, transcripts, timing annotations, speaker lists, intermediate speech features and personal settings stay outside these repositories. The archives omit 11 machine-specific training, billing and selection records. Keep the underlying downloads, local run records and `data-cache` for exact research replay. A Git checkout and the Hub archives do not reproduce the private speech corpus.
 
 ## Restore from Hugging Face
 
-Use an environment with `huggingface_hub` and sign in with the official `hf auth login` command if necessary. No token belongs in the checkout. For example, use the following steps to restore selected phone models or a specific comparison.
+For the iPhone app, follow [Cutline Pods setup](../podcasts/README.md#prepare-a-mac). Run `podcasts/Scripts/prepare-models.sh --restore` to download and verify both Metal detectors from the [public model release](https://huggingface.co/kamikaz1k/cutline-pods) without signing in. The installed app bundles them. The remaining instructions cover the separate private archives for research and recovery.
+
+Use an environment with `huggingface_hub` and sign in with the official `hf auth login` command if necessary. No token belongs in the checkout. The following commands show how to restore individual folders or a specific comparison.
 
 ```sh
 python3 scripts/restore_cutline.py model
@@ -71,6 +75,6 @@ Run `node tests/space_comparison.cjs` from the checkout. This offline test exerc
 
 Use `python3 scripts/check_release_privacy.py --staged` before a commit, then `python3 scripts/check_release_privacy.py` against all locally available Git history. Run a credential scanner such as `gitleaks git --log-opts=--all --redact` too. Inspect generated files, binary metadata, archives, links and all remote branches manually. Keep signing and device settings in the ignored locations in the [phone guide](../podcasts/README.md).
 
-Before changing visibility, run `python3 scripts/check_release_privacy.py --hub` in a signed-in environment with `huggingface_hub`. It compares the current private revisions, file counts and sizes, branches, tags, conversions and pull requests against the reviewed snapshot. It checks the local manifests and all six Space files. This reads Hub metadata only. Inspect any changes and repeat the full download and history review for a new revision. Visibility changes happen separately.
+Before changing visibility, run `python3 scripts/check_release_privacy.py --hub` in a signed-in environment with `huggingface_hub`. It compares the public static Space and both private archives, file counts and sizes, branches, tags, conversions and pull requests against the reviewed snapshot. It checks the local manifests and all six Space files. This reads Hub metadata only. Inspect any changes and repeat the full download and history review for a new revision. Visibility changes happen separately.
 
-These checks address identifying information and credentials. Review data permissions and model redistribution separately before publishing. The [release notes](../docs/HUGGING_FACE.md) discuss the model provenance and the limits of the benchmark. The source, static Space, model archive and prediction archive have independent visibility settings.
+These checks address identifying information and credentials. Review data permissions and model redistribution separately before publishing. The [release notes](../docs/HUGGING_FACE.md) discuss the model provenance and the limits of the benchmark. The source, static Space, public iPhone release, model archive and prediction archive have independent visibility settings.

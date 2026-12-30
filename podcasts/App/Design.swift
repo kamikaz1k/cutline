@@ -8,16 +8,23 @@ enum Theme {
         }
         return Color(uiColor:UIColor { $0.userInterfaceStyle == .dark ? swatch(dark) : swatch(light) })
     }
-    static let paper = pair(0xF7F7F1,0x101E1C)
-    static let tile = pair(0xFFFFFF,0x1C302C)
-    static let ink = pair(0x112D27,0xF4F8EA)
-    static let soft = pair(0x5F706B,0xB5C7BF)
-    static let green = pair(0x1F674E,0xCCF781)
-    static let wash = pair(0xE9EDE5,0x253D35)
-    static let line = pair(0xD9E0D8,0x355349)
-    static let dark = Color(red:0.061,green:0.176,blue:0.147)
-    static let lime = Color(red:0.804,green:0.97,blue:0.52)
-    static let orange = Color(red:1,green:0.59,blue:0.39)
+    static let paper = pair(0xFAF8F2,0x101D19)
+    static let tile = pair(0xFFFFFF,0x1C302A)
+    static let ink = pair(0x102D26,0xFAF8F2)
+    static let soft = pair(0x566B61,0xB7C8C0)
+    static let green = pair(0x146146,0xDAFA86)
+    static let wash = pair(0xE9EEE4,0x253C33)
+    static let line = pair(0xDCDFD6,0x395047)
+    static let dark = Color(red:0.043,green:0.165,blue:0.137)
+    static let lime = Color(red:0.855,green:0.98,blue:0.515)
+    static let orange = Color(red:1,green:0.475,blue:0.285)
+
+    static func display(_ size:CGFloat,relativeTo style:Font.TextStyle = .title2) -> Font {
+        .custom("Georgia-Bold",size:size,relativeTo:style)
+    }
+    static func label(_ size:CGFloat,relativeTo style:Font.TextStyle = .subheadline) -> Font {
+        .custom("AvenirNext-DemiBold",size:size,relativeTo:style)
+    }
     static func accent(_ p:Provider) -> Color {
         switch p {
         case .rss: return green
@@ -33,11 +40,23 @@ actor Covers {
     private var requests = [URL:Task<UIImage?,Never>]()
     init() { memory.totalCostLimit = 24 * 1024 * 1024 }
 
+    // Apple charts often supply a 100 px thumbnail. Use a larger sleeve
+    // where available and retain the original URL as the cache key.
+    private func artwork(_ url:URL) async -> Data? {
+        if url.host?.hasSuffix(".mzstatic.com") == true, url.query == nil,
+           url.lastPathComponent.hasPrefix("100x100") {
+            let filename = url.lastPathComponent.replacingOccurrences(of:"100x100",with:"600x600")
+            let highRes = url.deletingLastPathComponent().appendingPathComponent(filename)
+            if let bytes = try? await Directory.shared.artwork(highRes) { return bytes }
+        }
+        return try? await Directory.shared.artwork(url)
+    }
+
     func image(_ url: URL) async -> UIImage? {
         if let known = memory.object(forKey:url as NSURL) { return known }
         if let request = requests[url] { return await request.value }
         let request = Task<UIImage?,Never> {
-            guard let data = try? await Directory.shared.artwork(url),
+            guard let data = await artwork(url),
                   let source = CGImageSourceCreateWithData(data as CFData,nil) else { return nil }
             let options = [kCGImageSourceCreateThumbnailFromImageAlways:true,
                            kCGImageSourceCreateThumbnailWithTransform:true,
@@ -63,16 +82,10 @@ struct Cover: View {
     @State private var picture: UIImage?
 
     var body: some View {
-        let seed = title.utf8.reduce(0) { ($0 + Int($1)) % 4 }
-        let palette = [Theme.dark,Color(red:0.24,green:0.22,blue:0.45),Color(red:0.023,green:0.34,blue:0.32),
-                       Color(red:0.49,green:0.20,blue:0.14)]
         ZStack {
-            palette[seed]
+            SleevePlaceholder(title:title,size:size)
             if let picture {
                 Image(uiImage:picture).resizable().scaledToFill()
-            } else {
-                LinearGradient(colors:[.white.opacity(0.11),.clear],startPoint:.topLeading,endPoint:.bottomTrailing)
-                Image(systemName:"waveform").font(.system(size:size * 0.42,weight:.semibold)).foregroundStyle(Theme.lime)
             }
         }
         .frame(width:wide ? size * 1.55 : size,height:size)
@@ -87,16 +100,91 @@ struct Cover: View {
     }
 }
 
+// A small, typeset sleeve also works when the publisher has no artwork.
+private struct SleevePlaceholder:View {
+    let title:String
+    let size:CGFloat
+    var body:some View {
+        let index = title.utf8.reduce(0) { ($0 + Int($1)) % 4 }
+        let palette = [Theme.dark,Color(red:0.18,green:0.3,blue:0.53),
+                       Color(red:0.03,green:0.34,blue:0.31),Color(red:0.64,green:0.24,blue:0.14)]
+        let initials = title.split(separator:" ").prefix(2).compactMap(\.first).map(String.init).joined()
+        ZStack {
+            palette[index]
+            ForEach(0..<4,id:\.self) { i in
+                Circle().stroke(.white.opacity(0.22),lineWidth:size * 0.012)
+                    .frame(width:size * (0.58 + CGFloat(i)*0.17))
+                    .offset(x:size * 0.34,y:size * 0.32)
+            }
+            if title == "Cutline Lab" || initials.isEmpty {
+                Image(systemName:"waveform").font(.system(size:size * 0.38,weight:.semibold)).foregroundStyle(Theme.lime)
+            } else {
+                Text(initials.uppercased()).font(.custom("Georgia-Bold",fixedSize:size*0.39))
+                    .tracking(-size*0.022).minimumScaleFactor(0.5).lineLimit(1).foregroundStyle(.white)
+                    .frame(width:size*0.9)
+            }
+        }
+    }
+}
+
+// The same jacket and etched record connect Discover and Now Playing.
+// Animate the sleeve once. Leave the GPU free for audio analysis while playing.
+struct RecordSleeve:View {
+    let url:URL?
+    let title:String
+    let size:CGFloat
+    var reveal:CGFloat = 0.36
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var opened = false
+
+    var body:some View {
+        ZStack(alignment:.leading) {
+            Canvas { context, area in
+                let bounds = CGRect(origin:.zero,size:area)
+                let disc = Path(ellipseIn:bounds)
+                context.fill(disc,with:.color(Color(red:0.035,green:0.075,blue:0.066)))
+                context.stroke(disc,with:.color(.white.opacity(0.24)),lineWidth:0.8)
+                for i in 1...32 {
+                    let inset = area.width * CGFloat(i) / 94
+                    let ring = Path(ellipseIn:bounds.insetBy(dx:inset,dy:inset))
+                    context.stroke(ring,with:.color(.white.opacity(i.isMultiple(of:7) ? 0.26:0.11)),lineWidth:0.55)
+                }
+                context.fill(disc,with:.conicGradient(
+                    Gradient(colors:[.clear,.white.opacity(0.17),.clear,.clear,.white.opacity(0.1),.clear]),
+                    center:CGPoint(x:bounds.midX,y:bounds.midY),angle:.degrees(222)))
+                let inset = area.width * 0.34
+                context.fill(Path(ellipseIn:bounds.insetBy(dx:inset,dy:inset)),with:.color(Theme.orange))
+                let hole = area.width * 0.481
+                context.fill(Path(ellipseIn:bounds.insetBy(dx:hole,dy:hole)),with:.color(Theme.dark))
+            }.frame(width:size*0.96,height:size*0.96)
+                .offset(x:size*((opened || reduceMotion ? reveal:0)+0.02))
+            Cover(url:url,title:title,size:size,radius:size*0.065)
+                .shadow(color:.black.opacity(0.28),radius:size*0.065,x:2,y:5)
+        }.frame(width:size*(1+reveal),alignment:.leading)
+            .shadow(color:.black.opacity(0.17),radius:8,y:8)
+            .accessibilityHidden(true)
+            .onAppear {
+                if !reduceMotion {
+                    withAnimation(.easeOut(duration:0.52)) { opened = true }
+                }
+            }
+    }
+}
+
 struct Brand: View {
     var body: some View {
         HStack(spacing:9) {
-            ZStack {
-                RoundedRectangle(cornerRadius:11).fill(Theme.dark)
-                Image(systemName:"waveform").font(.system(size:20,weight:.bold)).foregroundStyle(Theme.lime)
-                Capsule().fill(Theme.orange).frame(width:2.6,height:23).rotationEffect(.degrees(25))
-            }.frame(width:34,height:34).accessibilityHidden(true)
-            Text("Cutline").font(.system(size:29,weight:.heavy,design:.rounded)).tracking(-1.15)
-        }.foregroundStyle(Theme.ink)
+            HStack(spacing:2.5) {
+                ForEach([12,24,30,20,11].indices,id:\.self) { index in
+                    Capsule().fill(Theme.ink).frame(width:4,height:CGFloat([12,24,30,20,11][index]))
+                }
+            }.overlay {
+                Capsule().fill(Theme.orange).frame(width:4,height:37).rotationEffect(.degrees(26))
+                    .shadow(color:Theme.paper,radius:0,x:2,y:0)
+            }.frame(width:33,height:38).accessibilityHidden(true)
+            Text("Cutline").font(.custom("AvenirNext-Heavy",size:30,relativeTo:.title))
+                .tracking(-1.35).lineLimit(1).minimumScaleFactor(0.67)
+        }.foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -106,8 +194,8 @@ struct CircleControl: View {
     var action:()->Void
     var body:some View {
         Button(action:action) {
-            Image(systemName:icon).font(.system(size:17,weight:.semibold)).frame(width:42,height:42)
-                .background(Theme.tile,in:Circle()).overlay(Circle().stroke(Theme.line,lineWidth:0.8))
+            Image(systemName:icon).font(.system(size:18,weight:.semibold)).frame(width:44,height:44)
+                .background(Theme.wash,in:Circle()).contentShape(Circle())
         }.buttonStyle(.plain).foregroundStyle(Theme.ink).accessibilityLabel(label).frame(minWidth:44,minHeight:44)
     }
 }
@@ -136,12 +224,19 @@ struct Eyebrow: View {
 struct SectionTitle: View {
     let title:String
     var detail = ""
+    @Environment(\.dynamicTypeSize) private var type
     var body:some View {
-        HStack(alignment:.firstTextBaseline) {
-            Text(title).font(.system(.title2,design:.rounded,weight:.bold)).tracking(-0.55).foregroundStyle(Theme.ink)
-            Spacer()
-            if !detail.isEmpty { Text(detail).font(.caption.weight(.semibold)).foregroundStyle(Theme.soft) }
-        }
+        let stacked = type >= .xxLarge && !detail.isEmpty
+        let layout = stacked ? AnyLayout(VStackLayout(alignment:.leading,spacing:4)):
+                               AnyLayout(HStackLayout(alignment:.firstTextBaseline,spacing:8))
+        layout {
+            Text(title).font(Theme.display(23)).tracking(-0.6).foregroundStyle(Theme.ink)
+                .accessibilityAddTraits(.isHeader)
+            if !detail.isEmpty {
+                if !stacked { Spacer(minLength:0) }
+                Text(detail).font(.caption.weight(.semibold)).foregroundStyle(Theme.soft)
+            }
+        }.frame(maxWidth:.infinity,alignment:.leading)
     }
 }
 

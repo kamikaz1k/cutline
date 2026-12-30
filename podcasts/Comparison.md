@@ -1,22 +1,32 @@
 # Nemotron and Apple Speech on the same podcast audio
 
-**Use Nemotron for a 500 ms stream. Give prerecorded audio more time.** On this test, neither engine consistently identified a word before its start would have played with a 100 or 250 ms delay. With a three-second buffer both caught nearly all the words. The simple shared editing rule also erased a lot of nearby speech. The app lets you listen to that tradeoff directly.
+**Nemotron reacted earlier on the simulated live stream.** That test measures how quickly a complete detector can act on arriving audio. For a prerecorded episode, the player can finish analyzing short windows before playback. The live results below do not rank the two podcast playback paths.
 
 **Build 6** adds [Tuned 20 ms](Tuned.md) at 100, 250 and 500 ms in Mac replay. Tap it to compare with the original Nemotron, then tap Apple Speech to return to the pair described here. The results below refer to the original pair. For live tuned inference, use the full player.
 
 ## Hear the comparison
 
-Open **Cutline Pods → Discover → Compare detectors**. The initial view is **Mac replay**, recorded at normal speed and played locally on the phone. Pick 100, 250, 500 ms or 3 seconds. Tap **Nemotron** and **Apple Speech** to switch at the current playhead. Use the replay arrow for repeated listens, or drag across the waveform. The green underline shows labeled speech. The orange overlay shows what the selected detector would remove. **Original** plays unfiltered audio. Any mode may contain explicit language.
+With the [optional listening tests](README.md#optional-listening-tests) installed, open **Settings → Advanced → Compare detectors**. The initial view is **Mac replay**, recorded at normal speed and played locally on the phone. Pick 100, 250, 500 ms or 3 seconds. Tap **Nemotron** and **Apple Speech** to switch at the current playhead. Use the replay arrow for repeated listens, or drag across the waveform. The green underline shows labeled speech. The orange overlay shows what the selected detector would remove. **Original** plays unfiltered audio. Any mode may contain explicit language.
 
 Tap **Clip … of 236** and choose **Different** to find clips where the two methods disagree on full, partial or missed coverage, or whether to cut a clean clip. The **Test clips** menu also has a separate 51-second demo. **Run on iPhone** performs new analysis, with progress for both models. Running an isolated clip resets speech history. The full run preserves context across all 236 excerpts and requires keeping the app open. **Back to Mac replay** restores the saved comparison. The latest completed mix and full-track iPhone results stay on the phone.
 
 For a full RSS episode, use the [main player](README.md#full-episode-controls) with **Bleep** or **Mute**. It runs the selected model over the episode and lets you change the detector or lookahead as you listen. It can process a prerecorded file faster than playback. Its source-time lookahead excludes computation time. Apple Speech uses bounded windows with final timestamps in the player. The lab below uses provisional alerts and counts computation against a simulated live deadline.
 
-The separate **Compare detectors** button in the player analyzes up to 30 seconds from the playhead with both models. It offers repeated listening with no accuracy score for unlabeled audio. YouTube and Spotify play through their own players.
+In the regular iPhone build, **Now Playing → More options → Advanced controls → Compare detectors** analyzes up to 30 seconds from the playhead with both models. It offers repeated listening with no accuracy score for unlabeled audio. YouTube and Spotify play through their own players.
+
+## What the Apple score measures
+
+On the eight-word iPhone mix, Apple raised eight correct alerts, all from provisional text. The first arrived 554 ms after onset and the median was 893 ms. At 500 ms, none could cover a whole word. Three could still cover part of a word. A solo Mac rerun had a median of 889 ms. Omitting time attributes gave 898 ms. Neither change brought an alert inside 500 ms.
+
+The two detectors have different inputs to their decision rules. Nemotron can trigger on sound before it spells a word. Apple must emit a matching word. Replaying the saved Nemotron decoder tokens on the mix with only the spelling check also produced zero in-time alerts at 500 ms, even before counting compute time. The five timely Nemotron hits came from the acoustic path.
+
+In a separate run of the episode player on the Mac at the same 500 ms of source lookahead, Apple fully covered 7/8 and Nemotron 5/8. At 2 s, Apple covered all 8 and left the clean controls untouched on that mix. That is the starting lookahead for Apple Speech in the episode player. Apple uses final word times, a broader list of word forms, padding and overlapping windows. This small demo is a troubleshooting check. It cannot establish a winner for other shows.
+
+Use the [Apple transcript inspector](README.md#inspect-the-apple-transcript) in a fresh comparison to distinguish a provisional match from the final text. An audio timestamp describes where a word occurred. It does not say when the app received it.
 
 ## Mac results
 
-Both engines processed the same 18,516,160 mono samples at 16 kHz, lasting 1,157.26 seconds. The [frozen order](Tests/Comparison.clips.json) contains 116 labeled words, 60 ordinary controls and 60 similar-sounding controls from 176 source recordings. Each excerpt has 100 ms of silence on either side. None of the demo source recordings were used. We selected this enriched test set before either timed run. It is useful for comparing engines, and does not estimate how often typical podcasts will trigger an edit.
+Both engines processed the same 18,516,160 mono samples at 16 kHz, lasting 1,157.26 seconds. The local order in `Tests/Comparison.clips.json` contains 116 labeled words, 60 ordinary controls and 60 similar-sounding controls from 176 source recordings. Each excerpt has 100 ms of silence on either side. None of the demo source recordings were used. We selected this enriched test set before either timed run. It is useful for comparing engines, and does not estimate how often typical podcasts will trigger an edit.
 
 **Ready** counts the first correct-class alert received by word onset plus the playback buffer, before the player's output reserve. **Full** counts words with no marked samples left. **First sound OK** also counts partial cuts if they cover the remainder after the estimated first phoneme. **Clean cut** is time removed within the 120 control clips, including spillover from adjacent clips. The columns are counts out of 116 except where indicated.
 
@@ -61,7 +71,7 @@ Cutline Pods 0.3.0, build 3, was installed over the previous app. Both engines r
 
 The iPhone’s eight matched alerts arrived a median 433 ms after onset for Nemotron and 893 ms for Apple. Nemotron emitted one additional alert and Apple emitted none. Nemotron’s nine alert labels and input positions matched MLX exactly. Apple’s input positions agreed with the Mac within 20 ms. Apple preparation took 167 ms and Metal preparation took 445 ms. The tests deliberately followed the input clock, so the measured 54.04 and 54.08 seconds include about three seconds of final silence. No inference throughput multiplier is inferred from a paced run. The largest feed lags were 4.72 and 2.55 ms respectively for Nemotron and Apple.
 
-[Phone alert and edit report](../artifacts/podcasts/paired/phone/mix-report.json) · [Phone mix CSV](../artifacts/podcasts/paired/phone/mix-pairs.csv) · [Phone check script](Scripts/check-pair.sh)
+The [phone check script](Scripts/check-pair.sh) uses local research fixtures. The private outputs are `mix-report.json` and `mix-pairs.csv` under `artifacts/podcasts/paired/phone/`.
 
 ## Timing protocol
 
@@ -79,7 +89,7 @@ The iPhone’s eight matched alerts arrived a median 433 ms after onset for Nemo
 
 The simulator test opened both saved tracks, switched engines while audio was playing, exercised all four delays with all three listening modes at zero volume, opened the disagreement browser and checked the results screen. The [episode check](Tests/PairedEpisodeCheck.swift) also ran the native pair on the Mac against a byte-range MP3 served only on loopback. It decoded 480,000 mono samples starting at 40 seconds, produced six alerts per engine, and verified ungraded edits at all four settings. This checks the direct-enclosure path without sending a recording to an outside service.
 
-The retained inputs and run logs are under [artifacts/podcasts/paired](../artifacts/podcasts/paired). The [clip-by-clip CSV](../artifacts/podcasts/paired/test-pairs.csv) pairs the two detectors on every input and buffer, with the optional 3-second variant flagged separately. The [paired report](../artifacts/podcasts/paired/test-report.json) contains limits, per-word results, cut intervals and matched differences. The [test bundle](App/Resources/ComparisonTest.json) records the inputs, reference marks and both saved alert traces. The recognizers receive only PCM. The bench runs with the existing local MLX environment and Xcode 26 on Apple silicon.
+The private inputs and run logs stay under `artifacts/podcasts/paired/`. The local `test-pairs.csv` pairs the two detectors on every input and buffer, with the optional 3-second variant flagged separately. The paired report `test-report.json` contains limits, per-word results, cut intervals and matched differences. The local `App/Resources/ComparisonTest.json` records the inputs, reference marks and both saved alert traces. The recognizers receive only PCM. The bench runs with the existing local MLX environment and Xcode 26 on Apple silicon.
 
 ```sh
 # Run from the project root.

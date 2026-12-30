@@ -152,6 +152,24 @@ def test_hub_check_is_opt_in_and_cli_propagates_the_result(tmp_path, monkeypatch
     assert seen == [(False, False), (False, True), (True, True)]
 
 
+def test_only_reviewed_static_space_is_public_even_when_model_has_same_id():
+    names = ["index.html", "README.md", "METHODS.md", "aggregate.csv", "checks.csv", "metric.py"]
+    pin = dict(id="kamikaz1k/cutline", revision="a" * 40, files=6, bytes=6,
+               space_sha256={name: "b" * 64 for name in names})
+    refs = SimpleNamespace(branches=[SimpleNamespace(name="main", target_commit=pin["revision"])],
+                          tags=[], converts=[], pull_requests=[])
+    files = [SimpleNamespace(rfilename=f, size=1) for f in [".gitattributes", *names]]
+    info = SimpleNamespace(id=pin["id"], private=False, sdk="static", sha=pin["revision"], siblings=files)
+    assert not hub_issues(pin, info, refs, kind="space")
+    assert hub_issues(pin, info, refs, kind="model")
+    assert hub_issues(pin, info, refs, kind="dataset")
+    assert hub_issues(pin, info, refs)
+    info.sdk = "docker"
+    assert hub_issues(pin, info, refs, kind="space")
+    info.private = True
+    assert not hub_issues(pin, info, refs, kind="model")
+
+
 def test_hub_preflight_rejects_public_repos_unreviewed_refs_and_file_changes():
     pin = dict(id="example/research", revision="a" * 40, files=1, bytes=12)
     head = SimpleNamespace(name="main", target_commit=pin["revision"])

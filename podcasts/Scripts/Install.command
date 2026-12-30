@@ -18,6 +18,9 @@ if ! xcrun devicectl device info apps --device "$device" --bundle-id "$bundle" -
   echo "Unlock the paired iPhone and connect it by USB or to the same Wi-Fi network, then reopen Install.command." >&2
   exit 1
 fi
+if [[ "${CUTLINE_CHECK_PAIR:-0}" == 1 || "${CUTLINE_CHECK_MIX:-0}" == 1 ]]; then
+  export CUTLINE_INCLUDE_SAMPLES=YES
+fi
 echo "Building Cutline Pods…"
 mkdir -p artifacts/podcasts/checks
 log=artifacts/podcasts/checks/install-build.log

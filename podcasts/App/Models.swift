@@ -13,7 +13,7 @@ enum PodError: LocalizedError {
         case .http(401), .http(403): return "Access was denied. Check the link or your connection settings."
         case .http(let code): return "The provider returned HTTP \(code). Try again later."
         case .noEpisodes: return "This feed has no playable audio episodes. Check the feed address."
-        case .tooLarge: return "The feed is too large for this preview. Try a smaller feed."
+        case .tooLarge: return "This feed is too large to open. Try another podcast link."
         }
     }
 }
@@ -114,16 +114,20 @@ struct QueueItem: Codable, Hashable, Identifiable {
     var id: String { show.id + "\u{1f}" + episode.id }
     var cover: URL? { episode.cover ?? show.cover }
     var isExample: Bool { episode.audio.scheme == "cutlinepods" }
+    var isPodcastMix:Bool { isExample && episode.audio.host == "podcast-mix" }
+    static var hasPodcastMix:Bool {
+        podcastMix.mediaURL.isFileURL && Bundle.main.url(forResource:"PodcastSources",withExtension:"txt") != nil
+    }
     var mediaURL: URL {
         guard isExample else { return episode.audio }
-        let name = episode.audio.host == "podcast-mix" ? "PodcastMix":"Example"
+        let name = isPodcastMix ? "PodcastMix":"Example"
         return Bundle.main.url(forResource:name, withExtension:"wav") ?? episode.audio
     }
     static let example = QueueItem(show: Podcast(title:"Cutline Lab", author:"Speech preview"), episode: .example)
     static let podcastMix = QueueItem(
         show: Podcast(title:"Cutline Lab",author:"NaturalVoices"),
         episode: Episode(id:"cutline-real-mix",title:"Real podcast mix",
-                         detail:"Twelve short excerpts from different shows. Eight contain explicit words and four contain similar-sounding clean words. Switch between Original, Bleep and Mute as you listen. See Settings for recording credits.",
+                         detail:"Twelve short excerpts from different shows. Eight contain explicit words and four contain similar-sounding clean words. Switch between Bleep, Mute and Off as you listen. See Settings for recording credits.",
                          audio: URL(string:"cutlinepods://podcast-mix")!,duration:50.97,explicit:true))
 }
 

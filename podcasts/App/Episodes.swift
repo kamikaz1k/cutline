@@ -180,8 +180,6 @@ private struct Bookmark: View {
 struct EpisodeDetail: View {
     let item: QueueItem
     @EnvironmentObject private var nav: Navigation
-    @EnvironmentObject private var audio: Playback
-    @EnvironmentObject private var library: Library
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -204,13 +202,9 @@ struct EpisodeDetail: View {
                             ShareLink(item:item.episode.audio) { Image(systemName:"square.and.arrow.up").frame(width:44,height:44) }
                         }
                     }
-                    Button {
-                        let receipt = library.receipt(item)
-                        let resume = receipt?.finished == true ? 0 : receipt?.seconds ?? 0
-                        let whereToStart = audio.current?.id == item.id && (audio.length <= 0 || audio.position < audio.length) ? audio.position : resume
-                        audio.pause(release:true)
-                        nav.panel = .preview(item,whereToStart)
-                    } label: { Label("Compare a clip",systemImage:"waveform") }.buttonStyle(Primary())
+                    if item.episode.explicit {
+                        Label("Explicit content",systemImage:"e.square.fill").font(.footnote).foregroundStyle(Theme.soft)
+                    }
                     if !item.episode.detail.isEmpty {
                         Text(item.episode.detail).font(.body).lineSpacing(5).textSelection(.enabled).foregroundStyle(Theme.soft)
                     }
@@ -221,13 +215,22 @@ struct EpisodeDetail: View {
     }
 }
 
-struct PlayerView: View {
-    @EnvironmentObject private var nav: Navigation
-    @EnvironmentObject private var audio: Playback
-    @State private var dragging: Double?
-    private var position: Double { dragging ?? audio.position }
+struct PlayerView:View {
+    @EnvironmentObject private var nav:Navigation
+    @EnvironmentObject private var audio:Playback
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var dragging:Double?
+    @State private var advanced = false
+    private var position:Double { dragging ?? audio.position }
+    private var state:String {
+        if audio.issue != nil { return "Playback interrupted" }
+        if audio.loading { return "Loading" }
+        if audio.length > 0 && audio.position >= audio.length { return "Finished" }
+        if audio.playing { return "Now playing" }
+        return "Paused"
+    }
 
-    var body: some View {
+    var body:some View {
         GeometryReader { proxy in
             ScrollView {
                 if let item = audio.current {
@@ -237,107 +240,200 @@ struct PlayerView: View {
                                 Image(systemName:"chevron.down").frame(width:44,height:44)
                             }.accessibilityLabel("Minimize player")
                             Spacer()
-                            Eyebrow(text:"Now playing")
+                            Text(state).font(Theme.label(14)).tracking(0.2).foregroundStyle(.white.opacity(0.86))
+                                .accessibilityIdentifier("player-state")
                             Spacer()
                             Bookmark(item:item)
                         }.fontWeight(.semibold)
-                        Cover(url:item.cover,title:item.show.title,
-                              size:max(94,min(202,proxy.size.width - 100,proxy.size.height * 0.195)),radius:20)
-                            .shadow(color:.black.opacity(0.23),radius:18,y:8).padding(.vertical,7)
-                        VStack(spacing:5) {
-                            Text(item.episode.title).font(.system(.title3,design:.rounded,weight:.bold)).lineLimit(2)
-                            Text(item.show.title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.lime).lineLimit(2)
-                        }.multilineTextAlignment(.center).fixedSize(horizontal:false,vertical:true)
-                        Slider(value:Binding(get:{min(position,max(1,audio.length))},set:{ dragging = $0 }),
-                               in:0...max(1,audio.length)) { editing in
-                            if !editing, let target = dragging { audio.seek(target); dragging = nil }
-                        }.tint(Theme.lime).padding(.top,8).disabled(audio.length <= 0)
-                            .accessibilityLabel("Episode position")
-                        HStack {
-                            Text(ClockText.time(position)).accessibilityIdentifier("elapsed")
-                            Spacer()
-                            if audio.loading {
-                                Text(audio.mode == .original ? "Buffering" : "Scanning ahead…")
-                                    .accessibilityIdentifier("player-buffering")
+                        let side = advanced ? 80:min(275,proxy.size.width*0.625,max(112,proxy.size.height*(item.isPodcastMix ? 0.25:0.33)))
+                        RecordSleeve(url:item.cover,title:item.show.title,size:side,reveal:0.30)
+                            .padding(.top,advanced ? 4:18).padding(.bottom,advanced ? 14:32)
+                        VStack(spacing:7) {
+                            Text(item.episode.title).font(Theme.display(advanced ? 21:26,relativeTo:.title2))
+                                .tracking(-0.6).lineLimit(advanced ? 2:3).minimumScaleFactor(0.83)
+                            if item.isPodcastMix {
+                                Text("8 explicit clips · 4 clean clips").font(Theme.label(15)).foregroundStyle(Theme.lime)
+                            } else if item.isExample {
+                                Text(item.show.title).font(Theme.label(16)).foregroundStyle(Theme.lime)
+                            } else {
+                                Button { nav.show(item.show) } label: {
+                                    HStack(spacing:5) {
+                                        Text(item.show.title).lineLimit(2)
+                                        Image(systemName:"chevron.right").font(.caption.bold())
+                                    }.font(Theme.label(16)).foregroundStyle(Theme.lime)
+                                }.accessibilityHint("View show")
                             }
-                            Spacer()
-                            Text(audio.length > 0 ? "−" + ClockText.time(audio.length - position) : "–:––")
-                        }.font(.caption.monospacedDigit()).foregroundStyle(.white.opacity(0.76))
+                        }.multilineTextAlignment(.center).fixedSize(horizontal:false,vertical:true)
+                        timeline
                         if let error = audio.issue {
-                            Text(error).font(.footnote).foregroundStyle(.white).multilineTextAlignment(.center).padding(.top,12)
+                            Text(error).font(.footnote).multilineTextAlignment(.center).padding(.top,12)
                                 .accessibilityIdentifier("playback-error")
                         }
-                        HStack(spacing:0) {
-                            Menu {
-                                ForEach(audio.speeds,id:\.self) { value in
-                                    Button { audio.changeSpeed(value) } label: {
-                                        if audio.speed == value { Label(rate(value),systemImage:"checkmark") }
-                                        else { Text(rate(value)) }
-                                    }
-                                }
-                            } label: {
-                                Text(rate(audio.speed)).font(.subheadline.weight(.bold)).frame(minWidth:46,minHeight:44)
-                            }.accessibilityLabel("Playback speed")
-                            Spacer()
-                            Button { audio.jump(-15) } label: { Image(systemName:"gobackward.15").font(.title).frame(width:46,height:50) }
-                                .accessibilityLabel("Back 15 seconds")
-                            Spacer()
-                            Button { audio.toggle() } label: {
-                                Image(systemName:audio.engaged ? "pause.fill":"play.fill").font(.system(size:30))
-                                    .foregroundStyle(Theme.dark).frame(width:64,height:64).background(Theme.lime,in:Circle())
-                            }.accessibilityLabel(audio.engaged ? "Pause":"Play").accessibilityIdentifier("transport")
-                            Spacer()
-                            Button { audio.jump(30) } label: { Image(systemName:"goforward.30").font(.title).frame(width:46,height:50) }
-                                .accessibilityLabel("Forward 30 seconds")
-                            Spacer()
-                            Menu {
-                                Button("Episode details",systemImage:"text.alignleft") { nav.panel = .episode(item) }
-                                Button("Start over",systemImage:"backward.end") { audio.seek(0) }
-                                Button("Close player",systemImage:"xmark",role:.destructive) { audio.stop(); nav.panel = nil }
-                            } label: { Image(systemName:"ellipsis").font(.title3.bold()).frame(width:46,height:46) }
-                                .accessibilityLabel("More options")
-                        }.padding(.vertical,9)
-                        EpisodeControls()
-                        if #available(iOS 26,*),NemoMetal.bundled {
-                            Button {
-                                audio.pause(release:true)
-                                let start = audio.length > 0 && audio.position >= audio.length ? max(0,audio.length-30):audio.position
-                                nav.panel = .episodeLab(item,start)
-                            } label: {
-                                HStack(spacing:13) {
-                                    Image(systemName:"waveform.badge.magnifyingglass").font(.title2).foregroundStyle(Theme.lime)
-                                    VStack(alignment:.leading,spacing:3) {
-                                        Text("Compare detectors").font(.subheadline.weight(.semibold))
-                                        Text("Nemotron vs Apple Speech · Next 30 sec").font(.caption).foregroundStyle(.white.opacity(0.76))
-                                    }
-                                    Spacer()
-                                    Image(systemName:"chevron.right").font(.subheadline.weight(.semibold))
-                                }.padding(.vertical,12).contentShape(Rectangle())
-                            }.accessibilityIdentifier("episode-lab").padding(.top,5)
-                        }
-                        Button {
-                            audio.pause(release:true)
-                            let start = audio.length > 0 && audio.position >= audio.length ? max(0,audio.length-30) : audio.position
-                            nav.panel = .preview(item,start)
-                        } label: {
-                            HStack(spacing:13) {
-                                Image(systemName:"waveform").font(.title2).foregroundStyle(Theme.lime)
-                                VStack(alignment:.leading,spacing:3) {
-                                    Text("Compare a clip").font(.subheadline.weight(.semibold))
-                                    Text("MatchboxNet delays · Next 30 sec").font(.caption).foregroundStyle(.white.opacity(0.76))
-                                }
+                        transport(item).padding(.vertical,advanced ? 9:18)
+                        if advanced {
+                            HStack {
+                                Text("Advanced controls").font(Theme.label(16))
                                 Spacer()
-                                Image(systemName:"chevron.right").font(.subheadline.weight(.semibold))
-                            }.padding(.vertical,12).contentShape(Rectangle())
-                        }.accessibilityIdentifier("start-preview").padding(.top,5)
-                        Text(audio.mode == .original ? "Original audio is unfiltered." :
-                             "Some words may get through. Cuts count from the last seek.")
-                            .font(.caption).foregroundStyle(.white.opacity(0.68)).multilineTextAlignment(.center)
-                    }.padding(.horizontal,19).padding(.top,10).padding(.bottom,24)
+                                Button("Hide") { toggleControls() }.font(Theme.label(15))
+                                    .foregroundStyle(Theme.lime).frame(minHeight:44)
+                                    .accessibilityIdentifier("hide-advanced")
+                            }
+                            EpisodeControls()
+                            if audio.preferredEngine == .speech && audio.mode != .original {
+                                ApplePlayerTranscript()
+                            }
+                            comparisons(item)
+                            if !item.isExample && QueueItem.hasPodcastMix {
+                                Button {
+                                    dragging = nil
+                                    advanced = false
+                                    audio.demo()
+                                } label: {
+                                    HStack {
+                                        Label("Play podcast sample",systemImage:"play.circle")
+                                        Spacer()
+                                        Text("51 sec · Explicit").font(.caption).foregroundStyle(.white.opacity(0.8))
+                                    }.frame(maxWidth:.infinity,minHeight:48).contentShape(Rectangle())
+                                }.foregroundStyle(Theme.lime).accessibilityIdentifier("try-sample")
+                                    .accessibilityHint("You can return to this episode at the same position.")
+                            }
+                        } else {
+                            VStack(spacing:9) {
+                                Text(item.isPodcastMix ? "Sample filter" : "Language filter").font(Theme.label(15))
+                                LanguagePicker(player:true)
+                                Text(audio.switching ? "Switching after the current audio…" :
+                                     item.isPodcastMix ? (audio.mode == .original ? "Explicit audio. Your episode settings haven’t changed." : "Switch to Off to hear the original explicit audio.") :
+                                     audio.mode == .original ? "This episode is playing unfiltered." :
+                                     "Some words may still get through.")
+                                    .font(.footnote).foregroundStyle(.white.opacity(0.76))
+                                    .multilineTextAlignment(.center)
+                            }.padding(.top,6)
+                        }
+                        if item.isPodcastMix { sampleActions.padding(.top,12) }
+                    }.padding(.horizontal,24).padding(.top,10).padding(.bottom,22)
+                        .frame(maxWidth:580)
                 }
-            }.foregroundStyle(Color.white).buttonStyle(.plain)
-                .background(Theme.dark.ignoresSafeArea()).tint(.white)
+            }.scrollIndicators(.hidden)
+                .frame(maxWidth:.infinity).foregroundStyle(Color.white).buttonStyle(.plain)
+                .background {
+                    LinearGradient(colors:[Color(red:0.094,green:0.28,blue:0.219),Theme.dark],
+                                   startPoint:.top,endPoint:.center).ignoresSafeArea()
+                }.tint(.white)
         }.presentationBackground(Theme.dark)
+            .onDisappear { audio.inspectSpeech(false) }
+    }
+
+    private var sampleActions:some View {
+        ViewThatFits(in:.horizontal) {
+            HStack(spacing:18) { sampleButtons }.fixedSize(horizontal:true,vertical:false)
+            VStack(spacing:2) { sampleButtons }
+        }.font(Theme.label(15)).foregroundStyle(Theme.lime)
+    }
+
+    @ViewBuilder private var sampleButtons:some View {
+        Button { dragging = nil; audio.replaySample() } label: {
+            Label("Replay sample",systemImage:"arrow.counterclockwise").frame(minHeight:44)
+        }.accessibilityIdentifier("replay-sample")
+        if audio.canReturnToEpisode {
+            Button {
+                dragging = nil
+                advanced = false
+                audio.returnToEpisode()
+            } label: {
+                Label("Back to episode",systemImage:"arrow.uturn.backward").frame(minHeight:44)
+            }.accessibilityIdentifier("return-episode")
+        }
+    }
+
+    private var timeline:some View {
+        VStack(spacing:0) {
+            Slider(value:Binding(get:{min(position,max(1,audio.length))},set:{dragging = $0}),
+                   in:0...max(1,audio.length)) { editing in
+                if !editing, let target = dragging { audio.seek(target); dragging = nil }
+            }.tint(Theme.lime).environment(\.colorScheme,.dark).disabled(audio.length <= 0)
+                .accessibilityLabel("Episode position").accessibilityValue(ClockText.time(position))
+            HStack {
+                Text(ClockText.time(position)).accessibilityIdentifier("elapsed")
+                Spacer()
+                if audio.loading {
+                    ProgressView().tint(Theme.lime).controlSize(.small).accessibilityIdentifier("player-buffering")
+                }
+                Spacer()
+                Text(audio.length > 0 ? "−" + ClockText.time(audio.length - position) : "–:––")
+            }.font(.caption.monospacedDigit()).foregroundStyle(.white.opacity(0.8))
+        }.padding(.top,advanced ? 7:16)
+    }
+
+    private func transport(_ item:QueueItem) -> some View {
+        HStack(spacing:0) {
+            Menu {
+                ForEach(audio.speeds,id:\.self) { value in
+                    Button { audio.changeSpeed(value) } label: {
+                        if audio.speed == value { Label(rate(value),systemImage:"checkmark") }
+                        else { Text(rate(value)) }
+                    }
+                }
+            } label: {
+                Text(rate(audio.speed)).font(Theme.label(15)).lineLimit(1).minimumScaleFactor(0.7)
+                    .frame(width:50,height:44)
+            }.accessibilityLabel("Playback speed").accessibilityValue(rate(audio.speed))
+            Spacer(minLength:1)
+            Button { audio.jump(-15) } label: {
+                Image(systemName:"gobackward.15").font(.system(size:29,weight:.medium)).frame(width:46,height:50)
+            }.accessibilityLabel("Back 15 seconds")
+            Spacer(minLength:1)
+            Button { audio.toggle() } label: {
+                Image(systemName:audio.engaged ? "pause.fill":"play.fill").font(.system(size:29))
+                    .offset(x:audio.engaged ? 0:2)
+                    .foregroundStyle(Theme.dark).frame(width:70,height:70).background(Theme.lime,in:Circle())
+            }.accessibilityLabel(audio.engaged ? "Pause":"Play").accessibilityIdentifier("transport")
+            Spacer(minLength:1)
+            Button { audio.jump(30) } label: {
+                Image(systemName:"goforward.30").font(.system(size:29,weight:.medium)).frame(width:46,height:50)
+            }.accessibilityLabel("Forward 30 seconds")
+            Spacer(minLength:1)
+            Menu {
+                Button("Episode details",systemImage:"text.alignleft") { nav.panel = .episode(item) }
+                Button("Start over",systemImage:"backward.end") { audio.seek(0) }
+                Button(advanced ? "Hide advanced controls":"Advanced controls",systemImage:"slider.horizontal.3") {
+                    toggleControls()
+                }
+                Button("Close player",systemImage:"xmark",role:.destructive) { audio.stop(); nav.panel = nil }
+            } label: {
+                Image(systemName:"ellipsis").font(.title3.bold()).frame(width:50,height:46)
+            }.accessibilityLabel("More options")
+        }
+    }
+
+    private func toggleControls() {
+        if advanced { audio.inspectSpeech(false) }
+        withAnimation(reduceMotion ? nil:.easeInOut(duration:0.24)) { advanced.toggle() }
+    }
+
+    @ViewBuilder private func comparisons(_ item:QueueItem) -> some View {
+        let start = audio.length > 0 && audio.position >= audio.length ? max(0,audio.length-30):audio.position
+        if #available(iOS 26,*),NemoMetal.bundled {
+            Button {
+                audio.pause(release:true)
+                nav.panel = .episodeLab(item,start)
+            } label: {
+                Label("Compare detectors",systemImage:"waveform.badge.magnifyingglass")
+                    .frame(maxWidth:.infinity,minHeight:46,alignment:.leading)
+            }.accessibilityIdentifier("episode-lab")
+        }
+        if SpeechModels.bundled {
+            Button {
+                audio.pause(release:true)
+                nav.panel = .preview(item,start)
+            } label: {
+                Label("Compare a clip",systemImage:"waveform")
+                    .frame(maxWidth:.infinity,minHeight:46,alignment:.leading)
+            }.accessibilityIdentifier("start-preview")
+        }
+        if #available(iOS 26,*), NemoMetal.bundled || SpeechModels.bundled {
+            Text("Comparisons use up to 30 seconds from here. Cuts count from the last seek.")
+                .font(.caption).foregroundStyle(.white.opacity(0.74)).multilineTextAlignment(.center)
+        }
     }
 
     private func rate(_ value:Float) -> String { String(format:"%g×",value) }

@@ -31,8 +31,19 @@ import XCTest
         tap("add-submit")
     }
 
+    private func settingsAdvanced() {
+        tap("Settings")
+        tap("advanced-settings")
+    }
+
+    private func openPlayerControls() {
+        tap("More options")
+        tap("Advanced controls")
+        XCTAssertTrue(app.staticTexts["episode-active"].waitForExistence(timeout:10))
+    }
+
     private func waitForStatus(_ part:String,timeout:TimeInterval = 30, file:StaticString = #filePath, line:UInt = #line) {
-        let status = app.staticTexts["filter-status"].firstMatch
+        let status = app.staticTexts[part == "queued" ? "filter-status":"player-state"].firstMatch
         let predicate = NSPredicate(format:"label CONTAINS %@",part)
         let expectation = XCTNSPredicateExpectation(predicate:predicate,object:status)
         let result = XCTWaiter.wait(for:[expectation],timeout:timeout)
@@ -53,10 +64,213 @@ import XCTest
         forward.tap()
     }
 
+    #if targetEnvironment(simulator)
+    func testSpeechInspector() {
+        continueAfterFailure = false
+        app.launchArguments = ["-podUITest","-testSpeechInspector"]
+        app.launch()
+        let window = app.staticTexts["transcript-window"]
+        XCTAssertTrue(window.waitForExistence(timeout:10))
+        XCTAssertEqual(window.label,"Take the damn train")
+        XCTAssertFalse(app.staticTexts["Still queued"].exists)
+        tap("Previous speech window")
+        XCTAssertEqual(window.label,"Take the train")
+        tap("transcript-follow")
+        XCTAssertEqual(window.label,"Take the damn train")
+        // On iOS 26 the header's accessibility frame can include the entire
+        // expanded card. Tap its visible title, away from the segmented control.
+        let disclosure = app.buttons["lab-transcript"]
+        let title = disclosure.staticTexts["Apple transcript"]
+        XCTAssertTrue(title.waitForExistence(timeout:5))
+        title.tap()
+        XCTAssertTrue(app.buttons["speech-row-0"].waitForExistence(timeout:6))
+        XCTAssertEqual(disclosure.value as? String,"Expanded")
+        capture("SpeechAlerts")
+        tap("Updates")
+        tap("Next update")
+        XCTAssertEqual(app.staticTexts["speech-update"].label,"Damn")
+        tap("Next update")
+        XCTAssertEqual(app.staticTexts["speech-update"].label,"Dan took the train.")
+        tap("Previous update")
+        XCTAssertEqual(app.staticTexts["speech-update"].label,"Damn")
+        tap("Final")
+        XCTAssertTrue(app.buttons["speech-row-0"].label.contains("Dan took the train."))
+        title.tap()
+        XCTAssertTrue(app.buttons["speech-row-0"].waitForNonExistence(timeout:3))
+        XCTAssertEqual(disclosure.value as? String,"Collapsed")
+        capture("SpeechCollapsed")
+    }
+    #endif
+
+    private func assertSuggestedLookahead() {
+        let expected = app.buttons["detector-Nemotron"].exists ? "lookahead-500" : "lookahead-2000"
+        XCTAssertTrue(app.buttons[expected].isSelected)
+        XCTAssertFalse(app.buttons["reset-lookahead"].exists)
+    }
+
+    func testListenerFirst() {
+        launch()
+        XCTAssertTrue(app.buttons["hero-play"].waitForExistence(timeout:42))
+        XCTAssertTrue(app.buttons["topic-Comedy"].waitForExistence(timeout:6))
+        for id in ["open-lab","detector-guide","real-mix","sound-check","lookahead-500"] {
+            XCTAssertFalse(app.buttons[id].exists,id)
+        }
+        capture("Discover")
+        tap("Settings")
+        XCTAssertTrue(app.buttons["settings-Bleep"].waitForExistence(timeout:8))
+        XCTAssertTrue(app.buttons["settings-Bleep"].isSelected)
+        for id in ["open-lab","detector-guide","real-mix","sound-check"] {
+            XCTAssertFalse(app.buttons[id].exists,id)
+        }
+        capture("ListenerSettings")
+        tap("settings-Mute")
+        XCTAssertTrue(app.buttons["settings-Mute"].isSelected)
+        tap("advanced-settings")
+        XCTAssertTrue(app.buttons["detector-guide"].waitForExistence(timeout:8))
+        capture("Advanced")
+        #if !CUTLINE_SAMPLE_TESTS
+        for id in ["open-lab","sound-check"] { XCTAssertFalse(app.buttons[id].exists,id) }
+        #endif
+        tap("real-mix")
+        waitForStatus("Now playing")
+        XCTAssertTrue(app.buttons["episode-Mute"].isSelected)
+        XCTAssertFalse(app.staticTexts["filter-status"].exists)
+        XCTAssertFalse(app.buttons["start-preview"].exists)
+        XCTAssertFalse(app.buttons["lookahead-500"].exists)
+        capture("Listen")
+        tap("transport")
+        openPlayerControls()
+        assertSuggestedLookahead()
+        tap("hide-advanced")
+        XCTAssertFalse(app.buttons["lookahead-500"].exists)
+        XCTAssertEqual(app.buttons["transport"].label,"Play")
+    }
+
+    func testLiveFeaturedPlaybackAndResume() {
+        launch()
+        tap("hero-play",timeout:42)
+        XCTAssertTrue(app.buttons["transport"].waitForExistence(timeout:70),"The featured show didn’t open in the player.")
+        waitForStatus("Now playing",timeout:75)
+        XCTAssertTrue(app.buttons["episode-Bleep"].isSelected)
+        XCTAssertFalse(app.buttons["lookahead-500"].exists)
+        capture("FeaturedPlayer")
+        let elapsed = app.staticTexts["elapsed"].firstMatch
+        let progressed = XCTNSPredicateExpectation(predicate:NSPredicate(format:"label > %@", "0:02"),object:elapsed)
+        XCTAssertEqual(XCTWaiter.wait(for:[progressed],timeout:28),.completed)
+        tap("transport")
+        let before = elapsed.label
+        tap("Minimize player")
+        XCTAssertTrue(app.buttons["hero-resume"].waitForExistence(timeout:8))
+        capture("FeaturedResume")
+        tap("hero-resume")
+        waitForStatus("Now playing")
+        XCTAssertTrue(elapsed.label >= before)
+        tap("transport")
+        openPlayerControls()
+        assertSuggestedLookahead()
+        tap("lookahead-250")
+        XCTAssertTrue(app.buttons["lookahead-250"].isSelected)
+        tap("reset-lookahead")
+        assertSuggestedLookahead()
+        capture("SuggestedDelay")
+        tap("hide-advanced")
+        XCTAssertFalse(app.buttons["lookahead-500"].exists)
+        XCTAssertEqual(app.buttons["transport"].label,"Play")
+    }
+
+    func testSampleOpensControlsWhilePlaying() {
+        launch()
+        settingsAdvanced()
+        tap("real-mix")
+        waitForStatus("Now playing")
+        openPlayerControls()
+        waitForStatus("queued")
+        XCTAssertEqual(app.buttons["transport"].label,"Pause")
+        XCTAssertFalse(app.staticTexts["playback-error"].exists)
+        tap("transport")
+    }
+
+    func testSampleStartsFiltered() {
+        launch()
+        tap("Settings")
+        tap("settings-Original")
+        tap("advanced-settings")
+        tap("real-mix")
+        waitForStatus("Now playing")
+        XCTAssertTrue(app.buttons["episode-Bleep"].isSelected)
+        XCTAssertFalse(app.buttons["return-episode"].exists)
+        tap("episode-Mute")
+        tap("transport")
+        tap("Minimize player")
+        tap("Settings")
+        XCTAssertTrue(app.buttons["settings-Original"].isSelected)
+    }
+
+    func testSampleReturnsToEpisode() {
+        launch()
+        tap("hero-play",timeout:42)
+        waitForStatus("Now playing",timeout:75)
+        let elapsed = app.staticTexts["elapsed"].firstMatch
+        let progressed = XCTNSPredicateExpectation(predicate:NSPredicate(format:"label > %@", "0:02"),object:elapsed)
+        XCTAssertEqual(XCTWaiter.wait(for:[progressed],timeout:28),.completed)
+        tap("transport")
+        let paused = elapsed.label
+        openPlayerControls()
+        if !app.buttons["try-sample"].isHittable { app.swipeUp() }
+        tap("try-sample")
+        waitForStatus("Now playing")
+        XCTAssertTrue(app.buttons["episode-Bleep"].isSelected)
+        XCTAssertTrue(app.buttons["return-episode"].waitForExistence(timeout:5))
+        capture("SampleFromEpisode")
+        tap("episode-Original")
+        waitForStatus("Now playing")
+        tap("replay-sample")
+        waitForStatus("Now playing")
+        XCTAssertTrue(elapsed.label < "0:08")
+        XCTAssertTrue(app.buttons["episode-Original"].isSelected)
+        tap("return-episode")
+        waitForStatus("Paused")
+        XCTAssertTrue(app.buttons["episode-Bleep"].isSelected)
+        XCTAssertEqual(elapsed.label,paused)
+        XCTAssertFalse(app.buttons["replay-sample"].exists)
+        tap("transport")
+        waitForStatus("Now playing",timeout:60)
+        tap("transport")
+    }
+
+    func testLargeTypeDiscover() {
+        continueAfterFailure = false
+        app.launchArguments = ["-podUITest","-AppleInterfaceStyle","Dark",
+                               "-UIPreferredContentSizeCategoryName","UICTContentSizeCategoryAccessibilityM"]
+        app.launch()
+        XCTAssertTrue(app.buttons["hero-play"].waitForExistence(timeout:42))
+        capture("LargeDiscover")
+        tap("Settings")
+        XCTAssertTrue(app.buttons["settings-Original"].waitForExistence(timeout:6))
+        capture("LargeSettings")
+        tap("settings-Original")
+        XCTAssertTrue(app.buttons["settings-Original"].isSelected)
+        tap("settings-Bleep")
+        XCTAssertTrue(app.buttons["settings-Bleep"].isSelected)
+    }
+
+    func testBrowseTopics() {
+        launch()
+        tap("topic-Comedy",timeout:38)
+        let field = app.textFields["search-text"]
+        XCTAssertTrue(field.waitForExistence(timeout:8))
+        XCTAssertEqual(field.value as? String,"Comedy")
+        tap("Discover")
+        tap("hero",timeout:40)
+        XCTAssertTrue(app.buttons["follow"].waitForExistence(timeout:10))
+    }
+
+    #if CUTLINE_SAMPLE_TESTS
     func testDetectorLab() {
         launch()
+        settingsAdvanced()
         XCTAssertTrue(app.buttons["open-lab"].waitForExistence(timeout:10))
-        capture("LabDiscover")
+        capture("LabEntry")
         tap("open-lab")
         XCTAssertTrue(app.buttons["lab-budget-500"].waitForExistence(timeout:20))
         XCTAssertTrue(app.buttons["lab-budget-500"].isSelected)
@@ -112,12 +326,21 @@ import XCTest
         app.swipeUp()
         capture("LabInfo")
         tap("Done")
-        XCTAssertTrue(app.buttons["open-lab"].waitForExistence(timeout:8))
+        XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout:8))
     }
+
+    #endif
 
     func testFullEpisodeSwitches() throws {
         launch()
+        settingsAdvanced()
         tap("real-mix")
+        waitForStatus("Now playing")
+        // Pause only while opening the system menu. Its idle waits can
+        // otherwise consume most of this 51-second recording on a simulator.
+        tap("transport")
+        openPlayerControls()
+        tap("transport")
         waitForStatus("queued")
         let elapsed = app.staticTexts["elapsed"].firstMatch
         let transport = app.buttons["transport"].firstMatch
@@ -126,14 +349,26 @@ import XCTest
         let apple = app.buttons["detector-Apple Speech"].firstMatch
         let alternate = apple.exists ? apple : app.buttons["detector-MatchboxNet"].firstMatch
         XCTAssertTrue(transport.isHittable)
-        XCTAssertTrue(app.buttons["lookahead-2000"].isSelected)
+        assertSuggestedLookahead()
+        XCTAssertTrue(applied.label.contains(nemo.exists ? "500 ms":"2 s"),applied.label)
+        if nemo.exists {
+            XCTAssertTrue(nemo.isSelected)
+            XCTAssertTrue(applied.label.contains("Nemotron"),applied.label)
+        } else {
+            XCTAssertTrue(alternate.isSelected)
+        }
         XCTAssertTrue(app.buttons["lookahead-100"].isHittable)
         capture("FullPlayer")
         tap("lookahead-250")
         waitForStatus("queued")
         XCTAssertTrue(applied.label.contains("250 ms"),applied.label)
         if nemo.exists {
+            alternate.tap()
+            waitForStatus("queued")
+            XCTAssertTrue(alternate.isSelected)
+            XCTAssertTrue(app.buttons["lookahead-2000"].isSelected)
             nemo.tap()
+            XCTAssertTrue(app.buttons["lookahead-250"].isSelected)
             waitForStatus("queued")
             XCTAssertTrue(applied.label.contains("Nemotron"),applied.label)
             XCTAssertEqual(transport.label,"Pause")
@@ -164,7 +399,7 @@ import XCTest
         XCTAssertEqual(elapsed.label,"0:30")
         tap("transport")
         waitForStatus("queued")
-        XCTAssertTrue(applied.label.contains("3 s"),applied.label)
+        XCTAssertTrue(applied.label.contains(nemo.exists ? "2 s":"3 s"),applied.label)
         XCTAssertFalse(applied.label.contains("Nemotron"),applied.label)
         XCTAssertTrue(elapsed.label >= "0:30",elapsed.label)
         if nemo.exists {
@@ -184,8 +419,9 @@ import XCTest
         tap("Got it")
     }
 
-    func testDetectorGuide() {
+    func testDetectorGuideSettings() {
         launch()
+        settingsAdvanced()
         tap("detector-guide")
         XCTAssertTrue(app.buttons["results-500"].waitForExistence(timeout:8))
         XCTAssertTrue(app.buttons["results-500"].isSelected)
@@ -197,9 +433,16 @@ import XCTest
         app.swipeUp()
         capture("TunedResults")
         tap("Done")
+        XCTAssertTrue(app.buttons["detector-guide"].waitForExistence(timeout:8))
+    }
+
+    func testDetectorGuideInPlayer() {
+        launch()
+        settingsAdvanced()
         tap("real-mix")
-        waitForStatus("queued")
+        waitForStatus("Now playing")
         tap("transport")
+        openPlayerControls()
         tap("detector-guide")
         XCTAssertTrue(app.buttons["results-500"].waitForExistence(timeout:8))
         tap("Done")
@@ -208,13 +451,14 @@ import XCTest
 
     func testRealMixAndPlaybackModes() {
         launch()
+        settingsAdvanced()
         tap("real-mix")
-        waitForStatus("queued")
+        waitForStatus("Now playing")
         XCTAssertTrue(app.buttons["episode-Bleep"].isSelected)
         XCTAssertFalse(app.staticTexts["playback-error"].exists)
         capture("RealMix")
         tap("episode-Mute")
-        waitForStatus("queued")
+        waitForStatus("Now playing")
         XCTAssertTrue(app.buttons["episode-Mute"].isSelected)
         tap("transport")
         tap("Back 15 seconds")
@@ -222,7 +466,7 @@ import XCTest
         let elapsed = app.staticTexts["elapsed"].firstMatch
         XCTAssertEqual(elapsed.label,"0:30")
         tap("transport")
-        waitForStatus("queued")
+        waitForStatus("Now playing")
         XCTAssertTrue(elapsed.label >= "0:30",elapsed.label)
         capture("PastThirty")
         tap("transport")
@@ -230,32 +474,34 @@ import XCTest
         tap("Back 15 seconds")
         XCTAssertTrue(elapsed.label < "0:30",elapsed.label)
         tap("episode-Original")
-        waitForStatus("Original")
+        XCTAssertTrue(app.buttons["episode-Original"].isSelected)
         XCTAssertEqual(app.buttons["transport"].label,"Play")
         tap("transport")
         XCTAssertTrue(app.buttons["episode-Original"].isSelected)
         tap("episode-Bleep")
-        waitForStatus("queued")
+        waitForStatus("Now playing")
         skipForward()
         waitForStatus("Finished",timeout:26)
         XCTAssertEqual(app.buttons["transport"].label,"Play")
         tap("transport")
-        waitForStatus("queued")
+        waitForStatus("Now playing")
         XCTAssertTrue(elapsed.label < "0:10",elapsed.label)
         tap("transport")
         tap("Minimize player")
     }
 
+    #if CUTLINE_SAMPLE_TESTS
     func testFilterAndTransport() {
         launch(speech:true)
         tap("Library")
         tap("Saved")
         tap("play-row")
         XCTAssertTrue(app.buttons["transport"].waitForExistence(timeout:10))
-        waitForStatus("queued")
+        waitForStatus("Now playing")
         capture("EpisodePlayer")
         tap("transport")
         tap("Back 15 seconds")
+        openPlayerControls()
         tap("start-preview")
         let count = app.staticTexts["cut-count"].firstMatch
         XCTAssertTrue(count.waitForExistence(timeout:90),"Could not prepare preview")
@@ -281,14 +527,38 @@ import XCTest
 
     func testSoundCheck() {
         launch()
-        tap("Settings")
+        settingsAdvanced()
         tap("sound-check")
         XCTAssertTrue(app.buttons["preview-play"].waitForExistence(timeout:90))
         XCTAssertEqual(app.staticTexts["cut-count"].firstMatch.label,"5 marked sections")
         tap("Done")
-        tap("Settings")
-        tap("YouTube & Spotify")
+        settingsAdvanced()
+        tap("provider-settings")
         XCTAssertTrue(app.secureTextFields.firstMatch.waitForExistence(timeout:5))
+    }
+
+    #endif
+
+    func testSettingsAndConnections() {
+        launch()
+        tap("Settings")
+        XCTAssertTrue(app.buttons["settings-Bleep"].waitForExistence(timeout:8))
+        XCTAssertFalse(app.buttons["detector-guide"].exists)
+        XCTAssertFalse(app.buttons["real-mix"].exists)
+        capture("Settings")
+        tap("advanced-settings")
+        XCTAssertTrue(app.buttons["detector-guide"].waitForExistence(timeout:8))
+        capture("SettingsAdvanced")
+        tap("provider-settings")
+        XCTAssertTrue(app.secureTextFields.firstMatch.waitForExistence(timeout:6))
+    }
+
+    func testSearchConnectionShortcut() {
+        launch()
+        tap("Search")
+        tap("YouTube")
+        tap("Set up in-app search")
+        XCTAssertTrue(app.secureTextFields.firstMatch.waitForExistence(timeout:8))
     }
 
     func testNoAccountAndInvalidLink() {
@@ -317,10 +587,7 @@ import XCTest
         app.launchArguments = ["-podUITest","-AppleInterfaceStyle","Dark"]
         app.launch()
         tap("Settings")
-        XCTAssertTrue(app.buttons["sound-check"].waitForExistence(timeout:12))
-        let credits = app.buttons["Research credits & licenses"].firstMatch
-        if !credits.exists || !credits.isHittable { app.swipeUp() }
-        tap("Research credits & licenses")
+        tap("credits")
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format:"label CONTAINS %@", "MSP-PODCAST_")).firstMatch.waitForExistence(timeout:8))
         let attribution = app.staticTexts.matching(NSPredicate(format:"label BEGINSWITH %@", "Cutline Pods is a local")).firstMatch
         if !attribution.exists { app.swipeUp() }

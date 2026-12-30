@@ -32,10 +32,10 @@ struct DetectorStudy:Decodable {
     }()
 }
 
-/// Shared by Discover, Settings and the full-episode transport.
+/// Shared by Advanced settings and the optional controls in Now Playing.
 struct DetectorGuideLink:View {
-    enum Style { case discover,player,settings }
-    var style:Style = .discover
+    enum Style { case player,settings }
+    let style:Style
     @State private var open = false
     var body:some View {
         if let study = DetectorStudy.shared {
@@ -46,18 +46,6 @@ struct DetectorGuideLink:View {
                         .font(.caption.bold()).foregroundStyle(Theme.lime).frame(minHeight:36)
                 case .settings:
                     Label("Detector results & presets",systemImage:"chart.bar.xaxis")
-                case .discover:
-                    HStack(spacing:12) {
-                        Image(systemName:"chart.bar.xaxis").font(.title2.weight(.medium))
-                            .frame(width:44,height:44).foregroundStyle(Theme.green)
-                            .background(Theme.tile,in:.rect(cornerRadius:13))
-                        VStack(alignment:.leading,spacing:4) {
-                            Text("Detector results").font(.headline).foregroundStyle(Theme.ink)
-                            Text("Nemotron vs Tuned 20 ms").font(.subheadline).foregroundStyle(Theme.soft)
-                        }
-                        Spacer(minLength:0)
-                        Image(systemName:"chevron.right").font(.body.bold()).foregroundStyle(Theme.green)
-                    }.padding(15).background(Theme.wash,in:.rect(cornerRadius:19))
                 }
             }.buttonStyle(.plain).accessibilityIdentifier("detector-guide")
                 .sheet(isPresented:$open) { DetectorGuide(study:study) }
@@ -176,7 +164,7 @@ private struct DetectorGuide:View {
             note("Check interval vs lookahead","An interval tells you how often the model can decide. Lookahead sets how far ahead of the playback position it can listen. The player queues already filtered audio separately.")
             note("Nemotron · sound + text","Also called staged Nemotron. Every 80 ms it can act on sound, reconsider a weaker start using the next 240 ms of speech, or rescue a miss when the recognizer spells out the word. It doesn’t wait for all three.")
             note("Tuned 20 ms · sound only","We fine-tuned all 24 speech layers to recognize words sooner. It checks every 20 ms and can extend a cut while the word continues. It has no text fallback.")
-            note("Apple Speech · local transcript","Apple’s English recognizer finds words and estimates their timing. MatchboxNet is a smaller offline fallback. \(audio.backgroundEngine.rawValue) takes over for either Nemotron when you lock the screen.")
+            note("Apple Speech · local transcript","Apple’s English recognizer finds words and estimates their timing. \(audio.backgroundExplanation)")
         }
     }
     private func note(_ name:String,_ copy:String) -> some View {

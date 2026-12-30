@@ -25,11 +25,13 @@ struct LabScores: View {
                     Text(tuned == nil ? "Apple Speech":"Tuned 20 ms")
                 }.font(.caption.bold()).foregroundStyle(Theme.soft)
                 if session.labeled && words > 0 {
-                    row("Ready in time",ratio(a.byStart,words),ratio(b.byStart,words))
+                    row("Matched",ratio(a.matched,words),ratio(b.matched,words))
+                    row("Median alert",latency(a),latency(b))
+                    row("By deadline",ratio(a.byStart,words),ratio(b.byStart,words))
                     row("Fully covered",ratio(a.full,words),ratio(b.full,words),highlight:true)
                     row("First sound OK",ratio(a.tailCovered,words),ratio(b.tailCovered,words))
                     row("Partial",String(a.partial),String(b.partial))
-                    row("Missed",String(a.missed),String(b.missed))
+                    row("Heard intact",String(a.missed),String(b.missed))
                 } else {
                     row("Alerts",String(session.record.nemotron.alerts.count),String(session.record.apple.alerts.count))
                     row("Playback edits",String(a.cuts.count),String(b.cuts.count))
@@ -46,6 +48,10 @@ struct LabScores: View {
                     row("All audio cut",time(a.totalMS),time(b.totalMS))
                 }
             }.font(.subheadline).monospacedDigit().frame(maxWidth:.infinity)
+            if tuned == nil {
+                Text("This test times live alerts. Podcast playback can finish short transcripts before you hear the audio.")
+                    .font(.footnote).foregroundStyle(Theme.soft).fixedSize(horizontal:false,vertical:true)
+            }
             Divider()
             DisclosureGroup("How to read this",isExpanded:$details) {
                 VStack(alignment:.leading,spacing:10) {
@@ -60,7 +66,8 @@ struct LabScores: View {
                         Text("Each alert replaces what’s still in the buffer and 240 ms after the last input. We reserve 20 ms for playback. A longer buffer can take out neighboring words. The time shown is the simulated playback delay.")
                     }
                     if session.labeled {
-                        Text("Ready in time counts the first correct alert received by the word’s start plus the delay. Fully covered counts words with no labeled audio left, including incidental coverage. Partial and Missed count the rest.")
+                        Text("Matched includes correct alerts that came too late. Median alert measures time from the labeled start to those alerts. By deadline counts alerts within the selected delay.")
+                        Text("Fully covered counts words with no labeled audio left, including accidental coverage. A word heard intact may still have triggered a late alert.")
                         Text("First sound OK includes full cuts and cuts that cover everything after the estimated first sound. Where that estimate is missing we require a full cut. Speech boundaries are approximate.")
                         Text("Clean clips cut includes edits spilling in from nearby clips. Extra alerts have no matching word in the scoring window. Unrelated cuts touch no target at all.")
                         Text("NaturalVoices VC 870 h · Du and colleagues · CC BY. Independent speech excerpts have been joined with silence. The demo mix also uses fades and level changes. This sample has extra target words and sound-alikes.")
@@ -72,6 +79,7 @@ struct LabScores: View {
         }.padding(16).background(Theme.tile,in:.rect(cornerRadius:20))
     }
 
+    private func latency(_ result:LabResult) -> String { result.medianResponseMS.map { "\($0) ms" } ?? "—" }
     private func ratio(_ n:Int,_ total:Int) -> String { "\(n)/\(total)" }
     private func time(_ ms:Int) -> String { String(format:"%.2f s",Double(ms)/1000) }
 

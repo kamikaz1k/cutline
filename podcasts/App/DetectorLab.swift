@@ -73,6 +73,14 @@ struct DetectorLab:View {
                     } else if let session {
                         header(session)
                         controls(session)
+                        if !comparingTuned {
+                            let window = range(session)
+                            AppleLabTranscript(trace:session.record.apple,window:window,
+                                               score:session.result(.apple,budget),cursor:player.cursor) {
+                                player.seek($0)
+                            }
+                            .id("\(session.record.pcmSha256)-\(index)-\(session.local)")
+                        }
                         if comparingTuned && session.tuned[budget] != nil {
                             Text("Tuned 20 ms uses the saved Mac replay. To run the new detector on this iPhone, choose it in the full episode player. Select Apple Speech for the original two-model phone test.")
                                 .font(.footnote).foregroundStyle(Theme.soft)
@@ -218,6 +226,8 @@ struct DetectorLab:View {
         if let issue = player.issue { Text(issue).font(.footnote).foregroundStyle(.red) }
         VStack(alignment:.leading,spacing:10) {
             Eyebrow(text:"Playback delay").foregroundStyle(Theme.soft)
+            Text("All detectors use the same delay here. Your episode settings stay the same.")
+                .font(.footnote).foregroundStyle(Theme.soft)
             HStack(spacing:5) {
                 ForEach(LabPolicy.budgets,id:\.self) { time in
                     Button { budget = time } label: {
@@ -378,7 +388,7 @@ struct DetectorLab:View {
         close()
         let window = range(s)
         let name = mix ? "Podcast mix":"Clip \(index+1)"
-        run.start {
+        run.start(inspectSpeech:!checking) {
             if all { return LabInput(pcm:s.pcm,clips:s.record.clips,source:"Test clips",labeled:true) }
             return LabInput.excerpt(s,range:window,name:name)
         } completion: { live in

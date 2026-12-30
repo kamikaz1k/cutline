@@ -3,6 +3,10 @@ import Foundation
 // The same 20 ms speech analysis drives full episodes and the comparison sheet.
 // A model instance belongs to one serial worker. Test fixtures never supply masks.
 final class SpeechModels {
+    static let bundled = Bundle.main.url(forResource:"Redactor",withExtension:"mlmodelc") != nil &&
+        Bundle.main.url(forResource:"Phonetic",withExtension:"mlmodelc") != nil &&
+        Bundle.main.url(forResource:"MFCC",withExtension:"bin") != nil
+
     let podcast: Detector
     let phonetic: Detector
 

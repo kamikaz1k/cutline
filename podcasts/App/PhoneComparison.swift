@@ -33,7 +33,7 @@ struct LabInput:Sendable {
 enum PhoneComparison {
     typealias Progress = @Sendable (LabEngine,Int,Int) -> Void
 
-    static func run(_ input:LabInput,progress:@escaping Progress) async throws -> LabSession {
+    static func run(_ input:LabInput,inspectSpeech:Bool = false,progress:@escaping Progress) async throws -> LabSession {
         guard #available(iOS 26, macOS 26, *) else {
             throw PodError.invalid("Live comparisons require iOS 26 or later.")
         }
@@ -48,7 +48,7 @@ enum PhoneComparison {
         // Both timers start after their own preparation. Feed the same array
         // exactly once to each model, at 1x. Never send labels to either.
         let prepMS = Int((DispatchTime.now().uptimeNanoseconds-before)/1_000_000)
-        async let speech = LiveSpeech.record(input.pcm) { done,goal in progress(.apple,done,goal) }
+        async let speech = LiveSpeech.record(input.pcm,inspect:inspectSpeech) { done,goal in progress(.apple,done,goal) }
         let nemo = try await record(input.pcm,model:model,prepareMS:prepMS,progress:progress)
         let apple = try await speech
         try Task.checkCancellation()

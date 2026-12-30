@@ -8,13 +8,15 @@ enum Area: String, CaseIterable {
 }
 
 enum Panel: Identifiable {
-    case phoneCheck(UUID)
+    case phoneCheck(UUID), advanced, connections
     case episodeLab(QueueItem,Double)
     case add(String), preferences, lab, player, external(SourceLink), episode(QueueItem), preview(QueueItem,Double)
     var id: String {
         switch self {
         case .add: return "add"
         case .lab: return "lab"
+        case .advanced: return "advanced"
+        case .connections: return "connections"
         case .phoneCheck(let uuid): return uuid.uuidString
         case .episodeLab(let item,_): return "lab"+item.id
         case .preferences: return "preferences"
@@ -69,9 +71,20 @@ struct CutlinePods: App {
         _audio = StateObject(wrappedValue:Playback(library:shelf))
     }
 
+    @ViewBuilder private var startScreen:some View {
+        #if DEBUG && targetEnvironment(simulator)
+        let args = ProcessInfo.processInfo.arguments
+        if args.contains("-podUITest") && args.contains("-testSpeechInspector") {
+            SpeechInspectorFixture()
+        } else { Home() }
+        #else
+        Home()
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
-            Home()
+            startScreen
                 .environmentObject(nav).environmentObject(library)
                 .environmentObject(audio).environmentObject(services)
                 .tint(Theme.green)
@@ -103,12 +116,13 @@ struct Home: View {
                 HStack(spacing:9) {
                     if nav.section == .discover { Brand() }
                     else {
-                        Text(nav.section.rawValue).font(.system(size:31,weight:.bold,design:.rounded)).tracking(-1)
+                        Text(nav.section.rawValue).font(Theme.display(31,relativeTo:.largeTitle)).tracking(-0.9)
+                            .accessibilityAddTraits(.isHeader)
                     }
                     Spacer()
+                    CircleControl(icon:"plus",label:"Add a link") { nav.panel = .add("") }
                     CircleControl(icon:"gearshape",label:"Settings") { nav.panel = .preferences }
-                    CircleControl(icon:"plus", label:"Add a link") { nav.panel = .add("") }
-                }.padding(.horizontal,19).padding(.vertical,9)
+                }.padding(.horizontal,20).padding(.vertical,9)
                 switch nav.section {
                 case .discover: DiscoverView()
                 case .library: LibraryView()
@@ -125,6 +139,8 @@ struct Home: View {
                 switch panel {
                 case .add(let seed): AddLink(seed:seed)
                 case .preferences: SettingsView()
+                case .advanced: SettingsView(open:.advanced)
+                case .connections: SettingsView(open:.connections)
                 case .lab: DetectorLab()
                 case .phoneCheck(let id): DetectorLab(check:id)
                 case .episodeLab(let item,let start): DetectorLab(episode:item,offset:start)
@@ -181,13 +197,13 @@ private struct Dock: View {
                     Button { nav.tab(choice) } label: {
                         VStack(spacing:4) {
                             Image(systemName:choice.icon).symbolVariant(active ? .fill:.none).font(.system(size:22,weight:active ? .bold:.medium))
-                            Text(choice.rawValue).font(.caption2.weight(.semibold))
+                            Text(choice.rawValue).font(Theme.label(11,relativeTo:.caption2))
                         }.frame(maxWidth:.infinity,minHeight:51).contentShape(Rectangle())
                     }.foregroundStyle(active ? Theme.green:Theme.soft)
                         .accessibilityAddTraits(active ? .isSelected:[])
                 }
             }.buttonStyle(.plain).padding(.vertical,5)
-        }.background(Theme.paper.opacity(0.98).ignoresSafeArea(edges:.bottom))
+        }.background(Theme.paper.ignoresSafeArea(edges:.bottom))
          .overlay(alignment:.top) { if audio.current == nil { Divider() } }
     }
 }

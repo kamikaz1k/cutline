@@ -15,6 +15,8 @@ if [[ " $* " == *" --streams "* ]]; then
     nice -n 14 python3 podcasts/Tests/check-streams.py --long
 fi
 engine=(apple/Shared/Detector.swift podcasts/App/{Models,SpeechScan,EpisodeStream,EpisodeFilter,WordCheck,RangedAudio,LiveSpeech,Nemo*}.swift)
+"${compile[@]}" "${engine[@]}" podcasts/Tests/FilterPreferencesChecks.swift -o "$out/filter-preferences"
+"$out/filter-preferences"
 if [[ " $* " == *" --player "* ]]; then
     paired=artifacts/podcasts/paired
     test -s "$paired/NemoStream.bin"
@@ -49,9 +51,24 @@ if [[ " $* " == *" --playback "* || " $* " == *" --human "* ]]; then
 fi
 if [[ " $* " == *" --ui "* ]]; then
     : "${CUTLINE_SIMULATOR:?Set CUTLINE_SIMULATOR to the intended iPhone simulator UUID}"
+    include="${CUTLINE_INCLUDE_SAMPLES:-NO}"
+    case "$include" in
+        YES|NO) ;;
+        *) echo "Set CUTLINE_INCLUDE_SAMPLES to YES or NO." >&2; exit 2 ;;
+    esac
+    ui_cases=()
+    if [[ -e podcasts/App/Resources/PodcastMix.wav || -e podcasts/App/Resources/PodcastSources.txt || "$include" = YES ]]; then
+        "${CUTLINE_PYTHON:-python3}" -B podcasts/Scripts/prepare-sample.py
+    fi
+    if [[ "$include" = NO && ( ! -f podcasts/App/Resources/PodcastMix.wav || ! -f podcasts/App/Resources/MFCC.bin ) ]]; then
+        echo "Running the public UI checks. Playback tests require the optional recordings and compact models on simulator."
+        for test in testSettingsAndConnections testSearchConnectionShortcut testNoAccountAndInvalidLink testDetectorGuideSettings; do
+            ui_cases+=("-only-testing:PodsUITests/PodsUITests/$test")
+        done
+    fi
     podcasts/Scripts/prepare-sdk.sh
     nice -n 12 xcodebuild -project podcasts/CutlinePods.xcodeproj -scheme CutlinePods \
         -configuration Debug -destination "platform=iOS Simulator,id=$CUTLINE_SIMULATOR" \
         -derivedDataPath artifacts/podcasts/sim -jobs 2 -parallel-testing-enabled NO \
-        -maximum-concurrent-test-simulator-destinations 1 CODE_SIGNING_ALLOWED=NO test
+        -maximum-concurrent-test-simulator-destinations 1 CODE_SIGNING_ALLOWED=NO CUTLINE_INCLUDE_SAMPLES="$include" ${ui_cases[@]+"${ui_cases[@]}"} test
 fi

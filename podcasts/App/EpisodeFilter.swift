@@ -8,10 +8,109 @@ enum EpisodeLookahead: Int, CaseIterable, Sendable {
     var title:String { rawValue < 1000 ? "\(rawValue) ms" : "\(rawValue/1000) s" }
 }
 
+extension FilterEngine {
+    var recommendedLookahead:EpisodeLookahead {
+        switch self {
+        case .nemotron: return .ms500
+        case .rapid: return .ms250
+        case .speech,.compact: return .twoSeconds
+        }
+    }
+
+    var availableLookaheads:[EpisodeLookahead] {
+        self == .rapid ? EpisodeLookahead.tuned : EpisodeLookahead.allCases
+    }
+
+    static func saved(in prefs:UserDefaults?) -> Self? {
+        if let detector = prefs?.string(forKey:"podcast.detector") { return Self(rawValue:detector) }
+        // Older versions used false for Apple Speech. A missing key means a fresh install.
+        return (prefs?.object(forKey:"podcast.compact") as? Bool).map { $0 ? .compact : .speech }
+    }
+}
+
+struct DetectorLookaheads {
+    private static let key = "podcast.detectorLookaheads"
+    private var choices:[String:Int]
+
+    init(from prefs:UserDefaults?) {
+        if let stored = prefs?.dictionary(forKey:Self.key) as? [String:Int] {
+            choices = stored
+        } else {
+            choices = [:]
+            // The old global value belongs only to the last selected detector.
+            if let engine = FilterEngine.saved(in:prefs),
+               let value = EpisodeLookahead(rawValue:prefs?.integer(forKey:"podcast.lookaheadMS") ?? 0),
+               engine.availableLookaheads.contains(value) {
+                choices[engine.rawValue] = value.rawValue
+            }
+        }
+    }
+
+    subscript(engine:FilterEngine) -> EpisodeLookahead {
+        guard let raw = choices[engine.rawValue],let value = EpisodeLookahead(rawValue:raw),
+              engine.availableLookaheads.contains(value) else { return engine.recommendedLookahead }
+        return value
+    }
+
+    mutating func select(_ engine:FilterEngine,lookahead:EpisodeLookahead,in prefs:UserDefaults?) {
+        let value = engine.availableLookaheads.contains(lookahead) ? lookahead : engine.recommendedLookahead
+        choices[engine.rawValue] = value.rawValue
+        prefs?.set(choices,forKey:Self.key)
+        prefs?.set(engine.rawValue,forKey:"podcast.detector")
+        prefs?.set(value.rawValue,forKey:"podcast.lookaheadMS")
+    }
+}
+
 struct EpisodeFilter:Equatable, Sendable {
     let engine:FilterEngine
     let lookahead:EpisodeLookahead
     let mode:SoundMode
+
+    static let podcastDefault = Self(engine:.nemotron,lookahead:FilterEngine.nemotron.recommendedLookahead,mode:.bleep)
+
+    // A nil store models a fresh install for the silent playback and UI checks.
+    static func restored(from prefs:UserDefaults?,nemotron:Bool,tuned:Bool,compact:Bool = true) -> Self {
+        var engine = FilterEngine.saved(in:prefs) ?? podcastDefault.engine
+        if engine == .compact && !compact { engine = nemotron ? .nemotron : .speech }
+        if (engine == .nemotron && !nemotron) || (engine == .rapid && !tuned) {
+            engine = .speech
+        }
+        let sound = SoundMode(rawValue:prefs?.string(forKey:"podcast.sound") ?? "")
+        return Self(engine:engine,lookahead:DetectorLookaheads(from:prefs)[engine],mode:sound ?? podcastDefault.mode)
+    }
+}
+
+// A public phone build has both Metal detectors. Apple Speech is optional
+// and the compact Core ML pair only exists in some research installations.
+struct DetectorAvailability {
+    let nemotron:Bool
+    let tuned:Bool
+    let speech:Bool?
+    let compact:Bool
+
+    var background:FilterEngine? {
+        if speech == true { return .speech }
+        return compact ? .compact : nil
+    }
+
+    var engines:[FilterEngine] {
+        var choices:[FilterEngine] = []
+        if nemotron { choices.append(.nemotron) }
+        if tuned { choices.append(.rapid) }
+        if speech != false { choices.append(.speech) }
+        if compact { choices.append(.compact) }
+        return choices
+    }
+
+    func resolve(_ preferred:FilterEngine,backgrounded:Bool) -> FilterEngine? {
+        if backgrounded {
+            if preferred == .compact && compact { return .compact }
+            return background
+        }
+        if engines.contains(preferred) { return preferred }
+        if preferred == .speech && compact { return .compact }
+        return engines.first
+    }
 }
 
 protocol EpisodeDetector:AnyObject {
@@ -166,7 +265,7 @@ actor EpisodeWorker {
         remote = url.isFileURL ? nil:RangedAudio(url,fullEpisode:true)
     }
 
-    func next(_ filter:EpisodeFilter,from frame:Int) async throws -> ClearedBlock {
+    func next(_ filter:EpisodeFilter,from frame:Int,inspectSpeech:Bool = false) async throws -> ClearedBlock {
         try Task.checkCancellation()
         if source == nil { source = try EpisodeSource(url:url,backing:remote,from:offset,estimate:estimate) }
         guard let source else { throw PodError.invalid("Couldn’t open the episode.") }
@@ -187,7 +286,7 @@ actor EpisodeWorker {
                 }
             case .speech:
                 guard #available(iOS 26,macOS 26,*),await EnglishSpeech.ready() else {
-                    throw PodError.invalid("Install Apple’s English speech model in Settings or choose another detector.")
+                    throw PodError.invalid("Install Apple’s English speech model under Settings → Advanced or choose another detector.")
                 }
             case .compact:
                 if compact == nil { compact = try SpeechModels() }
@@ -207,7 +306,7 @@ actor EpisodeWorker {
         // A cancelled SpeechAnalyzer may still be finishing on another executor.
         // Don't hand its cursor to a newer request while awaiting the next block.
         reader = nil
-        let block = try await stream.next(isolation:self)
+        let block = try await stream.next(inspectSpeech:inspectSpeech,isolation:self)
         try Task.checkCancellation()
         guard let block,block.firstFrame == frame else {
             throw PodError.invalid("The filtered stream ended unexpectedly. Tap play to retry.")

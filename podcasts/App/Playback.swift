@@ -11,27 +11,62 @@ final class Playback: NSObject, ObservableObject {
     @Published private(set) var length = 0.0
     @Published private(set) var speed: Float
     @Published private(set) var issue: String?
-    @Published private(set) var mode: SoundMode = .bleep
-    @Published private(set) var preferredEngine: FilterEngine = .speech
-    @Published private(set) var lookahead: EpisodeLookahead = .twoSeconds
-    private var requestedLookahead:EpisodeLookahead = .twoSeconds
-    var availableLookaheads:[EpisodeLookahead] {
-        preferredEngine == .rapid ? EpisodeLookahead.tuned:EpisodeLookahead.allCases
-    }
-    private var effectiveLookahead:EpisodeLookahead {
-        availableLookaheads.contains(requestedLookahead) ? requestedLookahead:.ms250
-    }
+    @Published private(set) var mode: SoundMode
+    @Published private(set) var episodeMode:SoundMode
+    // Keep a sample visit in memory. The sample never becomes a history item.
+    private var beforeSample:(item:QueueItem,position:Double,playing:Bool)?
+    var canReturnToEpisode:Bool { beforeSample != nil && current?.isPodcastMix == true }
+    @Published private(set) var preferredEngine: FilterEngine
+    @Published private(set) var lookahead: EpisodeLookahead
+    private var detectorLookaheads:DetectorLookaheads
+    var availableLookaheads:[EpisodeLookahead] { preferredEngine.availableLookaheads }
     @Published private(set) var speechReady: Bool?
     @Published private(set) var applied: EpisodeFilter?
     @Published private(set) var switching = false
     @Published private(set) var queued = 0.0
     private var inBackground = false
-    var backgroundEngine: FilterEngine { speechReady == true ? .speech:.compact }
-    var selectedFilter:EpisodeFilter {
-        let background = inBackground && preferredEngine.usesMetal
-        return EpisodeFilter(engine:background ? backgroundEngine:preferredEngine,lookahead:lookahead,mode:mode)
+    var availability:DetectorAvailability {
+        DetectorAvailability(nemotron:NemoMetal.bundled,tuned:NemoRapid.bundled,
+                             speech:speechReady,compact:SpeechModels.bundled)
+    }
+    var backgroundLabel:String {
+        guard let engine = availability.background else { return "Pauses" }
+        return "\(engine.rawValue) \(detectorLookaheads[engine].title)"
+    }
+    var backgroundExplanation:String {
+        guard let engine = availability.background else {
+            return "Filtered playback pauses when you leave the app or lock the screen. Apple Speech needs an installed English model on a supported device to keep filtering in the background."
+        }
+        return "When you leave the app or lock the screen, \(engine.rawValue) takes over at \(detectorLookaheads[engine].title)."
+    }
+    var selectedFilter:EpisodeFilter? {
+        guard let engine = availability.resolve(preferredEngine,backgrounded:inBackground) else { return nil }
+        return EpisodeFilter(engine:engine,lookahead:detectorLookaheads[engine],mode:mode)
+    }
+    private var unavailableMessage:String {
+        inBackground ? "Filtering paused. Open Cutline Pods and tap Play to continue." :
+            "No detector is available. Use a phone build with Nemotron or install Apple’s English speech model in Advanced settings."
     }
     @Published private(set) var cuts = 0
+
+    // Transcript inspection only exists while the player has it open. The ID
+    // prevents a late block from a seek, or an earlier opt-in, from resurfacing.
+    @Published private(set) var transcriptID:UUID?
+    @Published private(set) var speechWindows = [SpeechWindow]()
+
+    func inspectSpeech(_ enabled:Bool) {
+        let active = enabled && preferredEngine == .speech && mode != .original && !inBackground
+        transcriptID = active ? UUID():nil
+        speechWindows.removeAll()
+    }
+
+    func receiveSpeech(_ windows:[SpeechWindow],id:UUID,from source:FilteredPlayer) {
+        guard transcriptID == id, source === filtered, let latest = windows.last else { return }
+        let after = latest.committed.upperBound - 15_000
+        // Pausing during a switch can cause already queued blocks to be re-read.
+        speechWindows.removeAll { $0.committed.upperBound <= after || $0.id >= windows[0].id }
+        speechWindows.append(contentsOf:windows)
+    }
     private var filtered: FilteredPlayer?
     let speeds: [Float] = [0.75, 1, 1.25, 1.5, 1.75, 2]
     private let library: Library
@@ -57,21 +92,26 @@ final class Playback: NSObject, ObservableObject {
 
     init(library:Library,silentCheck:Bool = false) {
         self.library = library
-        isTesting = silentCheck || ProcessInfo.processInfo.arguments.contains("-podUITest")
-        let saved = UserDefaults.standard.float(forKey:"podcast.rate")
+        let args = ProcessInfo.processInfo.arguments
+        isTesting = silentCheck || args.contains("-podUITest")
+        let prefs:UserDefaults? = isTesting ? nil:.standard
+        let saved = prefs?.float(forKey:"podcast.rate") ?? 1
         self.speed = [0.75,1,1.25,1.5,1.75,2].contains(saved) ? saved : 1
+        let initial = EpisodeFilter.restored(from:prefs,nemotron:NemoMetal.bundled,tuned:NemoRapid.bundled,
+                                             compact:SpeechModels.bundled)
+        mode = initial.mode
+        episodeMode = initial.mode
+        preferredEngine = initial.engine
+        detectorLookaheads = DetectorLookaheads(from:prefs)
+        lookahead = initial.lookahead
         super.init()
         player.isMuted = isTesting
-        if !isTesting {
-            mode = SoundMode(rawValue:UserDefaults.standard.string(forKey:"podcast.sound") ?? "") ?? .bleep
-            let prefs = UserDefaults.standard
-            let old:FilterEngine = prefs.bool(forKey:"podcast.compact") ? .compact:.speech
-            preferredEngine = FilterEngine(rawValue:prefs.string(forKey:"podcast.detector") ?? "") ?? old
-            if preferredEngine == .nemotron && !NemoMetal.bundled { preferredEngine = .speech }
-            if preferredEngine == .rapid && !NemoRapid.bundled { preferredEngine = .speech }
-            requestedLookahead = EpisodeLookahead(rawValue:prefs.integer(forKey:"podcast.lookaheadMS")) ?? .twoSeconds
-            lookahead = effectiveLookahead
-        } else { speed = 1 }
+        // Opt in on a single development launch to apply the recommendation
+        // to an existing installation. Ordinary launches respect saved choices.
+        if !isTesting, args.contains("-applyPodcastDefault"), NemoMetal.bundled {
+            let preset = EpisodeFilter.podcastDefault
+            setDetector(preset.engine,lookahead:preset.lookahead)
+        }
         let center = NotificationCenter.default
         center.addObserver(self,selector:#selector(inactive),name:UIApplication.willResignActiveNotification,object:nil)
         center.addObserver(self,selector:#selector(inactive),name:UIApplication.didEnterBackgroundNotification,object:nil)
@@ -97,28 +137,47 @@ final class Playback: NSObject, ObservableObject {
     }
 
     func demo() {
-        // Always open a listening test with a replacement enabled. A previous
-        // comparison in Original should not expose the next explicit demo.
-        if mode == .original { mode = .bleep }
+        guard QueueItem.hasPodcastMix else { return }
+        if let current,!current.isExample,!finished {
+            beforeSample = (current,position,engaged)
+        }
+        // An explicit sample always starts filtered, even if normal playback is Off.
+        mode = episodeMode == .original ? .bleep : episodeMode
         start(.podcastMix,at:0)
     }
 
-    func select(_ sound:SoundMode) {
+    func replaySample() {
+        guard current?.isPodcastMix == true else { return }
+        load(.podcastMix,at:0,play:true)
+    }
+
+    func returnToEpisode() {
+        guard canReturnToEpisode,let previous = beforeSample else { return }
+        load(previous.item,at:previous.position,play:previous.playing)
+    }
+
+    func select(_ sound:SoundMode,forEpisodes:Bool = false) {
+        let sampling = current?.isPodcastMix == true
+        if !sampling || forEpisodes {
+            episodeMode = sound
+            if !isTesting { UserDefaults.standard.set(sound.rawValue,forKey:"podcast.sound") }
+        }
+        if sampling && forEpisodes { return }
         guard mode != sound else { return }
         let shouldPlay = engaged || issue != nil
         let reload = mode == .original || sound == .original
         if reload {
             if mode == .original { tick() } else { filtered?.pause() }
         }
+        if sound == .original { inspectSpeech(false) }
         mode = sound
-        if !isTesting { UserDefaults.standard.set(sound.rawValue,forKey:"podcast.sound") }
         if reload,let current { load(current,at:position,play:shouldPlay) }
         else { applyPreferences() }
     }
 
     func choose(_ engine:FilterEngine) {
         guard engine != preferredEngine else { return }
-        setDetector(engine,lookahead:requestedLookahead)
+        setDetector(engine,lookahead:detectorLookaheads[engine])
     }
 
     func setLookahead(_ value:EpisodeLookahead) {
@@ -127,31 +186,40 @@ final class Playback: NSObject, ObservableObject {
     }
 
     // Apply a recommended pair atomically so the decoder only rebuilds once.
-    // Keep a saved 2 s or 3 s choice when previewing the tuned detector.
     func setDetector(_ engine:FilterEngine,lookahead value:EpisodeLookahead) {
+        guard availability.engines.contains(engine) else { return }
+        if transcriptID != nil { inspectSpeech(engine == .speech) }
+        detectorLookaheads.select(engine,lookahead:value,in:isTesting ? nil : .standard)
         preferredEngine = engine
-        requestedLookahead = value
-        lookahead = effectiveLookahead
-        if !isTesting {
-            UserDefaults.standard.set(engine.rawValue,forKey:"podcast.detector")
-            UserDefaults.standard.set(value.rawValue,forKey:"podcast.lookaheadMS")
-        }
+        lookahead = detectorLookaheads[engine]
         applyPreferences()
     }
 
     func refreshSpeech() async {
         if #available(iOS 26,*) { speechReady = await EnglishSpeech.ready() }
         else { speechReady = false }
-        if speechReady == false && preferredEngine == .speech {
-            preferredEngine = .compact
-            filtered?.change(to:selectedFilter)
+        if speechReady == false && preferredEngine == .speech,
+           let fallback = availability.resolve(.speech,backgrounded:false) {
+            inspectSpeech(false)
+            preferredEngine = fallback
+            lookahead = detectorLookaheads[fallback]
         }
+        updateRunningFilter()
     }
 
     private func applyPreferences() {
         guard mode != .original, current != nil, !finished else { return }
         if issue != nil { resume(); return }
-        filtered?.change(to:selectedFilter)
+        updateRunningFilter()
+    }
+
+    private func updateRunningFilter() {
+        guard mode != .original, filtered != nil else { return }
+        guard let target = selectedFilter else {
+            if engaged { problem(unavailableMessage) } else { pause(release:true) }
+            return
+        }
+        filtered?.change(to:target)
     }
 
     // iOS stops accepting Metal work in the background. Keep the user's
@@ -162,12 +230,12 @@ final class Playback: NSObject, ObservableObject {
     func setBackground(_ background:Bool) {
         guard inBackground != background else { return }
         inBackground = background
-        if preferredEngine.usesMetal && mode != .original {
-            filtered?.change(to:selectedFilter)
-        }
+        if background { inspectSpeech(false) }
+        updateRunningFilter()
     }
 
     private func resetFilter() {
+        if transcriptID != nil { inspectSpeech(true) }
         filtered?.stop()
         filtered = nil
         applied = nil
@@ -177,6 +245,7 @@ final class Playback: NSObject, ObservableObject {
     }
 
     private func load(_ item:QueueItem, at offset:Double?, play:Bool) {
+        inspectSpeech(false)
         savePosition()
         resetFilter()
         lastAudible = false
@@ -189,6 +258,10 @@ final class Playback: NSObject, ObservableObject {
         artwork = nil
         seekID += 1
         seeking = false
+        if !item.isPodcastMix {
+            beforeSample = nil
+            mode = episodeMode
+        }
         current = item
         finished = false
         ready = false
@@ -302,7 +375,7 @@ final class Playback: NSObject, ObservableObject {
     func filteredFailed(_ source:FilteredPlayer,error:Error) {
         guard source === filtered else { return }
         let message = (error as? PodError)?.errorDescription ??
-            "Filtering stopped. Check your connection and try again, or select Original to listen without filtering."
+            "Filtering stopped. Check your connection and try again, or set Language filter to Off to hear the unfiltered audio."
         problem(message)
     }
 
@@ -312,6 +385,7 @@ final class Playback: NSObject, ObservableObject {
 
     func resume() {
         guard let current else { return }
+        if mode != .original && selectedFilter == nil { problem(unavailableMessage); return }
         if issue != nil { start(current,at:position); return }
         wantsPlay = true
         loading = !playing
@@ -326,6 +400,7 @@ final class Playback: NSObject, ObservableObject {
             }
             lastAudible = false
             if mode != .original {
+                guard let selectedFilter else { problem(unavailableMessage); return }
                 if filtered == nil {
                     filtered = FilteredPlayer(owner:self,url:current.mediaURL,from:position,estimate:length,
                                               filter:selectedFilter,silent:isTesting)
@@ -351,6 +426,7 @@ final class Playback: NSObject, ObservableObject {
         savePosition()
         nowPlaying()
         if release {
+            inspectSpeech(false)
             filtered?.stop()
             filtered = nil
             applied = nil
@@ -372,6 +448,8 @@ final class Playback: NSObject, ObservableObject {
         artworkTask?.cancel()
         player.replaceCurrentItem(with:nil)
         current = nil
+        beforeSample = nil
+        mode = episodeMode
         resetFilter()
         issue = nil
         position = 0

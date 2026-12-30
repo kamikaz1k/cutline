@@ -83,7 +83,7 @@ final class RangedAudio: @unchecked Sendable {
         if let error = transfer.error { throw error }
         guard let response = task.response as? HTTPURLResponse, let finalURL = response.url else { throw URLError(.badServerResponse) }
         let data = transfer.bytes
-        let noSeek = PodError.invalid("This server doesn’t support filtered streaming. Choose Original for unfiltered playback.")
+        let noSeek = PodError.invalid("This server doesn’t support filtered streaming. To listen without filtering, set Language filter to Off.")
         if response.statusCode == 206 {
             let range = (response.value(forHTTPHeaderField:"Content-Range") ?? "").lowercased()
             let fields = range.split { " -/".contains($0) }
@@ -294,5 +294,5 @@ private final class RangePage: NSObject, URLSessionDataDelegate, @unchecked Send
         if self.error == nil { self.error = error }
         finished.signal()
     }
-    private var rangeError: PodError { .invalid("This server doesn’t accept partial downloads. Choose Original to play without filtering.") }
+    private var rangeError: PodError { .invalid("This server doesn’t accept partial downloads. To listen without filtering, set Language filter to Off.") }
 }

@@ -6,9 +6,25 @@ Cutline tests how much audio a speech detector needs before it can mute a word d
 
 To explore the first timing study offline, open [index.html](output/cutline-huggingface/space/index.html) from a checkout. Run `python3 output/cutline-huggingface/space/metric.py` for a worked example. Both use aggregate results and need no recordings or model downloads.
 
-The [model archive](https://huggingface.co/kamikaz1k/cutline) and [historical predictions](https://huggingface.co/datasets/kamikaz1k/cutline-predictions) require separate access. The [local demo guide](docs/LOCAL_DEMOS.md) covers private playback and research dashboards. Paths under `artifacts/` and `models/` generally refer to files generated on the research machine. Recordings, signing credentials and private listening pages are excluded from Git.
+The private [research model archive](https://huggingface.co/kamikaz1k/cutline) and [historical predictions](https://huggingface.co/datasets/kamikaz1k/cutline-predictions) require separate access. The [local demo guide](docs/LOCAL_DEMOS.md) covers private playback and research dashboards. Paths under `artifacts/` and `models/` generally refer to files generated on the research machine. Recordings, signing credentials and private listening pages are excluded from Git.
 
-[Restore models and saved comparisons](backups/README.md) · [Check for private data before sharing](backups/README.md#before-sharing)
+[Restore private research files](backups/README.md) · [Check for private data before sharing](backups/README.md#before-sharing)
+
+## Cutline Pods for iPhone
+
+**[Build and install](podcasts/README.md#build-and-install)** · [Public iPhone models](https://huggingface.co/kamikaz1k/cutline-pods) · [Detector guide](podcasts/Tuned.md)
+
+Cutline Pods filters full RSS episodes on the phone. Fresh installations use **Nemotron · 500 ms · Bleep**. Open **Settings → Advanced** to change detectors or lookahead. **Tuned 20 ms** starts at 250 ms. Apple Speech can take over in the background on supported devices. YouTube and Spotify use their own unfiltered players.
+
+On a Mac with Xcode 26 and Python 3.9 or later, run these commands from the repository root.
+
+```sh
+podcasts/Scripts/prepare-models.sh --restore
+podcasts/Scripts/prepare-sdk.sh
+open podcasts/CutlinePods.xcodeproj
+```
+
+The model helper downloads about 1.58 GB without a Hugging Face login. It checks both exports before installation. The iPhone app bundles them. Follow [the signing steps](podcasts/README.md#run-on-an-iphone) to use your own Apple development team. The [51-second podcast sample](podcasts/README.md#try-the-podcast-sample) remains in Advanced in builds with the optional recording. No research archive is needed to play episodes.
 
 ## Results
 
@@ -54,11 +70,7 @@ Compare the original audio, adaptive Earlybird, Earlybird with a second classifi
 
 The Earlybird experiment runs independently of the iPhone app. In the local podcast mix at `artifacts/detection/earlybird-pilot/listen/index.html`, compare the original audio, Nemotron, Earlybird and an adaptive version that can extend the mute. Use **Loop clip** to repeat a passage while switching methods. The recording includes explicit speech.
 
-**[Cutline Pods for iPhone](podcasts/README.md)** · [Xcode project](podcasts/CutlinePods.xcodeproj) · [Install on the paired iPhone](podcasts/Scripts/Install.command)
-
-Open **Discover → Detector results** for the [two Nemotron configurations](podcasts/Tuned.md). Start with **Nemotron · 500 ms** for podcasts. To try the latest fine-tune, choose **Tuned 20 ms** and **250 ms** in the player. Both run on the phone for full RSS episodes. **Discover → Compare detectors** switches between the saved Mac results and includes Apple Speech. The [model guide](docs/LOCAL_DEMOS.md#dashboard) and [research dashboard](docs/LOCAL_DEMOS.md#dashboard) are available over Tailscale.
-
-Follow and play RSS podcasts with continuous on-device filtering. Open **Real podcast mix** in Discover to hear 12 recorded excerpts and switch between Original, Bleep and Mute. Apple Speech is the default when its English model is installed. MatchboxNet is the compact fallback. YouTube and Spotify use their own unfiltered players.
+See the [iPhone model guide](podcasts/Tuned.md) for the listening tradeoffs and the [research dashboard](docs/LOCAL_DEMOS.md#dashboard) for earlier tests.
 
 **[Listen on your phone](docs/LOCAL_DEMOS.md#listening-room)** · [Restart and listening guide](listening/README.md) · [Full results dashboard](docs/LOCAL_DEMOS.md#dashboard)
 
@@ -134,7 +146,7 @@ coarticulation, and false positives are the gating work.
 
 ## Setup
 
-Requirements: macOS, `uv`, `curl`, and about 45 MB of model/runtime storage.
+These steps run the original sherpa-onnx experiment on macOS. The bootstrap script downloads the public Zipformer keyword model from the sherpa-onnx GitHub releases if missing. It needs `uv`, `curl` and about 45 MB for the model and runtime. For the podcast app, use [Cutline Pods setup](podcasts/README.md#model-access).
 
 ```sh
 ./scripts/bootstrap.sh

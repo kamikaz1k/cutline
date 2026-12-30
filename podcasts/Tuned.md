@@ -1,6 +1,8 @@
 # Which detector should I use?
 
-For a prerecorded podcast, try **Nemotron with 500 ms of lookahead**. Tap **Discover → Detector results**, then apply that choice. To hear the fine-tune at its most useful short setting, try **Tuned 20 ms with 250 ms of lookahead** on the same passage. Tap **Back 15 seconds** after the change reaches the playhead. Keep the player in the foreground for this comparison.
+The iPhone player starts new listeners on **Nemotron with 500 ms of lookahead** and Bleep. To return to this setting, open **Settings → Advanced**, choose **Nemotron** and tap **Use suggested 500 ms** if needed. Set the sound to **Bleep**. To hear the fine-tune at its most useful short setting, try **Tuned 20 ms with 250 ms of lookahead** on the same passage. Tap **Back 15 seconds** after the change reaches the playhead. Keep the player in the foreground for this comparison.
+
+[Developer setup](README.md#model-access) covers downloading both public Nemotron exports to a new checkout. The signed app includes the phone detectors. With the optional recording installed, open **Settings → Advanced → Real podcast mix** to [try the short sample](README.md#try-the-podcast-sample). Saved comparisons require the [optional research files](README.md#optional-listening-tests). During playback, open **More options → Advanced controls** for the timing controls.
 
 ## What “staged” means
 
@@ -14,7 +16,7 @@ For example, the first sound of “fun” and “fuck” is much the same. Commi
 
 **Tuned 20 ms** uses the fine-tuned speech encoder and an early sound classifier. The newer training changed all 24 speech layers. This detector can act four times as often and can extend a cut while the word continues. It has no spelling fallback. The 100, 250 and 500 ms selections use the **same weights**, with separate decision rules. Neither version generates replacement speech. The player applies a mute or a bleep to the original audio.
 
-**Apple Speech** looks for listed words in Apple's on-device English transcript. **MatchboxNet** is the smaller offline detector. When the player goes into the background, either Metal detector hands off to Apple Speech if available, otherwise to MatchboxNet. Foreground playback restores your choice. Apple Speech and the original Nemotron also support two and three seconds. Tuned temporarily switches a longer setting to 250 ms. Switching back restores the longer setting unless you changed it.
+**Apple Speech** looks for listed words in Apple's on-device English transcript. In the background either Metal detector hands off to Apple Speech when available. Research builds may include **MatchboxNet** as a compact fallback. With neither available, filtered playback pauses. Foreground playback restores your choice. Each detector remembers its own lookahead. Apple Speech and MatchboxNet start at 2 s, Nemotron at 500 ms and Tuned at 250 ms. Two or three seconds are available for all except Tuned. In **Compare detectors**, one shared delay applies to the whole comparison. It never changes episode preferences.
 
 **Adaptive Earlybird** and **earlier tuned Nemotron** are comparison points from the research. The former uses a small model, different rules for each delay and a cut that can extend. The latter was fine-tuned for early detection but checked every 80 ms. Build 6 offers the original Nemotron and the 20 ms fine-tune in the full player.
 
@@ -22,7 +24,9 @@ For example, the first sound of “fun” and “fuck” is much the same. Commi
 
 **Lookahead** limits how much later source audio can inform a cut. **Check interval** is how often a detector gets a chance to decide. **Edit grid** sets where cuts can start. **Queued** is filtered audio already waiting for playback. None is a measured time to start the player or change a setting. The episode player can scan faster than playback. A live microphone would have to wait for the incoming samples.
 
-The table compares the detector designs on the same 938 marked words, with 10 ms edit boundaries and a simulated processing budget. To count as on time, the correct word class had to cover everything from the end of the first sound through the end of the word. Eight cases with no first boundary required whole-word coverage. An alert that starts too late, stops early or only overlaps the word does not qualify.
+For a [prerecorded episode](../docs/PHONE_VALIDATION.md#catch-more-words-or-have-fewer-interruptions), the player can finish processing before a passage reaches the speaker. Replaying the 938 marked words with the player’s timing and edit rules gave **755** timely catches for Nemotron and **702** for Tuned at 500 ms. In a separate 8.92 hours of conversation, their cuts outside marked words totaled **54** and **30**, respectively. The labels can miss words, so those counts are estimates of unnecessary interruptions.
+
+The **Detector results** screen uses a stricter simulated deadline. Its table includes processing time and a 10 ms edit grid. To count as on time, the correct word class had to cover everything from the end of the first sound through the end of the word. Eight cases with no first boundary required whole-word coverage. An alert that starts too late, stops early or only overlaps the word does not qualify.
 
 | Lookahead | Nemotron | Tuned 20 ms | Best on time | Earlier research leader |
 | --- | ---: | ---: | ---: | --- |
@@ -82,7 +86,7 @@ This exploratory replay asks which of the same 89 extra matches can now meet the
 
 ## Three ways to test
 
-- **Detector results** shows these research scores offline. It applies the preferred full-player choice for each lookahead. The private [dashboard](../docs/LOCAL_DEMOS.md#dashboard) uses the same exported data.
+- **Detector results & presets** shows these research scores offline. It applies the preferred full-player choice for each lookahead. The private [dashboard](../docs/LOCAL_DEMOS.md#dashboard) uses the same exported data.
 - **Compare detectors** replays saved Mac edits for 236 continuous excerpts or a separate 51-second real podcast mix. Select Tuned to compare it with the original. The lab keeps its original 20 ms edit grid across the three engines. Its 116 marked words are a subset of the larger study. **Run on iPhone** and the short custom clip test compare the original and Apple Speech.
 - **Now playing** runs the selected detector locally over full episodes. The original 4-bit model keeps its existing player edit policy. The fine-tune uses a 10 ms edit grid, 20 ms safety margin and adaptive extension. A saved score is never used to decide a live edit. Neither the 938-word study nor the saved lab scores are accuracy measurements from your iPhone.
 
@@ -99,6 +103,8 @@ On the Mac, the same Swift and Metal detector used in the iOS player made all 21
 These are counts out of 116 targets on a continuous replay with 10 ms edits. The prebuffered columns assume the model finished processing before playback. The three timing shifts changed no alert counts on the ordinary or soundalike clips. With the original processing trace at 250 ms, the native run exposed 40 ms more speech past the initial sound. On the separate short mix the original detector's tokens, scores, alerts and sampled hidden values were identical to build 5 over 637 checks.
 
 ## On the iPhone 17 Pro
+
+[Build 7](README.md#build-7-on-iphone-17-pro) changes the starting detector and lookahead. In a repeat of the four passes below, **every cut started and ended at the same time as in build 6**. The new default reached 10.2× real time. The player also completed a seven-pass check with live setting changes. Keep the app in the foreground for this diagnostic. Switching away interrupted the first attempt when iOS suspended GPU work.
 
 Cutline Pods 0.5.0 build 6 was installed over build 5. The first four silent foreground passes each checked all 815,520 frames on both channels of the bundled 50.97-second real speech mix. The three tuned passes produced the exact same replacement intervals as the independent playback editor. The original 500 ms intervals also matched the native alert trace. A separate follow-up switching test was interrupted when iOS stopped background GPU commands. No incomplete stream is used in the table.
 

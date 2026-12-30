@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "files": {
+    "NemoRapid.bin": {
+      "size": 1178796032,
+      "sha256": "d15649188d072dd4e0ba68ea7bac5d37295fab4b2588ec6442bd803133c3a421"
+    },
+    "NemoRapid.json": {
+      "size": 46230,
+      "sha256": "e20ad064c4649561261ff3953c7964004e5997566111f45cf5fc7559ea52511f"
+    },
+    "NemoStream.bin": {
+      "size": 398721024,
+      "sha256": "34894ff47d30217a7e9a975cd8cc925ec2ab81e94f486b39404b67b5b26ae915"
+    },
+    "NemoStream.json": {
+      "size": 207337,
+      "sha256": "12326e933d9e0d6fd77c5d89843850fd87854ee0def3dedceeb207498fef88ea"
+    }
+  }
+}

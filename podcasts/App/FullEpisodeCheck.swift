@@ -27,7 +27,8 @@ enum FullEpisodeCheck {
 
     static func measure(_ url:URL, from:Double = 0,
                         changes:[(Double,FilterEngine,EpisodeLookahead)] = switches,
-                        stopAfter:Double? = nil) async throws -> Result {
+                        stopAfter:Double? = nil,inspect:((SpeechWindow)->Void)? = nil,
+                        progress:((Int)->Void)? = nil) async throws -> Result {
         guard url.isFileURL,!changes.isEmpty else { throw PodError.invalid("Missing test audio.") }
         let worker = EpisodeWorker(url:url,from:from,estimate:0)
         let original = try EpisodeSource(url:url,backing:nil,from:from,estimate:0)
@@ -50,7 +51,9 @@ enum FullEpisodeCheck {
             }
             guard index >= 0 else { throw PodError.invalid("Missing first detector.") }
             let filter = EpisodeFilter(engine:changes[index].1,lookahead:changes[index].2,mode:.mute)
-            let block = try await worker.next(filter,from:frames)
+            let block = try await worker.next(filter,from:frames,inspectSpeech:inspect != nil)
+            if let inspect { block.speechWindows.forEach(inspect) }
+            else if !block.speechWindows.isEmpty { throw PodError.invalid("Unexpected transcript.") }
             if segments[index].frames == 0 { segments[index].startup = clock()-began }
             peak = max(peak,await worker.cachedBlocks)
             guard block.firstFrame == frames,block.frames > 0,block.clock.rate == rate,
@@ -78,6 +81,7 @@ enum FullEpisodeCheck {
                     guard sample == channels[ch][i] else { throw PodError.invalid("Unexpected stereo sample.") }
                 }
             }
+            if block.endFrame/(30*rate) > frames/(30*rate) { progress?(block.endFrame/rate) }
             frames = block.endFrame
             segments[index].frames += block.frames
             segments[index].seconds = Double(segments[index].frames)/Double(rate)

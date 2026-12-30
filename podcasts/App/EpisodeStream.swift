@@ -32,13 +32,15 @@ final class EpisodeSource {
     private let remote: RangedAudio?
     private(set) var duration = 0.0
     private(set) var startFrame = 0
+    private(set) var anchorMS = 0
     private(set) var framesRead = 0
-    private let error = PodError.invalid("Couldn’t decode this episode for filtering. Try again or choose Original.")
+    private let error = PodError.invalid("Couldn’t decode this episode for filtering. Try again or set Language filter to Off.")
 
     init(url:URL, backing:RangedAudio?, from position:Double, estimate:Double) throws {
         remote = backing
         guard position.isFinite && position >= 0 && position < 1e8 else { throw error }
         let warm = max(0,position-StreamClock.history)
+        anchorMS = Int((warm*1000).rounded())
         let base:Double
         if let remote {
             let opened = try remote.open(from:warm)
@@ -173,6 +175,7 @@ struct ClearedBlock: Sendable {
     let editStarts: [Int]
     let replaced: [Range<Int>]
     let final: Bool
+    var speechWindows:[SpeechWindow] = []
     var frames: Int { samples.count/2 }
     var endFrame: Int { firstFrame+frames }
 
@@ -281,7 +284,7 @@ final class EpisodeStream {
         }
     }
 
-    func next(isolation: isolated (any Actor)? = #isolation) async throws -> ClearedBlock? {
+    func next(inspectSpeech:Bool = false,isolation: isolated (any Actor)? = #isolation) async throws -> ClearedBlock? {
         while true {
             try Task.checkCancellation()
             if cancelled() { throw CancellationError() }
@@ -298,10 +301,14 @@ final class EpisodeStream {
             let block = held.removeFirst()
             let first = max(resumeFrame,block.first)
             let end = block.first+block.data.count/2
+            var windows = [SpeechWindow]()
             if let words {
+                let anchor = inspectSpeech ? source.anchorMS + origin/framesPerMS:nil
                 while words.checkedMS * framesPerMS < end - origin {
                     let before = words.checkedMS
-                    try await words.check(ending:ended)
+                    if let snapshot = try await words.check(ending:ended,inspectionOriginMS:anchor) {
+                        windows.append(snapshot)
+                    }
                     try Task.checkCancellation()
                     guard words.checkedMS > before else { throw PodError.invalid("Speech analysis fell behind the player.") }
                 }
@@ -336,7 +343,7 @@ final class EpisodeStream {
             }
             return ClearedBlock(clock:clock,samples:out,firstFrame:first-source.startFrame,
                                 readThrough:decodedThrough-source.startFrame,duration:source.duration,
-                                editStarts:starts,replaced:replaced,final:ended && held.isEmpty)
+                                editStarts:starts,replaced:replaced,final:ended && held.isEmpty,speechWindows:windows)
         }
     }
 }

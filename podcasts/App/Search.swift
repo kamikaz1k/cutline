@@ -47,7 +47,10 @@ struct SearchView: View {
             Picker("Search source",selection:$nav.provider) {
                 ForEach(Provider.allCases) { Text($0.rawValue).tag($0) }
             }.pickerStyle(.segmented).padding(.vertical,14)
-                .onChange(of:nav.provider) { _,_ in submitted = "" }
+                .onChange(of:nav.provider) { _,_ in
+                    submitted = ""
+                    if !canSearch && term.isEmpty { editing = false }
+                }
             ScrollView {
                 LazyVStack(alignment:.leading,spacing:0) {
                     if isLink {
@@ -81,7 +84,7 @@ struct SearchView: View {
                 }.padding(.bottom,25)
             }.scrollDismissesKeyboard(.interactively).scrollIndicators(.hidden)
         }.padding(.horizontal,20)
-            .onAppear { editing = nav.term.isEmpty }
+            .onAppear { editing = nav.term.isEmpty && canSearch }
             .task { await library.loadCharts() }
             .task(id:requestID) { await search() }
     }
@@ -117,9 +120,13 @@ struct SearchView: View {
                 }.buttonStyle(.plain).foregroundStyle(Theme.green)
                 if !canSearch {
                     if source == .spotify && !services.spotifyClientID.isEmpty {
-                        Button("Sign in to search here") { services.signIn() }.disabled(services.authorizing)
+                        Button { services.signIn() } label: {
+                            serviceAction("Sign in to search here")
+                        }.disabled(services.authorizing)
                     } else {
-                        Button("Set up in-app search") { nav.panel = .preferences }.font(.subheadline.weight(.medium))
+                        Button { nav.panel = .connections } label: {
+                            serviceAction("Set up in-app search")
+                        }
                     }
                     if source == .spotify, let message = services.message {
                         Text(message).font(.footnote).foregroundStyle(Theme.soft)
@@ -127,6 +134,11 @@ struct SearchView: View {
                 }
             }
         }.padding(.vertical,12).frame(maxWidth:.infinity,alignment:.leading)
+    }
+
+    private func serviceAction(_ title:String) -> some View {
+        Text(title).font(.subheadline.weight(.medium))
+            .frame(maxWidth:.infinity,minHeight:44).contentShape(Rectangle())
     }
 
     private func submit() {

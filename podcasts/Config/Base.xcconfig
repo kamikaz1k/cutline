@@ -11,13 +11,23 @@ ENABLE_USER_SCRIPT_SANDBOXING = YES
 CODE_SIGN_STYLE = Automatic
 CUTLINE_BUNDLE_ID = org.example.cutlinepods
 MARKETING_VERSION = 0.5.0
-CURRENT_PROJECT_VERSION = 6
+CURRENT_PROJECT_VERSION = 11
 LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/Frameworks
 SWIFT_OPTIMIZATION_LEVEL = -Onone
 SWIFT_OPTIMIZATION_LEVEL[config=Release] = -O
 DEBUG_INFORMATION_FORMAT = dwarf
 ENABLE_TESTABILITY = YES
-EXCLUDED_SOURCE_FILE_NAMES[sdk=iphonesimulator*] = NemoStream.bin NemoStream.json NemoRapid.bin NemoRapid.json
+// Normal builds include the 51-second podcast sample and credits when supplied.
+// The research switch adds the full test set, saved replays and synthetic clip.
+CUTLINE_INCLUDE_SAMPLES = NO
+CUTLINE_TESTS_YES = CUTLINE_SAMPLE_TESTS
+CUTLINE_TESTS_NO =
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) $(CUTLINE_TESTS_$(CUTLINE_INCLUDE_SAMPLES))
+CUTLINE_EXCLUDE_NO = Example.wav ComparisonTest.wav ComparisonTest.json ComparisonMix.json TunedReplay.json
+CUTLINE_EXCLUDE_YES =
+CUTLINE_EXCLUDE_FIXTURES = $(CUTLINE_EXCLUDE_$(CUTLINE_INCLUDE_SAMPLES))
+EXCLUDED_SOURCE_FILE_NAMES = $(CUTLINE_EXCLUDE_FIXTURES)
+EXCLUDED_SOURCE_FILE_NAMES[sdk=iphonesimulator*] = $(CUTLINE_EXCLUDE_FIXTURES) NemoStream.bin NemoStream.json NemoRapid.bin NemoRapid.json
 
 // Override signing and bundle settings on this Mac only.
 #include? "Local.xcconfig"

@@ -44,8 +44,25 @@ for name, stream in sorted(report["streams"].items()):
     print(name,stream["frames"],"frames,",f'{stream["seconds"]/stream["elapsed"]:.2f}x real time,',
           f'{full}/{len(events)} full, {extra} unmatched cuts, {total:.2f} seconds muted.')
 marks = report["transport"]
-changes = ["tuned detector","restore long lookahead","tuned fast","tuned long","tuned background","tuned restore"] if updated else []
-assert [s["action"] for s in marks] == ["start","live detector",*changes,"live lookahead","paused change",
+transport = {s["action"]:(s["detector"],s["lookaheadMS"]) for s in marks}
+restored = "restore detector lookahead" if "restore detector lookahead" in transport else "restore long lookahead"
+if restored == "restore detector lookahead":
+    for action in ("live detector",restored,"restore policy"):
+        assert transport[action] == ("Nemotron",500)
+    assert transport["tuned detector"] == ("Tuned 20 ms",250)
+    assert transport["tuned background"] == ("Apple Speech",2000)
+    assert transport["tuned restore"] == ("Tuned 20 ms",500)
+    for action in ("paused change","background policy","end change","finished"):
+        assert transport[action] == ("Apple Speech",100)
+changes = ["tuned detector",restored,"tuned fast","tuned long","tuned background","tuned restore"] if updated else []
+# Retained build 5/6 reports started on Apple Speech. Build 7 adds a
+# separate switch to Apple after confirming the unmodified podcast preset.
+initial = ["start"]
+if len(marks) > 1 and marks[1]["action"] == "apple long":
+    assert (marks[0]["detector"],marks[0]["lookaheadMS"]) == ("Nemotron",500)
+    assert (marks[1]["detector"],marks[1]["lookaheadMS"]) == ("Apple Speech",2000)
+    initial.append("apple long")
+assert [s["action"] for s in marks] == [*initial,"live detector",*changes,"live lookahead","paused change",
         "seek","rapid changes","background policy","restore policy","end seek","end change","finished"]
 assert abs(marks[-1]["position"]-50.97) < .002
 for step in marks:

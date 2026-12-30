@@ -114,13 +114,17 @@ import Foundation
         let target = max(4,min(8,Int(ceil(speed*4))))
         guard active, !stopped, !last, buffered < target, task == nil else { return }
         let filter = requested, start = scheduled
+        let transcriptID = filter.engine == .speech ? owner?.transcriptID:nil
         task = Task { [weak self,worker] in
             do {
-                let block = try await worker.next(filter,from:start)
+                let block = try await worker.next(filter,from:start,inspectSpeech:transcriptID != nil)
                 try Task.checkCancellation()
                 guard let self, !self.stopped else { return }
                 self.task = nil
                 try self.enqueue(block,filter:filter)
+                if let transcriptID {
+                    self.owner?.receiveSpeech(block.speechWindows,id:transcriptID,from:self)
+                }
                 self.startWhenReady()
                 self.pump()
             } catch {

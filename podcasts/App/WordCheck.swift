@@ -19,7 +19,7 @@ enum FilterEngine: String, Sendable {
 
 // Only explicit word forms match. In particular, this deliberately does not
 // use substring search on "ass", "shi" or other pieces of clean words.
-struct TimedWord {
+struct TimedWord:Sendable {
     let token: String
     let startMS, endMS: Int
 
@@ -34,25 +34,48 @@ struct TimedWord {
         word.lowercased().filter { $0.isLetter }
     }
 
-    static func edits(for tokens:[TimedWord], durationMS:Int) -> [Mask] {
-        var result = [Mask]()
+    static func matches(in tokens:[TimedWord]) -> [TimedWord] {
+        var result = [TimedWord]()
         for (i,word) in tokens.enumerated() {
-            var beginning = word.startMS
+            var match = word
             if !words.contains(word.token) {
                 guard i > 0 else { continue }
                 let previous = tokens[i-1]
                 guard word.startMS - previous.endMS <= 160,
                       words.contains(previous.token + word.token) else { continue }
-                beginning = previous.startMS
+                match = TimedWord(token:previous.token+word.token,startMS:previous.startMS,endMS:word.endMS)
             }
-            // Word timestamps are approximate. Cover consonants and inflections
-            // on both sides instead of assuming phoneme-accurate boundaries.
-            let a = max(0,beginning-320)
-            let b = min(durationMS,word.endMS+360)
-            if a < b { result.append(Mask(startMS:a,endMS:b)) }
+            result.append(match)
         }
         return result
     }
+
+    // Allow for imprecision in Apple's word timestamps on both sides.
+    func edit(durationMS:Int) -> Mask? {
+        let a = max(0,startMS-320), b = min(durationMS,endMS+360)
+        return a < b ? Mask(startMS:a,endMS:b):nil
+    }
+
+    static func edits(for tokens:[TimedWord], durationMS:Int) -> [Mask] {
+        matches(in:tokens).compactMap { $0.edit(durationMS:durationMS) }
+    }
+}
+
+// An actual, bounded player decision. Its timestamps are on the episode clock,
+// not the Mac's wall clock. Never encode this into the library or diagnostics.
+struct SpeechWindow:Identifiable,Sendable {
+    let read:Range<Int>
+    let committed:Range<Int>
+    let text:String
+    let matches:[TimedWord]
+    let cuts:[Range<Int>]
+    var id:Int { committed.lowerBound }
+}
+
+struct SpeechReading:Sendable {
+    let text:String
+    let matches:[TimedWord]
+    let edits:[Mask]
 }
 
 @available(iOS 26, macOS 26, *)
@@ -78,9 +101,9 @@ enum EnglishSpeech {
 
     // A complete finite local window lets us wait for final word times, including
     // in silence. No dictation/network fallback, microphone, or transcript storage.
-    static func recognize(_ samples:[Float],keepTail:Bool = false) async throws -> [Mask] {
+    static func recognize(_ samples:[Float],keepTail:Bool = false,inspect:Bool = false) async throws -> SpeechReading {
         try Task.checkCancellation()
-        guard !samples.isEmpty else { return [] }
+        guard !samples.isEmpty else { return SpeechReading(text:"",matches:[],edits:[]) }
         guard let format = AVAudioFormat(commonFormat:.pcmFormatInt16,sampleRate:16000,channels:1,interleaved:false),
               let input = AVAudioPCMBuffer(pcmFormat:format,frameCapacity:AVAudioFrameCount(samples.count)),
               let channel = input.int16ChannelData?[0] else {
@@ -96,9 +119,11 @@ enum EnglishSpeech {
         let analyzer = SpeechAnalyzer(modules:[module],options:.init(priority:.userInitiated,modelRetention:.lingering))
         let results = Task {
             var words = [TimedWord]()
+            var phrases = [String]()
             for try await result in module.results {
                 try Task.checkCancellation()
                 let text = result.text
+                if inspect { phrases.append(String(text.characters)) }
                 for run in text.runs {
                     guard let time = run[AttributeScopes.SpeechAttributes.TimeRangeAttribute.self],
                           time.start.seconds.isFinite, time.end.seconds.isFinite,
@@ -110,7 +135,10 @@ enum EnglishSpeech {
                     }
                 }
             }
-            return TimedWord.edits(for:words,durationMS:(samples.count+15)/16 + (keepTail ? 360:0))
+            let matches = TimedWord.matches(in:words)
+            let length = (samples.count+15)/16 + (keepTail ? 360:0)
+            return SpeechReading(text:phrases.joined(separator:" "),matches:inspect ? matches:[],
+                                 edits:matches.compactMap { $0.edit(durationMS:length) })
         }
         return try await withTaskCancellationHandler {
             do {
@@ -156,28 +184,31 @@ final class WordCheck {
         episode = lookaheadMS != nil
         limitMS = lookaheadMS ?? Self.strideMS + Self.rightMS
         if let lookaheadMS {
-            // Amortize the cost of finishing a recognition window. At 100 ms
-            // a 250 ms update may only change the last 100 ms of that prefix.
-            stepMS = min(800,max(250,lookaheadMS/3))
+            // Never advance farther than a new result can reach back.
+            stepMS = Self.cadence(for:lookaheadMS)
         } else {
             stepMS = Self.strideMS
         }
     }
 
+    static func cadence(for budget:Int) -> Int { min(budget,800,max(250,budget/3)) }
+
     func append(_ audio:[Float]) { samples += audio }
     func discard(throughMS:Int) { masks.removeAll { $0.endMS <= throughMS } }
 
-    func check(ending:Bool) async throws {
+    @discardableResult
+    func check(ending:Bool, inspectionOriginMS:Int? = nil) async throws -> SpeechWindow? {
         guard #available(iOS 26, macOS 26, *) else { throw PodError.invalid("Apple Speech requires iOS 26.") }
         let end = start+(samples.count+15)/16
         let through = ending && end <= needMS ? end : checkedMS + stepMS
-        guard through > checkedMS && (ending || end >= needMS) else { return }
+        guard through > checkedMS && (ending || end >= needMS) else { return nil }
         let count = min(samples.count,(needMS-start)*16)
         let firstEligible = max(checkedMS,start + (count+15)/16 - limitMS)
-        let found = try await EnglishSpeech.recognize(Array(samples.prefix(count)),keepTail:episode)
+        let found = try await EnglishSpeech.recognize(Array(samples.prefix(count)),keepTail:episode,
+                                                       inspect:inspectionOriginMS != nil)
         try Task.checkCancellation()
         var next = masks
-        for range in found {
+        for range in found.edits {
             let a = range.startMS + start, b = range.endMS + start
             if b > firstEligible && a < through {
                 next.append(Mask(startMS:max(firstEligible,a),endMS:b))
@@ -192,9 +223,23 @@ final class WordCheck {
             }
             masks.append(range)
         }
+        let snapshot = inspectionOriginMS.map { origin -> SpeechWindow in
+            let offset = origin + start
+            let matches = found.matches.map {
+                TimedWord(token:$0.token,startMS:offset+$0.startMS,endMS:offset+$0.endMS)
+            }
+            let cuts = masks.compactMap { mask -> Range<Int>? in
+                let lo = max(checkedMS,mask.startMS), hi = min(through,mask.endMS)
+                return lo < hi ? (origin+lo)..<(origin+hi):nil
+            }
+            return SpeechWindow(read:offset..<(offset+(count+15)/16),
+                                committed:(origin+checkedMS)..<(origin+through),text:found.text,
+                                matches:matches,cuts:cuts)
+        }
         checkedMS = through
         let keepFrom = max(0,checkedMS - Self.historyMS)
         samples.removeFirst(min(samples.count,(keepFrom-start)*16))
         start = keepFrom
+        return snapshot
     }
 }

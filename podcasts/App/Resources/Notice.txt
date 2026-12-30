@@ -9,7 +9,7 @@ https://huggingface.co/mlx-community/nemotron-3.5-asr-streaming-0.6b/tree/e55004
 
 Cutline includes a local 4-bit conversion with a separate word detector and a modified FP16 encoder fine-tuned by Cutline with a 20 ms detection head. Both versions use native Metal inference. See NVIDIA-License.txt for the model license.
 
-The test tracks contain independent NaturalVoices podcast excerpts by Du and colleagues, VC 870 h. The published metadata marks these recordings CC BY. Cutline joins mono excerpts with short gaps. The demo mix also applies gain and fades. See PodcastSources.txt for demo credits and ComparisonTest.json for all individual clip IDs.
+Optional test tracks contain independent NaturalVoices podcast excerpts by Du and colleagues, VC 870 h. The published metadata marks these recordings CC BY. Cutline joins mono excerpts with short gaps. The demo mix also applies gain and fades. When present, PodcastSources.txt lists the demo credits and ComparisonTest.json lists the comparison clip IDs.
 
 https://huggingface.co/datasets/JHU-SmileLab/NaturalVoices_VC_870h
 https://github.com/Lab-MSP/NaturalVoices/blob/main/audio_license.csv
