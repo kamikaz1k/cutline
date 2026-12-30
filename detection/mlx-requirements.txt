@@ -1,0 +1,7 @@
+# macOS Apple silicon, Python 3.12. Separate from the PyTorch environment.
+mlx==0.32.0
+mlx-audio==0.4.5
+numpy==2.5.1
+scipy==1.18.0
+soundfile==0.13.1
+transformers==5.12.1

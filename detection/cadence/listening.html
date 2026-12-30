@@ -1,0 +1,61 @@
+<section id="listen" class="listening">
+  <div class="spread">
+    <div class="explain">
+      <p class="kicker">The listening check</p>
+      <h2>Hear what slips through.</h2>
+      <p>Switch without losing your place. Orange marks actual cuts. This player always compares against the historical best for the selected delay and edit precision.</p>
+      <p class="small">51 seconds of podcast excerpts with explicit language. This is a separate listening sample. Your phone plays the edits computed on the Mac.</p>
+    </div>
+    <div id="player">
+      <div class="topline"><strong>Cutline / A–B</strong><span id="nowListening"></span></div>
+      <div class="rail" aria-label="Sample playback">
+        <button type="button" data-audio="raw">Original</button>
+        <button type="button" data-audio="prior">Prior best</button>
+        <button type="button" data-audio="fast">20 ms</button>
+      </div>
+      <div class="seek">
+        <svg id="wave" role="img" viewBox="0 0 600 80" preserveAspectRatio="none"><path id="peaks" fill="none" stroke="currentColor" stroke-width="1.2"></path><g id="audioCuts"></g></svg>
+        <div id="cursor"></div>
+        <input type="range" min="0" step="10" value="0" id="scrub" aria-label="Seek in the 51-second sample">
+      </div>
+      <div class="transport"><button type="button" id="play">Play</button><span id="counter"></span><button type="button" id="back" aria-label="Previous changed excerpt">←</button><button type="button" id="next" aria-label="Next changed excerpt">→</button></div>
+      <p id="playState" aria-live="polite"></p>
+      <p class="small"><span id="diffCount"></span>. Use the arrows to jump between them.</p>
+      <p><a href="#compare">Change the delay or threshold ↑</a></p>
+    </div>
+  </div>
+  <div class="shell">
+    <details id="blind">
+      <summary>Try eight blind comparisons</summary>
+      <div class="spread">
+        <div class="explain">
+          <h3>Which edit sounds better?</h3>
+          <p>Play A and B, then choose or reveal. These two-second clips include explicit speech and clean examples where one detector made a cut. The detector order changes between trials.</p>
+          <p class="small">Each delay has one gain and one loss. There are two clean clips at 250 ms. All use the primary setting and 10 ms edits. These deliberately selected differences illustrate tradeoffs. They cannot estimate overall accuracy.</p>
+        </div>
+        <div class="trial">
+          <p class="topline"><b id="trialNumber"></b><span id="trialDelay"></span></p>
+          <div class="rail" aria-label="Play an excerpt">
+            <button type="button" data-trial="0">Play A</button>
+            <button type="button" data-trial="1">Play B</button>
+            <button type="button" data-trial="2">Original</button>
+          </div>
+          <p class="small" id="trialGuide" aria-live="polite"></p>
+          <div id="vote" class="rail" aria-label="Preference">
+            <button type="button" data-pick="0">Prefer A</button>
+            <button type="button" data-pick="1">Prefer B</button>
+            <button type="button" data-pick="2">Tie</button>
+          </div>
+          <p id="outcome" aria-live="polite"></p>
+          <div class="rail">
+            <button type="button" id="prevTrial">Previous</button>
+            <button type="button" id="reveal">Reveal</button>
+            <button type="button" id="nextTrial">Next</button>
+          </div>
+          <p id="countVotes" class="small"></p>
+          <p class="small">Choices stay on this page and reset on reload.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>

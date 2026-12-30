@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <title>Can we catch a word in time? · Cutline</title>
+  <style>*{box-sizing:border-box}
+:root{--cream:#faf8f1;--ink:#102e29;--green:#006750;--orange:#ed7541;--rust:#a93f17;--dim:#4d625a;--rule:#d4dbd0;--lime:#c8ef84;--mono:ui-monospace,"SFMono-Regular",Menlo,monospace;--body:"Avenir Next",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--display:"Iowan Old Style","Palatino Linotype",Georgia,serif}
+body{background:var(--cream);color:var(--ink);font:400 17px/1.57 var(--body);margin:0;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.shell,.listening>.spread{width:min(1060px,88%);margin:auto}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(26px,6vw,88px)}
+.topline,nav,.mark{display:flex;align-items:center;gap:16px}
+.topline{justify-content:space-between}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover{text-decoration-thickness:2px}
+header.shell{padding-block:22px 19px;border-bottom:2px solid var(--ink)}
+.mark{font-weight:750;line-height:1.15;font-size:22px;letter-spacing:-.04em;gap:10px;color:var(--ink)}
+nav{font-size:15px;gap:23px}
+header a{text-decoration:none}
+nav a:hover{text-decoration:underline}
+.hero{align-items:center;padding-block:clamp(40px,6.5vw,104px)}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font-family:var(--display);font-weight:500;letter-spacing:-.048em;text-wrap:balance}
+h1{font-size:clamp(4rem,6.9vw,6rem);line-height:1.015;margin:21px 0 26px}
+em{font-weight:400;color:var(--green)}
+h1 em{white-space:nowrap}
+h2{font-size:clamp(2.7rem,5vw,4.2rem);line-height:1.055;margin:18px 0 23px}
+h3{font-size:21px;font-weight:600;line-height:1.3;letter-spacing:-.025em;text-wrap:balance}
+p+p,h3+p{margin-top:14px}
+.small{font-size:15px;line-height:1.52;color:var(--dim)}
+strong{font-weight:650}
+.lede{max-width:685px;font-size:clamp(18px,1.6vw,20px);line-height:1.5;letter-spacing:-.012em}
+.kicker,.index,footer,caption{font:500 12px/1.4 var(--mono)}
+.kicker,.index{color:var(--green);letter-spacing:.09em;text-transform:uppercase}
+.timing{padding:clamp(16px,2.3vw,32px);background:#eff1e7;border-radius:2px;box-shadow:inset 0 3px var(--green)}
+.timing figcaption{font-size:15px;letter-spacing:-.018em;gap:6px;flex-wrap:wrap}
+.timing figcaption span{font:500 12px var(--mono);color:var(--dim)}
+.timing svg{display:block;width:100%;margin:6px 0 15px;overflow:visible;fill:var(--ink)}
+svg .caption{font:600 12px var(--body)}
+svg .tick{font:500 11px var(--mono)}
+.timing p{font-size:14px;border-top:1px solid var(--rule);padding-top:16px}
+.section,.listening{padding-block:clamp(45px,6vw,70px)}
+.section{border-top:1px solid var(--ink)}
+.listening+.section{border:none}
+.section>section{scroll-margin-top:25px}
+table{border-collapse:collapse;font-size:15px;width:100%}
+caption{text-align:left;margin-bottom:10px;color:var(--dim)}
+td,th{padding:10px 4px;text-align:right;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left;padding-left:0}
+td:last-child,th:last-child{padding-right:0}
+tbody th{font-weight:400}
+thead th{color:var(--dim);font-size:13px;font-weight:600}
+table+.small{margin-top:13px}
+.counts{padding-top:4px}
+#verdict{scroll-margin:10px}
+.history{list-style:none;padding:0;margin:42px 0 20px;border-bottom:1px solid var(--rule);counter-reset:step}
+.history li{position:relative;display:grid;grid-template-columns:34% 1fr;gap:6%;counter-increment:step;padding:30px 0 30px 45px;border-top:1px solid var(--rule)}
+.history h3::before{content:counter(step,decimal-leading-zero);position:absolute;top:35px;left:0;font:500 13px var(--mono);color:var(--green)}
+.endnote{font:italic 400 clamp(29px,3.3vw,47px)/1.25 var(--display);letter-spacing:-.029em;color:var(--green);max-width:850px;margin-top:46px}
+#evidence h2,#method h2,#stress h2{margin-bottom:34px}
+#stress .spread+.spread{padding-top:36px;margin-top:36px;border-top:1px dashed var(--rule)}
+footer{padding:22px 0 34px;border-top:2px solid var(--ink)}
+@media(max-width:900px){
+ .hero.spread{gap:28px}.hero h1{font-size:clamp(3.3rem,7.1vw,4rem)}
+ .timing{padding:16px} .timing .small{font-size:13px}
+ .counts table{font-size:14px}
+}
+@media(max-width:750px){
+ .spread,.history li{grid-template-columns:1fr}
+ .shell,.listening>.spread{width:min(89%,540px)}
+ header.shell{padding-block:18px 16px}
+ nav{gap:17px;font-size:14px}.mark{font-size:19px;gap:6px}
+ .hero h1{font-size:clamp(3.35rem,13.8vw,4.7rem);margin:16px 0 20px}
+ h2{font-size:clamp(37px,10.6vw,50px);margin:14px 0 16px}
+ #evidence h2,#method h2,#stress h2{margin-bottom:20px}
+ .section,.listening{padding-block:38px}
+ .history{margin-top:26px}
+ .history li{padding:22px 0 24px;gap:13px}
+ .history h3{padding-left:35px}
+ .history h3::before{top:27px}
+ .kicker,.index,footer{font-size:11px}
+ .timing{margin-inline:-4px;padding:19px 14px}
+ .timing figcaption{font-size:14px}
+ .timing figcaption span{font-size:11px}
+ .endnote{margin-top:28px}
+ .section table{font-size:14px}
+}
+@media(max-width:370px){
+ nav{gap:12px;font-size:13px}
+ .mark{font-size:17px;gap:4px}
+ .hero h1{font-size:2.9rem}
+ .section table,.counts table{font-size:13px}
+ footer{font-size:10px}
+}
+
+#article{display:none;max-width:705px;outline:none;padding:30px 0 64px;font-size:18px;line-height:1.68}
+#article:target{display:block}
+#article:target+main{display:none}
+#article .topline,#article .return{font-size:16px}
+#article h1{font-size:clamp(44px,6.2vw,78px);margin:48px 0 34px}
+#article h1+p{font:italic 400 clamp(24px,3vw,32px)/1.3 var(--display);color:var(--green);margin-bottom:30px}
+#article h2{font-size:clamp(32px,4vw,44px);margin:2em 0 .65em;letter-spacing:-.035em;line-height:1.1}
+#article .return{display:inline-block;margin-top:38px}
+#article .wide{overflow:auto;margin:28px 0 24px;font-size:14px;border-top:2px solid var(--green)}
+#article table{font-size:inherit;line-height:1.4}
+#article thead th{vertical-align:bottom}
+#article th{font-weight:600}
+#article td,#article th{padding:12px 8px}
+#article tbody tr:last-child{background:#e8efdf}
+#article tbody td{white-space:nowrap}
+#article tr>:first-child{position:sticky;left:0;padding-left:2px;background:var(--cream);max-width:205px;min-width:80px}
+#article tbody tr:last-child th{background:#e8efdf}
+#article .wide:focus-visible{outline:2px solid var(--green);outline-offset:4px}
+#article .short{display:none}
+@media(max-width:750px){
+ #article{font-size:17px;max-width:540px;padding:24px 0 48px}
+ #article h1{margin:32px 0 22px}
+ #article .wide{margin-inline:-2vw;font-size:14px}
+ #article .long{display:none}
+ #article .short{display:inline}
+ #article .note{display:block;font-size:14px;line-height:1.5;color:var(--dim);margin:-11px 0 20px}
+ #article th,#article td{padding:10px 5px}
+ #article tr>:first-child{min-width:50px;max-width:140px;box-shadow:1px 0 0 var(--rule);white-space:normal}
+ #article th{font-size:13px}
+ #article tbody th{font-weight:500}
+ #article .topline{font-size:15px}
+}
+@media(max-width:380px){
+ #article .wide,#article tbody th{font-size:13px}
+ #article thead th{font-size:12px}
+ #article th,#article td{padding:9px 3px}
+ #article tr>:first-child{min-width:39px}
+}
+
+.selects,.delays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.selects{margin:30px 0 22px}
+.selects label{font:500 12px/1.4 var(--mono);color:var(--dim);letter-spacing:.005em}
+button,select,input{font:inherit;accent-color:var(--green);color:inherit}
+button,select{cursor:pointer;min-height:44px;touch-action:manipulation}
+select{display:block;width:100%;color:var(--ink);font:500 16px/1.2 var(--body);background:transparent;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding-block:7px}
+button{background:none;border:1px solid var(--rule);border-radius:6px;line-height:1.2}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+button:disabled{opacity:.4;cursor:auto}
+button:hover{border-color:currentColor}
+.delays button{text-align:left;padding:16px 20px;color:var(--dim);display:flex;flex-direction:column;align-items:flex-start;gap:5px;transition:background-color .18s}
+.delays button span{font:500 14px/1.2 var(--mono)}
+.delays b{font:500 46px/1.1 var(--body);letter-spacing:-.045em;color:var(--ink)}
+.delays small{font-size:14px;line-height:1.3}
+.delays button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+.delays button[aria-pressed=true] b{color:var(--lime)}
+.comp{display:grid;grid-template-columns:1fr 1fr;gap:clamp(26px,5vw,72px);margin:32px auto 21px}
+.outcome{font-size:16px;font-weight:650;margin:0}
+.good{color:var(--green)}.bad{color:var(--rust)}.muted{color:var(--dim)}
+.number{font:500 60px/1.25 var(--body);letter-spacing:-.055em}
+.number span{font:400 17px/1.4 var(--body);letter-spacing:0}
+.meter{margin:14px 0;font-size:15px}
+.track{height:10px;background:var(--rule);margin-top:6px}
+.track span{display:block;height:100%;background:#92a59a}
+.new .track span{background:var(--green)}
+.paired{color:var(--dim);font-size:15px;line-height:1.5;margin:16px 0 0}
+.comp td,.comp th{text-align:right}
+.comp th:first-child{text-align:left}
+.comp tbody td:nth-child(3){font-weight:650}
+.comp .small{margin-bottom:0}
+#context{border-top:1px dashed var(--rule);padding-top:15px}
+.jump{margin:24px 0 0;font-size:16px}
+@media(max-width:750px){
+ .comp,.selects{gap:12px}
+ .comp{grid-template-columns:1fr;margin-top:22px}
+ .selects{grid-template-columns:1fr 1fr;row-gap:5px;margin:20px 0}
+ .selects label:last-child{grid-column:1/-1}
+ .delays{gap:6px}
+ .delays button{padding:12px 10px}
+ .delays button span{font-size:13px}
+ .delays b{font-size:34px}
+ .delays small{font-size:12px;letter-spacing:-.02em}
+ .number{font-size:52px}
+ .comp th,.comp td{padding-inline:3px}
+ .meter{font-size:14px}
+ #player{margin-inline:-6px}
+ #player button{font-size:14px}
+}
+@media(max-width:370px){
+ .delays button{padding-inline:6px}
+ .delays small{font-size:11px}
+ #counter{font-size:11px}
+ #play{width:58px}
+ .transport{gap:4px}
+ .comp th,.comp td{font-size:13px}
+ .meter{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+</style>
+</head>
+<body id="top">
+<header class="topline shell">
+  <a href="#top" class="mark"><svg width="25" height="23" viewBox="0 0 25 23" fill="none" aria-hidden="true"><path d="M2 8v7M7 4v15M12 0v23" stroke="currentColor" stroke-width="3"/><path d="M17 11.5h8" stroke="var(--orange)" stroke-width="3"/></svg>Cutline</a>
+  <nav><a href="#compare">Compare</a><a href="#article">Story</a></nav>
+</header>
+<article class="shell" id="article" tabindex="-1" aria-labelledby="title">
+<div class="topline"><a href="#top">← Back to results</a><span class="kicker">13 min read</span></div>
+<h1 id="title">Can we catch a word in time?</h1>
+<p>Our biggest jump in measured coverage began with a single sound.</p>
+<p>Imagine someone beginning an F-word. An /f/ on its own could just as easily be the start of “fine.” Would you mind hearing the /f/ if you heard nothing after it?</p>
+<p>That question changed our 250 ms result from <strong>10 to 387</strong> successful mutes out of 938 podcast words. Same recordings. Same model. Same alerts. We had changed what we asked the player to protect.</p>
+<p>Then we tried to teach a detector to take advantage of that extra time. Here’s what we learned about listening to real people, looking inside a recognizer and giving it four chances to act where it used to have one.</p>
+<h2>The player gets the last word</h2>
+<p>We started with a small Zipformer keyword spotter, a queue of audio and a beep. Four out of six scripted targets fired. So did “dam.” On live speech the detector sometimes held onto weak evidence from a previous phrase for several seconds. Resetting after 350 ms of quiet cleared those stale guesses. It did little for the words we missed.</p>
+<p>The player exposed the deeper problem. It takes a few milliseconds to run a model. It can take hundreds of milliseconds for a speaker to supply the evidence the model needs.</p>
+<p>The median target in our podcast benchmark lasts 320 ms. Only 13 of 938 end within 100 ms. A player with 100 ms of added delay has to start making decisions about most words while someone is still saying them. It can keep as much past context as memory allows. Once it releases a sample to the speaker, it cannot call it back.</p>
+<p>That distinction shaped the product. We built a podcast player where we controlled the audio and could switch detectors and lookahead. For downloaded episodes we could scan ahead. For the live experiment we fed each detector only the sound available at that instant.</p>
+<h2>The synthetic demo flattered us</h2>
+<p>Our first trainable detector was a compact MatchboxNet model. At 500 ms it fully covered 87 of 142 targets from one speech generator. A more expressive generator gave us 9 of 72. Five real interviews gave us 15 of 172. On a separate set of calls it covered none of 16.</p>
+<p>We changed the data. We retained 30,768 training clips from NaturalVoices, including ordinary speech and clean words that could fool the filter. We ran six training recipes on a Mac. On that podcast test, full mutes at 500 ms rose from 38 to 269 of 938 and clean cuts fell from 33 to 16. Those early tests had different control sets from the final study.</p>
+<p>That was enough to keep going. It still left most of the words exposed.</p>
+<h2>The transcript came too late</h2>
+<p>A large offline recognizer could find 916 of 951 target classes given the entire clip. But the streaming, four-bit Nemotron spelling signal took a median of 751 ms on matches. None of the 938 timed targets had that signal by 500 ms.</p>
+<p>We read the signals inside the recognizer. A small classifier could use patterns in the sound before the decoder committed to the spelling. We let very strong evidence trigger a mute early, gave uncertain cases more time and kept the transcript as a backup. At 500 ms the staged detector signaled 736 targets by the deadline. The player covered 721 completely.</p>
+<p>We tried to shrink it. A 5.52 MB student learned from the teacher and signaled only 361 targets by 500 ms. Keeping all the layers and reducing weight precision worked much better. Full coverage moved from 724 to 721. Across five audio collections the four-bit system processed 7.35 seconds of sound per second on the Mac, up from 5.58.</p>
+<p>The phone experiment made the role of lookahead especially clear. On a 116-word montage drawn from our test set, at 500 ms a correct alert from Apple Speech fully covered four words, compared with 79 for Nemotron. At three seconds Apple covered 112 and Nemotron 107. Waiting is an excellent option when you already have the recording.</p>
+<h2>What counts as an acceptable edit?</h2>
+<p>Allowing the first phoneme through gave us a precise, testable rule. A correct alert must hide <strong>everything from the second sound through the end of the word</strong>. The mute can start earlier. If a word lacks a usable phoneme boundary, it must be completely hidden. An unrelated beep cannot earn credit.</p>
+<p>This rule explains the jump from 10 to 387 at 250 ms. It is still a proxy for listening. A vowel can give away more than a consonant. A listener can also fill in a blank from the sentence. We kept tracking fully audible misses, full mutes and accidental cuts alongside the new score.</p>
+<h2>An early guess and a better ending</h2>
+<p>We tried Earlybird. On an initial 385-word subset it beat the staged detector 32 to four at 100 ms, tied it within one word at 250 ms and trailed it by 34 at 500 ms. Each system had cases the other missed.</p>
+<p>We trained classifiers with different deadlines, soft labels from Nemotron and varied alignment between speech and the input clock. We then updated the last two Earlybird layers. The small model took a median 2.37 ms per 80 ms input on the Mac. The larger four-bit detector took 9.48 ms.</p>
+<p>It mattered how we ended the mute. A fixed expiry can expose the last syllable of a long word. We taught the model to estimate whether the target was still being spoken. With one fixed rule it passed 532 of 938 at 250 ms. Choosing rules per delay and extending the mute while the word remained active brought that to 551.</p>
+<p>A second classifier on Modal took us to 586. It recovered at least part of 32 previously untouched words, then lost 32 others. The untouched count stayed at 299. A simpler second classifier that read speech features directly reached 589. These experiments used the original 20 ms editing grid.</p>
+<h2>How often should the model get to act?</h2>
+<p>We tested which parts of Nemotron carried early evidence. With the same 8 ms processing allowance at 250 ms, a classifier reading layer 16 passed 605 words. One reading only the final layer passed 130. Their false alerts differed, so those numbers were clues about the architecture. They were never head-to-head wins under our limits.</p>
+<p>We updated all 24 speech blocks. Against a frozen encoder, the primary 250 ms result went from 497 to 539. A second sensitivity setting reached 582 with fewer false alerts than the 589 reference. Then we discovered something a training run could easily get credit for by mistake. Placing the same cuts on a finer 10 ms grid brought 582 to <strong>597</strong>.</p>
+<p>The next experiment changed a different clock. The first eight layers processed fresh speech every 20 ms using four staggered histories. The deeper layers updated every 80 ms. The classifier learned a separate adjustment for each of the four positions within that cycle. It combined the new evidence with the last available deeper context. No future audio was supplied.</p>
+<p>We trained on one Modal H100 for 12 epochs. Five taught the new classifier. Seven updated the classifier and all 24 speech blocks together. Epoch eight won on development speech. By epoch twelve the training loss had almost halved again, but the primary development score at 250 ms had fallen from 526 to 418 of 764. The worker cost about $0.97 in compute. Sending the training inputs took longer than the worker ran.</p>
+<h2>The result depended on the delay</h2>
+<p>Here are the locked settings on 10,610 test clips. We used 10 ms edit precision and kept 20 ms of playback safety. The reference was adaptive Earlybird at 100 ms, the previous tuned Nemotron at 250 ms and staged Nemotron at 500 ms. We counted false alerts separately on 10.36 hours of ordinary speech and 1.88 hours of clean soundalikes.</p>
+<div class="wide" tabindex="0" role="region" aria-label="Results by playback delay. Scroll horizontally to read all columns."><table><thead><tr><th scope="col" aria-label="Playback delay"><span class="long">Playback delay</span><span class="short">Delay</span></th><th scope="col" aria-label="On time out of 938"><span class="long">On time out of 938</span><span class="short">On time</span></th><th scope="col" aria-label="Gained / lost"><span class="long">Gained / lost</span><span class="short">Gain / loss</span></th><th scope="col" aria-label="Ordinary alerts"><span class="long">Ordinary alerts</span><span class="short">Ordinary</span></th><th scope="col" aria-label="Soundalike alerts"><span class="long">Soundalike alerts</span><span class="short">Similar</span></th></tr></thead><tbody><tr><th scope="row">100 ms</th><td>102 → 156</td><td>108 / 54</td><td>26 → 24</td><td>9 → 4</td></tr><tr><th scope="row">250 ms</th><td>597 → 602</td><td>84 / 79</td><td>22 → 21</td><td>8 → 5</td></tr><tr><th scope="row">500 ms</th><td>741 → 700</td><td>62 / 103</td><td>26 → 20</td><td>13 → 5</td></tr></tbody></table></div>
+<p><strong>100 ms.</strong> Five targets illustrate why the faster clock helped. The first sound lasted 130 ms. The detector fired at 200 ms. Add 8 ms for processing and 20 ms for safety, subtract 100 ms of playback delay, then round up to the next 10 ms boundary. We could start the mute at 130 ms, exactly in time. Waiting for the next regular check at 260 ms would leave 50 ms exposed even with free computation.</p>
+<p>Keeping the new detector and permitting only every fourth decision gave 106 timely mutes. Recalibrating the slower rule gave 105. The rapid rule’s 156 (16.6%) came with three more ordinary false alerts than the recalibrated version. It beat the historical best under the requested limits. More chances to act also create more chances to be wrong.</p>
+<p><strong>250 ms.</strong> The five-word lead concealed a change in the listening experience. Entire words muted rose from 230 to 312. We also removed 29 more seconds outside the marked words on those clips, and 1.26 more seconds of sound escaped after the first phoneme. Moving our automatic boundary estimates 40 ms later flipped the five-word lead into a four-word loss.</p>
+<p><strong>500 ms.</strong> The staged detector still earned its place. The new model left 222 words completely untouched compared with 101. Once there is time to confirm the word, giving up that confirmation gets expensive.</p>
+<p>The original 20 ms editor gave the same order of results. The three comparisons were 94 → 142, 589 → 599 and 739 → 698. The lower starting point in the middle uses the direct second classifier, the best previous result under that editor.</p>
+<h2>The same quarter second, eight ways</h2>
+<p>Here is the arc of the project at 250 ms. Hold the player fixed at the original 20 ms edit precision and let the first sound through. Each row uses the same 938 targets. Different experiments had different false-alert budgets, so read across each row before comparing it with the next.</p>
+<div class="wide" tabindex="0" role="region" aria-label="Results by detector. Scroll horizontally to read all columns."><table><thead><tr><th scope="col">Detector</th><th scope="col">On time</th><th scope="col" aria-label="Entire word hidden"><span class="long">Entire word hidden</span><span class="short">Full</span></th><th scope="col" aria-label="Entire word audible"><span class="long">Entire word audible</span><span class="short">Uncut</span></th><th scope="col" aria-label="Ordinary / soundalike alerts"><span class="long">Ordinary / soundalike alerts</span><span class="short">False¹</span></th></tr></thead><tbody><tr><th scope="row">Staged Nemotron with transcript backup</th><td>387</td><td>10</td><td>181</td><td>26 / 13</td></tr><tr><th scope="row">Earlybird with a fixed end</th><td>532</td><td>83</td><td>299</td><td>34 / 16</td></tr><tr><th scope="row">Earlybird with an adaptive end</th><td>551</td><td>89</td><td>299</td><td>34 / 16</td></tr><tr><th scope="row">Earlybird with a second classifier</th><td>586</td><td>159</td><td>299</td><td>33 / 14</td></tr><tr><th scope="row">Direct second classifier</th><td>589</td><td>122</td><td>293</td><td>31 / 15</td></tr><tr><th scope="row">Tuned Nemotron, primary setting</th><td>539</td><td>184</td><td>268</td><td>14 / 8</td></tr><tr><th scope="row">Tuned Nemotron, matched setting</th><td>582</td><td>230</td><td>245</td><td>22 / 8</td></tr><tr><th scope="row">Nemotron with 20 ms decisions</th><td>599</td><td>312</td><td>238</td><td>21 / 5</td></tr></tbody></table></div><p class="short note">¹False alerts on ordinary speech / soundalikes. Full means the entire word was hidden. Uncut means none of it was muted.</p>
+<p>The first row has the fewest completely audible words. The last row has the most completely hidden words. Both can be true because the first system often caught the <strong>end</strong> of a word. An edit that removes the last syllable can fail our timing test and still change what a listener understands.</p>
+<p>Entire words hidden are a subset of on-time edits. We require the matching alert to do the work for both. To count entirely audible words we check every actual cut, including accidental ones.</p>
+<h2>The clock in the data</h2>
+<p>We checked our assumptions by joining 236 test excerpts into 19 minutes of continuous audio. This was a subset of the same words, with the pauses and surrounding context changed. The new system updated 58,016 times including padding. Average service was 10.31 ms for every 20 ms of audio on a Mac. The 99th percentile including the processing queue was 32.2 ms. One backlog reached 820 ms.</p>
+<p>Only 100 ms gave us a higher score while holding both false-alert counts down on this stream. We went from four to 14 of 116. At 250 ms, we went from 54 to 57 with one extra ordinary false alert. Direct, the other earlier classifier, had already scored 59 with coarser cuts. At 500 ms we fell from 83 to 73 with one extra soundalike alert.</p>
+<p>We then noticed something unusually convenient about our data. Every annotated word started on an 80 ms boundary relative to its clip. The deep part of our model also ran every 80 ms.</p>
+<p>We moved each recording by adding 20, 40 or 60 ms of silence and shifted its labels by exactly the same amount. We kept every sample of speech and reran the entire acoustic path on every recording with the settings locked. Here is what happened with 10 ms cuts.</p>
+<div class="wide" tabindex="0" role="region" aria-label="Results by delay. Scroll horizontally to read all columns."><table><thead><tr><th scope="col">Delay</th><th scope="col" aria-label="Original"><span class="long">Original</span><span class="short">0</span></th><th scope="col" aria-label="+20 ms"><span class="long">+20 ms</span><span class="short">+20</span></th><th scope="col" aria-label="+40 ms"><span class="long">+40 ms</span><span class="short">+40</span></th><th scope="col" aria-label="+60 ms"><span class="long">+60 ms</span><span class="short">+60</span></th><th scope="col" aria-label="Passed all four"><span class="long">Passed all four</span><span class="short">All</span></th><th scope="col" aria-label="Passed some"><span class="long">Passed some</span><span class="short">Some</span></th></tr></thead><tbody><tr><th scope="row">100 ms</th><td>156</td><td>155</td><td>141</td><td>150</td><td>106</td><td>98</td></tr><tr><th scope="row">250 ms</th><td>602</td><td>601</td><td>614</td><td>596</td><td>548</td><td>105</td></tr><tr><th scope="row">500 ms</th><td>700</td><td>692</td><td>698</td><td>689</td><td>651</td><td>87</td></tr></tbody></table></div>
+<p>Each column describes the same 938 words. At 100 ms, 50 of the original 156 successes failed at least once when the start moved. Ordinary alerts changed from 24 to 19, 25 and 27. Soundalike alerts went from four to six, five and four.</p>
+<p><strong>What if the old model was sensitive to timing too?</strong> We returned to adaptive Earlybird at 100 ms, the one delay that had improved on both the clips and the joined audio. With the same changes to the recording, Earlybird passed 102, 108, 86 and 109 words. Only 21 words passed every time. The new model protected 106 every time.</p>
+<p>The new detector gained 54, 47, 55 and 41 words at those four start times. Both kinds of false alert fell at the first three. At the last one, Earlybird made 22 ordinary and 11 soundalike errors. We made 27 and four. Five additional false alerts on ordinary speech broke our rule, even though the total fell.</p>
+<p>This was an exploratory check. We kept the settings fixed. We reran 2,353 shifted clips with potential Earlybird alerts or near misses one at a time. The other quiet clips use batched scores, which can differ slightly. The historical 250 and 500 ms results apply only to the original alignment.</p>
+<p>We could also move the recording for the new model’s recalibrated 80 ms control. At 100 ms the faster clock covered 51, 44, 30 and 41 additional words respectively. Each time, one or both kinds of false alert rose against that control. At 250 ms the lead ranged from a loss of four to a gain of 22. The extra opportunities clearly helped at the shortest delay. Their cost depends on what we compare them with.</p>
+<p>We used 5,000 paired resamples of linked groups. The 95% intervals for changes in coverage were +2.44 to +9.08 percentage points at 100 ms, −1.69 to +3.99 at 250 ms and −8.49 to +0.51 at 500 ms. Just 34 groups supplied the marked words. Three supplied 573 of them. We have returned to this benchmark many times.</p>
+<p>The ordinary false-alert intervals all allow increases on new material. Even on these clips, lower totals hide different mistakes. At 100 ms just one ordinary clip triggered both systems.</p>
+<h2>What we would do next</h2>
+<p>At 100 ms, 354 targets had no matching alert. Another 408 were already too late even with instantaneous computation at the same decision time. Only 17 first crossed the deadline because of processing. Three edits cut out too soon. Hardware alone has little room to rescue these decisions.</p>
+<p>We would freeze these options and play unfamiliar, uninterrupted episodes through them. Give listeners the same passages in random order. Ask whether they could identify the target, whether a clean word vanished and which edit they preferred. Vary the start time independently of the speech. Keep a separate set of shows untouched for the next decision.</p>
+<p>The best result in a table is only useful if it sounds better with the screen off.</p>
+<a class="return" href="#compare">Explore all three delays →</a></article>
+<main>
+  <section class="hero shell spread">
+    <div>
+      <p class="kicker">Field notes &nbsp; / &nbsp; Streaming speech</p>
+      <h1>Can we catch a word <em>in time?</em></h1>
+      <p class="lede">Let the first sound through. Hide the rest. With 100 ms of playback delay, checking every 20 ms helped us cover <strong>156 of 938 words</strong>. Our previous best was 102.</p>
+      <p class="small">At 250 ms we gained just five words. At 500 ms the older model still wins.</p>
+      <p class="jump"><a href="#compare">Explore all three delays ↓</a></p>
+    </div>
+    <figure class="timing">
+      <figcaption class="topline"><b>One decision, 50 ms saved</b><span>100 ms delay</span></figcaption>
+      <svg viewBox="0 0 336 229" role="img" aria-label="Five test words had a first sound ending at 130 milliseconds. An alert at 200 milliseconds could still mute from 130. Waiting until 260 meant the earliest cut was at 180.">
+        <g class="tick"><text x="14" y="28">0</text><text x="144" y="28" text-anchor="middle">130</text><text x="274" y="28" text-anchor="middle">260</text><text x="322" y="28" text-anchor="end">ms</text></g>
+        <rect x="14" y="38" width="130" height="31" rx="2" fill="var(--rule)"/>
+        <rect x="144" y="38" width="178" height="31" rx="2" fill="var(--lime)"/>
+        <g class="caption" text-anchor="middle"><text x="79" y="58">First sound</text><text x="233" y="58">Must be hidden →</text></g>
+        <path d="M144 33v190" stroke="var(--green)" stroke-dasharray="3 3"/>
+        <g class="caption"><text x="14" y="97">20 ms checks</text><text x="322" y="97" text-anchor="end">Alert at 200</text></g>
+        <path d="M14 115H322" stroke="var(--rule)"/>
+        <path d="M34 111v8m20 -8v8m20 -8v8m20 -8v8m20 -8v8m20 -8v8m20 -8v8m20 -8v8m20 -8v8" stroke="var(--green)" stroke-width="1.7"/>
+        <path d="M214 115V132H144" fill="none" stroke="var(--green)" stroke-width="1.6"/>
+        <circle cx="214" cy="115" r="5" fill="var(--green)"/><path d="M144 132l7 -4v8Z" fill="var(--green)"/>
+        <text class="tick" x="137" y="136" text-anchor="end">Cut at 130</text>
+        <g class="caption"><text x="14" y="172">80 ms checks</text><text x="322" y="172" text-anchor="end">Next at 260</text></g>
+        <path d="M14 190H322" stroke="var(--rule)"/>
+        <path d="M34 186v8m80 -8v8m80 -8v8" stroke="var(--rust)" stroke-width="1.7"/>
+        <path d="M274 190V207H194" fill="none" stroke="var(--rust)" stroke-width="1.6"/>
+        <circle cx="274" cy="190" r="5" fill="var(--rust)"/><path d="M194 207l7 -4v8Z" fill="var(--rust)"/>
+        <rect x="144" y="203" width="50" height="8" fill="var(--orange)"/>
+        <text class="tick" x="137" y="211" text-anchor="end">Cut at 180</text>
+      </svg>
+      <p class="small">Five test words followed this timing. At 200 ms, 8 ms of processing and 20 ms of safety left a cut at 128 ms, rounded up to 130. Even instant processing at the next 80 ms check would leave 50 ms exposed.</p>
+    </figure>
+  </section>
+  <div class="section shell"><section id="compare">
+  <div class="topline"><p class="kicker">The same 938 words</p><span class="index">01</span></div>
+  <h2>Did the mute arrive in time?</h2>
+  <p class="lede">Choose a playback delay. A pass requires a correct alert that mutes the rest of the word from the end of its first sound. The two clean-speech limits apply separately.</p>
+  <div class="selects">
+    <label>Mute precision<select id="grid"><option value="10">10 ms · finer</option><option value="20">20 ms · original</option></select></label>
+    <label>Alert budget<select id="tier"><option value="primary">Primary</option><option value="strict">Stricter</option><option value="matched">Less restrictive</option></select></label>
+    <label>Compare against<select id="base"><option value="prior">Previous best</option><option value="slow">80 ms, recalibrated</option><option value="thin">Every fourth decision</option><option value="old">Previous fine-tune</option></select></label>
+  </div>
+  <div class="delays" aria-label="Playback delay">
+    <button type="button" data-delay="100">100 ms</button>
+    <button type="button" data-delay="250">250 ms</button>
+    <button type="button" data-delay="500">500 ms</button>
+  </div>
+  <div id="verdict" aria-live="polite" aria-atomic="true"></div>
+  <p id="context" class="small"></p>
+</section></div>
+  
+  <section class="section shell" id="path">
+    <div class="topline"><p class="kicker">How we got here</p><span class="index">02</span></div>
+    <h2>We started with a beep.</h2>
+    <p class="lede">A podcast listener can wait a fraction of a second. The tricky part is knowing when to spend that time listening for more evidence, and when to act.</p>
+    <ol class="history">
+      <li><h3>A beep can be right and still be late.</h3><div><p>Our first keyword spotter found four of six scripted examples. It also heard a target in “dam.” We put a clock on the audio leaving the player. A correct transcript that arrives after the word plays earns no credit.</p></div></li>
+      <li><h3>New voices broke the demo.</h3><div><p>A compact MatchboxNet filter completely covered 87 of 142 words from one voice generator at 500 ms. On real interviews it managed 15 of 172. We switched to podcast speech. On a larger benchmark, training on that material took the count from 38 to 269 complete mutes out of 938.</p></div></li>
+      <li><h3>Listen inside the recognizer.</h3><div><p>Waiting for Nemotron to finish spelling the word took a median of 751 ms on matches. A classifier reading the internal speech features could act earlier. The staged version covered 721 whole words at 500 ms. Compressing the encoder to four bits worked better than teaching a tiny student to replace it.</p><p>We also built a podcast player to put Apple Speech and Nemotron on the same recording. With seconds of lookahead both could do far more. Live speech offers no such preview.</p></div></li>
+      <li><h3>What if an initial /f/ is OK?</h3><div><p>With the same 250 ms alerts, 10 complete mutes became <strong>387 acceptable edits</strong> when we allowed the first sound through. This changed the listening goal. A listener may still infer the word from the sentence.</p></div></li>
+      <li><h3>Give the detector a deadline.</h3><div><p>Stock Earlybird could react sooner. We trained a small detector to anticipate the target, track whether it was still being spoken and extend a mute. One fixed rule covered 532 words at 250 ms. Separate rules for each delay and adaptive endings brought that to 551.</p><p>On Modal, a second classifier reached 586, but 299 words still played untouched. A simpler classifier reading speech features reached 589. Better timing and fewer misses are different wins.</p></div></li>
+      <li><h3>Train the big model first.</h3><div><p>Updating all 24 Nemotron speech blocks improved on the frozen encoder. At 250 ms one setting reached 582 words. Letting cuts begin on a 10 ms grid instead of 20 ms brought the identical alerts to 597. We kept the 20 ms safety margin.</p></div></li>
+      <li><h3>Give it three more chances.</h3><div><p>We kept deep speech context on an 80 ms clock. In between, the first eight layers read fresh audio every 20 ms. A new classifier combined that signal with the most recent deeper features. We trained for 12 epochs on one H100. Epoch eight won on development speech even though training loss kept falling.</p><p>At 100 ms, holding those new scores and rules fixed but acting only once in four gave 106 passes. Recalibrating the slower version gave 105. Checking every time gave 156, with three more ordinary false alerts than the recalibrated control. The historical best had two more ordinary alerts than the new system.</p></div></li>
+    </ol>
+    <p class="small">The early pilots used different recordings and measures. The comparison above replays one shared test set under the same scoring rule.</p>
+    <p class="jump"><a href="#article">Read the full story →</a></p>
+  </section>
+  <section class="section shell" id="evidence">
+    <div class="topline"><p class="kicker">What changed for a listener</p><span class="index">03</span></div>
+    <h2>The five-word lead.</h2>
+    <div class="spread">
+      <div><p>At 250 ms, 84 words became timely and 79 slipped out. We muted 82 more words completely, yet removed 29 more seconds outside the marked words on those clips. The remaining audio past the first sound grew by 1.26 seconds.</p><p>The five-word lead is small enough to disappear if we move our estimate of the first sound’s end by 40 ms. These boundaries come from automatic alignment.</p></div>
+      <div class="counts">
+        <table><caption>250 ms delay · 10 ms cuts · primary</caption>
+          <thead><tr><th>On target clips</th><th>Prior best</th><th>20 ms</th></tr></thead>
+          <tbody><tr><th>Entire word muted</th><td>230</td><td>312</td></tr>
+          <tr><th>First sound only¹</th><td>367</td><td>290</td></tr>
+          <tr><th>Fully audible</th><td>245</td><td>238</td></tr>
+          <tr><th>Outside target spans</th><td>118.36 s</td><td>147.36 s</td></tr></tbody>
+        </table>
+        <p class="small">¹The credited edit allows some of the first sound through. Fully audible uses all cuts. Partial failures are omitted.</p>
+      </div>
+    </div>
+  </section>
+  
+    <section class="section shell" id="stress">
+      <div class="topline"><p class="kicker">The playback checks</p><span class="index">04</span></div>
+      <h2>Keep the tape running.</h2>
+      <div class="spread">
+        <div><h3>One stream, no resets</h3>
+          <p>We joined 236 excerpts and ran the model for 19 minutes of audio. Only the 100 ms setting gained words while holding down both false-alert counts.</p>
+          <p>At 250 ms, the clip leader reached 54. A different older classifier, Direct, already covered 59 even with coarser cuts. The new model fell short of that result.</p>
+        </div>
+        <div class="counts">
+          <table><caption>Clip leader → new model · 10 ms cuts</caption><thead><tr><th>Delay</th><th>On time / 116</th><th>False alerts¹</th></tr></thead>
+          <tbody><tr><th scope="row">100 ms</th><td>4 → 14</td><td>1 / 1 → 0 / 1</td></tr><tr><th scope="row">250 ms</th><td>54 → 57</td><td>2 / 1 → 3 / 1</td></tr><tr><th scope="row">500 ms</th><td>83 → 73</td><td>3 / 0 → 3 / 1</td></tr></tbody></table>
+          <p class="small">¹Ordinary / soundalike alerts. These are the same words as in a subset of the clip test. The estimated 99th percentile processing delay was 32.2 ms including backlog, with a worst case of 820 ms on the Mac.</p>
+        </div>
+      </div>
+      <div class="spread">
+        <div><h3>Move the start of the recording</h3>
+          <p>Every labeled word in training and test started on an 80 ms boundary. We added a little silence before each recording and shifted the labels by the same amount. We reran the full detector and kept the thresholds fixed.</p>
+          <p>At 100 ms, 106 words passed every time and 98 passed only at some offsets. The faster clock gained 30 to 51 words over its recalibrated 80 ms control at each offset, always with at least one higher false-alert count.</p>
+        </div>
+        <div class="counts">
+          <table><caption>Leading silence · primary · 10 ms cuts</caption>
+          <thead><tr><th>Delay</th><th>0 ms</th><th>+20</th><th>+40</th><th>+60</th><th>All</th></tr></thead>
+          <tbody><tr><th scope="row">100 ms</th><td>156</td><td>155</td><td>141</td><td>150</td><td><b>106</b></td></tr><tr><th scope="row">250 ms</th><td>602</td><td>601</td><td>614</td><td>596</td><td><b>548</b></td></tr><tr><th scope="row">500 ms</th><td>700</td><td>692</td><td>698</td><td>689</td><td><b>651</b></td></tr></tbody></table>
+          <p class="small">Each column reuses all 938 targets. “All” counts the words passing at every offset. The earlier systems at 250 and 500 ms were scored at the original alignment only.</p>
+        </div>
+      </div>
+      <div class="spread">
+        <div><h3>Give Earlybird the same shifts</h3>
+          <p>At 100 ms, 21 words passed at all four start times with Earlybird. The new detector protected 106 every time. Both false-alert counts fell in three of four comparisons.</p>
+          <p>With 60 ms of leading silence the new detector still caught 41 more words. It also triggered on ordinary speech five more times. That breaks one of our two limits.</p>
+        </div>
+        <div class="counts">
+          <table><caption>Earlybird → new · 100 ms delay</caption><thead><tr><th>Start</th><th>On time</th><th>False alerts¹</th></tr></thead>
+          <tbody><tr><th scope="row">0 ms</th><td>102 → 156</td><td>26 / 9 → 24 / 4</td></tr><tr><th scope="row">20 ms</th><td>108 → 155</td><td>24 / 9 → 19 / 6</td></tr><tr><th scope="row">40 ms</th><td>86 → 141</td><td>30 / 10 → 25 / 5</td></tr><tr><th scope="row">60 ms</th><td>109 → 150</td><td>22 / 11 → 27 / 4</td></tr></tbody></table>
+          <p class="small">¹Ordinary / soundalike. This follow-up used the existing settings. We verified all likely Earlybird alerts one stream at a time. The remaining quiet clips use batched estimates.</p>
+        </div>
+      </div>
+    </section>
+  <section class="section shell" id="method">
+    <div class="topline"><p class="kicker">How to read the numbers</p><span class="index">05</span></div>
+    <h2>One word, one alert.</h2>
+    <div class="spread">
+      <div><h3>The test</h3><p>We used 30,768 training clips from NaturalVoices and selected settings on 9,196 development clips. We locked them before scoring the new model on 10,610 test clips. This benchmark has been used in earlier experiments.</p><p>The 938 targets cover five classes and six word forms from 34 linked groups. Three groups contribute 573 words. We paired each target with at most one correct-class alert. Eight targets lack a first-sound estimate and require full coverage.</p></div>
+      <div><h3>The limits</h3><p>We counted false alerts before merging cuts, separately on ordinary speech and on clean words that sound like targets. A lower count can still hide new errors. At 100 ms only one ordinary clip triggered both systems.</p><p>The paired intervals resample linked groups 5,000 times. They cannot account for repeated use of this test set. On new podcasts, false alerts could rise. Clip timing uses a queue simulation. The continuous check measures processing on a Mac.</p></div>
+    </div>
+    <p class="endnote">The next test belongs on unfamiliar shows, with people marking what they actually hear.</p>
+  </section>
+</main>
+<footer class="shell topline"><span>Cutline &nbsp; / &nbsp; Research notes</span><a href="#top">Back to top ↑</a></footer>
+<script>function startComparison(data, mix) {
+  const id = key=>document.getElementById(key);
+  const pct = n=>(100*n/938).toFixed(1)+'%';
+  const change = n=>n>0?'+'+n:String(n).replace('-','−');
+  const buttons = document.querySelectorAll('[data-delay]');
+  const controller = null;
+  const state={ms:100,grid:10,tier:'primary',base:'prior'};
+  function reference(ms) {
+    switch(state.base) {
+      case 'slow':return '80 ms, recalibrated';
+      case 'thin':return 'One decision in four';
+      case 'old':return 'Tuned Nemotron at 80 ms';
+      default:return ms===100?'Adaptive Earlybird':ms===500?'Staged Nemotron':state.grid===10?'Tuned Nemotron':'Direct classifier';
+    }
+  }
+  function view(ms) {
+    const group=data[state.grid][ms], prior=group.prior;
+    const fast=group['fast-'+state.tier];
+    const before=group[['thin','slow'].includes(state.base)?state.base+'-'+state.tier:state.base];
+    const delta=fast.accepted-before.accepted;
+    const qualifies=fast.ordinary<=prior.ordinary && fast.confusable<=prior.confusable;
+    const within=fast.ordinary<=before.ordinary && fast.confusable<=before.confusable;
+    return {delta,fast,before,qualifies,within,prior,comparison:fast.versus[state.base]};
+  }
+  function refresh() {
+    state.grid=Number(id('grid').value);state.tier=id('tier').value;state.base=id('base').value;
+    const {ms,tier,grid,base}=state;
+    for(const button of buttons) {
+      const time=Number(button.dataset.delay);
+      const {delta,fast,within,qualifies}=view(time);
+      button.setAttribute('aria-pressed',String(time===ms));
+      const verdict=(!within||!qualifies)?'Over limit':delta===0?'Tied':'In limits';
+      button.innerHTML='<span>'+time+' ms</span><b>'+fast.accepted+'</b><small>'+change(delta)+' · '+verdict+'</small>';
+    }
+    const {delta,fast,before,within,qualifies,prior,comparison}=view(ms);
+    const outcome=!qualifies?'Over the historical limits':!within?'More false alerts than this comparison':delta>0?'More on time within both limits':delta===0?'Same on-time count':'Lower on-time count';
+    const colour=qualifies&&within&&delta>0?'good':!qualifies||!within?'bad':'muted';
+    const previous=reference(ms);
+    const row=(k,label,limit=false)=>{
+      const cls=limit&&fast[k]>before[k]?'bad':'';
+      return '<tr><th scope="row">'+label+'</th><td>'+before[k]+'</td><td class="'+cls+'">'+fast[k]+'</td><td class="'+cls+'">'+change(fast[k]-before[k])+'</td></tr>';
+    };
+    const bar=(caption,n,cls)=>'<div class="meter '+cls+'"><div class="topline"><span>'+caption+'</span><b>'+n+' · '+pct(n)+'</b></div><div class="track"><span style="width:'+pct(n)+'"></span></div></div>';
+    const uncertain=comparison.ci&&comparison.ci[0]<=0&&comparison.ci[1]>=0;
+    let interval=comparison.ci?' Paired 95% interval for the change in coverage is '+change(Number(comparison.ci[0].toFixed(1)))+' to '+change(Number(comparison.ci[1].toFixed(1)))+' percentage points.'+(uncertain?' A tie is plausible.':''):'';
+    id('verdict').innerHTML=
+       '<div class="comp"><div class="onTime"><p class="outcome '+colour+'">'+outcome+'</p>'+
+       '<div class="number">'+change(delta)+' <span>words on time</span></div>'+
+       bar('20 ms decisions',fast.accepted,'new')+bar(previous,before.accepted,'old')+
+       '<p class="paired">'+comparison.addedPass+' newly on time, '+comparison.lostPass+' lost.'+interval+'</p></div>'+
+       '<div><table><thead><tr><th>Count</th><th>Before</th><th>Now</th><th>Δ</th></tr></thead><tbody>'+
+       row('ordinary','Ordinary alerts',true)+row('confusable','Soundalike alerts',true)+row('unmatched','Extra alerts¹',true)+
+       row('full','Entire word muted')+row('open','Fully audible')+'</tbody></table>'+
+       '<p class="small">The historical limits are '+prior.ordinary+' ordinary alerts in 10.36 hours and '+prior.confusable+' soundalike alerts in 1.88 hours. ¹Extra alerts have no target match on clips with marked words.</p></div></div>';
+    const choice={prior:'The previous best at '+ms+' ms is '+previous+'.',
+      slow:'The same new model can act every fourth tick, using its own validation thresholds.',
+      thin:'Identical model, smoothing and thresholds. Only every fourth decision can change the audio.',
+      old:'The previous tuned encoder used one 80 ms speech stream and its matched thresholds.'};
+    id('context').textContent=(tier==='primary'?'Primary setting. ':'Sensitivity check with a separately locked setting. ')+choice[base]+
+       ' The '+grid+' ms grid changes where a cut may begin. Every replay includes a 20 ms safety margin and estimated processing time.';
+    if(controller) controller(state);
+  }
+  for(const button of buttons) button.onclick=()=>{state.ms=Number(button.dataset.delay);refresh();};
+  for(const key of ['grid','tier','base']) id(key).addEventListener('change',refresh);
+  function followSelection(){
+    const picked=/^#listen-(100|250|500)(?:-(10|20)-(primary|strict|matched))?$/.exec(location.hash);
+    if(!picked) return false;
+    state.ms=Number(picked[1]);
+    id('grid').value=picked[2]||'10';
+    id('tier').value=picked[3]||'primary';
+    // The listening montage always compares with the previous winner at this delay.
+    id('base').value='prior';
+    refresh();
+    requestAnimationFrame(()=>id('listen').scrollIntoView({block:'start'}));
+    return true;
+  }
+  if(controller) window.addEventListener('hashchange',followSelection);
+  if(!controller||!followSelection()) refresh();
+}
+
+
+startComparison({"10":{"100":{"fast-strict":{"accepted":114,"full":1,"open":320,"ordinary":18,"confusable":4,"unmatched":10,"versus":{"prior":{"addedPass":80,"lostPass":68,"ci":[-2.879,5.278]},"old":{"addedPass":39,"lostPass":44,"ci":null},"thin":{"addedPass":56,"lostPass":0,"ci":null},"slow":{"addedPass":48,"lostPass":12,"ci":null}}},"thin-strict":{"accepted":58,"full":1,"open":382,"ordinary":14,"confusable":2,"unmatched":8},"fast-primary":{"accepted":156,"full":3,"open":389,"ordinary":24,"confusable":4,"unmatched":11,"versus":{"prior":{"addedPass":108,"lostPass":54,"ci":[2.436,9.078]},"old":{"addedPass":80,"lostPass":43,"ci":null},"thin":{"addedPass":51,"lostPass":1,"ci":null},"slow":{"addedPass":58,"lostPass":7,"ci":null}}},"thin-primary":{"accepted":106,"full":2,"open":458,"ordinary":15,"confusable":2,"unmatched":7},"fast-matched":{"accepted":187,"full":5,"open":348,"ordinary":33,"confusable":6,"unmatched":11,"versus":{"prior":{"addedPass":133,"lostPass":48,"ci":[5.352,12.723]},"old":{"addedPass":100,"lostPass":32,"ci":null},"thin":{"addedPass":58,"lostPass":0,"ci":null},"slow":{"addedPass":58,"lostPass":14,"ci":null}}},"thin-matched":{"accepted":129,"full":2,"open":417,"ordinary":24,"confusable":4,"unmatched":10},"slow-strict":{"accepted":78,"full":1,"open":370,"ordinary":15,"confusable":3,"unmatched":8},"slow-primary":{"accepted":105,"full":1,"open":343,"ordinary":21,"confusable":5,"unmatched":11},"slow-matched":{"accepted":143,"full":3,"open":346,"ordinary":24,"confusable":7,"unmatched":10},"prior":{"accepted":102,"full":1,"open":499,"ordinary":26,"confusable":9,"unmatched":11},"old":{"accepted":119,"full":2,"open":321,"ordinary":34,"confusable":13,"unmatched":12}},"250":{"fast-strict":{"accepted":573,"full":269,"open":283,"ordinary":19,"confusable":4,"unmatched":11,"versus":{"prior":{"addedPass":74,"lostPass":98,"ci":[-4.436,0.622]},"old":{"addedPass":74,"lostPass":98,"ci":null},"thin":{"addedPass":79,"lostPass":0,"ci":null},"slow":{"addedPass":56,"lostPass":13,"ci":null}}},"thin-strict":{"accepted":494,"full":177,"open":331,"ordinary":14,"confusable":3,"unmatched":9},"fast-primary":{"accepted":602,"full":312,"open":238,"ordinary":21,"confusable":5,"unmatched":13,"versus":{"prior":{"addedPass":84,"lostPass":79,"ci":[-1.687,3.989]},"old":{"addedPass":84,"lostPass":79,"ci":null},"thin":{"addedPass":62,"lostPass":0,"ci":null},"slow":{"addedPass":29,"lostPass":28,"ci":null}}},"thin-primary":{"accepted":540,"full":213,"open":278,"ordinary":15,"confusable":4,"unmatched":11},"fast-matched":{"accepted":642,"full":353,"open":196,"ordinary":32,"confusable":8,"unmatched":21,"versus":{"prior":{"addedPass":103,"lostPass":58,"ci":[2.593,7.921]},"old":{"addedPass":103,"lostPass":58,"ci":null},"thin":{"addedPass":56,"lostPass":1,"ci":null},"slow":{"addedPass":34,"lostPass":24,"ci":null}}},"thin-matched":{"accepted":587,"full":247,"open":235,"ordinary":23,"confusable":5,"unmatched":15},"slow-strict":{"accepted":530,"full":164,"open":261,"ordinary":17,"confusable":3,"unmatched":13},"slow-primary":{"accepted":601,"full":253,"open":276,"ordinary":24,"confusable":5,"unmatched":16},"slow-matched":{"accepted":632,"full":269,"open":215,"ordinary":29,"confusable":10,"unmatched":22},"prior":{"accepted":597,"full":230,"open":245,"ordinary":22,"confusable":8,"unmatched":16},"old":{"accepted":597,"full":230,"open":245,"ordinary":22,"confusable":8,"unmatched":16}},"500":{"fast-strict":{"accepted":673,"full":649,"open":254,"ordinary":18,"confusable":4,"unmatched":15,"versus":{"prior":{"addedPass":53,"lostPass":121,"ci":[-11.721,-2.235]},"old":{"addedPass":48,"lostPass":93,"ci":null},"thin":{"addedPass":51,"lostPass":0,"ci":null},"slow":{"addedPass":23,"lostPass":11,"ci":null}}},"thin-strict":{"accepted":622,"full":598,"open":300,"ordinary":14,"confusable":2,"unmatched":9},"fast-primary":{"accepted":700,"full":681,"open":222,"ordinary":20,"confusable":5,"unmatched":17,"versus":{"prior":{"addedPass":62,"lostPass":103,"ci":[-8.493,0.508]},"old":{"addedPass":58,"lostPass":76,"ci":null},"thin":{"addedPass":54,"lostPass":0,"ci":null},"slow":{"addedPass":17,"lostPass":24,"ci":null}}},"thin-primary":{"accepted":646,"full":620,"open":274,"ordinary":16,"confusable":4,"unmatched":11},"fast-matched":{"accepted":731,"full":711,"open":190,"ordinary":32,"confusable":9,"unmatched":20,"versus":{"prior":{"addedPass":73,"lostPass":83,"ci":[-4.499,2.681]},"old":{"addedPass":74,"lostPass":61,"ci":null},"thin":{"addedPass":50,"lostPass":1,"ci":null},"slow":{"addedPass":20,"lostPass":15,"ci":null}}},"thin-matched":{"accepted":682,"full":661,"open":235,"ordinary":21,"confusable":5,"unmatched":16},"slow-strict":{"accepted":661,"full":637,"open":259,"ordinary":16,"confusable":3,"unmatched":13},"slow-primary":{"accepted":707,"full":680,"open":211,"ordinary":19,"confusable":3,"unmatched":21},"slow-matched":{"accepted":726,"full":699,"open":192,"ordinary":26,"confusable":4,"unmatched":24},"prior":{"accepted":741,"full":721,"open":101,"ordinary":26,"confusable":13,"unmatched":20},"old":{"accepted":718,"full":685,"open":188,"ordinary":27,"confusable":11,"unmatched":15}}},"20":{"100":{"fast-strict":{"accepted":96,"full":1,"open":334,"ordinary":18,"confusable":4,"unmatched":10,"versus":{"prior":{"addedPass":70,"lostPass":68,"ci":[-3.734,3.982]},"old":{"addedPass":35,"lostPass":58,"ci":null},"thin":{"addedPass":38,"lostPass":0,"ci":null},"slow":{"addedPass":35,"lostPass":17,"ci":null}}},"thin-strict":{"accepted":58,"full":1,"open":382,"ordinary":14,"confusable":2,"unmatched":8},"fast-primary":{"accepted":142,"full":3,"open":403,"ordinary":24,"confusable":4,"unmatched":11,"versus":{"prior":{"addedPass":98,"lostPass":50,"ci":[2.187,8.0]},"old":{"addedPass":71,"lostPass":48,"ci":[0.156,5.476]},"thin":{"addedPass":37,"lostPass":1,"ci":[2.469,5.148]},"slow":{"addedPass":48,"lostPass":11,"ci":[2.57,5.504]}}},"thin-primary":{"accepted":106,"full":2,"open":458,"ordinary":15,"confusable":2,"unmatched":7},"fast-matched":{"accepted":171,"full":5,"open":364,"ordinary":33,"confusable":6,"unmatched":11,"versus":{"prior":{"addedPass":122,"lostPass":45,"ci":[4.314,11.564]},"old":{"addedPass":93,"lostPass":41,"ci":null},"thin":{"addedPass":42,"lostPass":0,"ci":null},"slow":{"addedPass":44,"lostPass":16,"ci":null}}},"thin-matched":{"accepted":129,"full":2,"open":417,"ordinary":24,"confusable":4,"unmatched":10},"slow-strict":{"accepted":78,"full":1,"open":370,"ordinary":15,"confusable":3,"unmatched":8},"slow-primary":{"accepted":105,"full":1,"open":343,"ordinary":21,"confusable":5,"unmatched":11},"slow-matched":{"accepted":143,"full":3,"open":346,"ordinary":24,"confusable":7,"unmatched":10},"prior":{"accepted":94,"full":1,"open":500,"ordinary":26,"confusable":9,"unmatched":11},"old":{"accepted":119,"full":2,"open":321,"ordinary":34,"confusable":13,"unmatched":12}},"250":{"fast-strict":{"accepted":572,"full":269,"open":283,"ordinary":19,"confusable":4,"unmatched":11,"versus":{"prior":{"addedPass":109,"lostPass":126,"ci":[-8.262,3.581]},"old":{"addedPass":80,"lostPass":90,"ci":null},"thin":{"addedPass":90,"lostPass":0,"ci":null},"slow":{"addedPass":69,"lostPass":11,"ci":null}}},"thin-strict":{"accepted":482,"full":177,"open":331,"ordinary":14,"confusable":3,"unmatched":9},"fast-primary":{"accepted":599,"full":312,"open":238,"ordinary":21,"confusable":5,"unmatched":13,"versus":{"prior":{"addedPass":122,"lostPass":112,"ci":[-4.902,6.311]},"old":{"addedPass":91,"lostPass":74,"ci":[-0.207,5.212]},"thin":{"addedPass":70,"lostPass":0,"ci":[5.791,9.448]},"slow":{"addedPass":33,"lostPass":27,"ci":[-0.86,3.093]}}},"thin-primary":{"accepted":529,"full":213,"open":278,"ordinary":15,"confusable":4,"unmatched":11},"fast-matched":{"accepted":638,"full":353,"open":196,"ordinary":32,"confusable":8,"unmatched":21,"versus":{"prior":{"addedPass":136,"lostPass":87,"ci":[-0.357,10.229]},"old":{"addedPass":110,"lostPass":54,"ci":null},"thin":{"addedPass":64,"lostPass":1,"ci":null},"slow":{"addedPass":38,"lostPass":22,"ci":null}}},"thin-matched":{"accepted":575,"full":247,"open":235,"ordinary":23,"confusable":5,"unmatched":15},"slow-strict":{"accepted":514,"full":164,"open":261,"ordinary":17,"confusable":3,"unmatched":13},"slow-primary":{"accepted":593,"full":253,"open":276,"ordinary":24,"confusable":5,"unmatched":16},"slow-matched":{"accepted":622,"full":269,"open":215,"ordinary":29,"confusable":10,"unmatched":22},"prior":{"accepted":589,"full":122,"open":293,"ordinary":31,"confusable":15,"unmatched":18},"old":{"accepted":582,"full":230,"open":245,"ordinary":22,"confusable":8,"unmatched":16}},"500":{"fast-strict":{"accepted":672,"full":649,"open":255,"ordinary":18,"confusable":4,"unmatched":15,"versus":{"prior":{"addedPass":55,"lostPass":122,"ci":[-11.788,-1.959]},"old":{"addedPass":48,"lostPass":94,"ci":null},"thin":{"addedPass":50,"lostPass":0,"ci":null},"slow":{"addedPass":22,"lostPass":11,"ci":null}}},"thin-strict":{"accepted":622,"full":598,"open":300,"ordinary":14,"confusable":2,"unmatched":9},"fast-primary":{"accepted":698,"full":681,"open":223,"ordinary":20,"confusable":5,"unmatched":17,"versus":{"prior":{"addedPass":64,"lostPass":105,"ci":[-8.807,0.758]},"old":{"addedPass":58,"lostPass":78,"ci":[-4.554,0.778]},"thin":{"addedPass":52,"lostPass":0,"ci":[4.084,7.037]},"slow":{"addedPass":16,"lostPass":25,"ci":[-3.289,0.891]}}},"thin-primary":{"accepted":646,"full":620,"open":274,"ordinary":16,"confusable":4,"unmatched":11},"fast-matched":{"accepted":730,"full":711,"open":191,"ordinary":32,"confusable":9,"unmatched":20,"versus":{"prior":{"addedPass":74,"lostPass":83,"ci":[-4.458,2.899]},"old":{"addedPass":73,"lostPass":61,"ci":null},"thin":{"addedPass":49,"lostPass":1,"ci":null},"slow":{"addedPass":19,"lostPass":15,"ci":null}}},"thin-matched":{"accepted":682,"full":661,"open":235,"ordinary":21,"confusable":5,"unmatched":16},"slow-strict":{"accepted":661,"full":637,"open":259,"ordinary":16,"confusable":3,"unmatched":13},"slow-primary":{"accepted":707,"full":680,"open":211,"ordinary":19,"confusable":3,"unmatched":21},"slow-matched":{"accepted":726,"full":699,"open":192,"ordinary":26,"confusable":4,"unmatched":24},"prior":{"accepted":739,"full":721,"open":101,"ordinary":26,"confusable":13,"unmatched":20},"old":{"accepted":718,"full":685,"open":188,"ordinary":27,"confusable":11,"unmatched":15}}}},null);
+</script>
+</body>
+</html>

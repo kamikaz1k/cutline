@@ -1,0 +1,22 @@
+Cutline Pods is a local noncommercial research build. Full playback uses Apple Speech when the English model is available. The compact filter uses two fine-tuned NVIDIA MatchboxNet checkpoints. The synthetic sound check uses stock Kokoro and Qwen3-TTS voices. The real podcast mix uses separate human recordings credited above.
+
+NVIDIA MatchboxNet
+https://catalog.ngc.nvidia.com/orgs/nvidia/nemo/models/commandrecognition_en_matchboxnet3x1x64_v2/-
+
+CORAAL, Atlanta component (2020.05), by Farrington, Kendall, Brooks, Mullen and Tacata. The project used resampled, segmented, aligned and augmented speech.
+https://doi.org/10.7264/1ad5-6t35
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+LibriSpeech, by Panayotov, Chen, Povey and Khudanpur.
+https://www.openslr.org/12/
+https://creativecommons.org/licenses/by/4.0/
+
+Lameus spontaneous speech examples with third-party source material.
+https://huggingface.co/datasets/Lameus/en_spontaneous_profanity
+
+NaturalVoices VC 870 h, by Du and colleagues. This research used recordings tagged CC BY and applied segmentation, alignment, filtering and augmentation.
+https://huggingface.co/datasets/JHU-SmileLab/NaturalVoices_VC_870h
+https://github.com/Lab-MSP/NaturalVoices/blob/main/audio_license.csv
+
+SPARC supplied links between recordings for group splits. Parakeet TDT and Qwen3 ForcedAligner supported label checks. Wav2Vec2 supplied character supervision.
+https://huggingface.co/datasets/timtsapras23/SPARC

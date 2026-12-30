@@ -1,0 +1,16 @@
+Licensed by NVIDIA Corporation under the NVIDIA Open Model License
+
+Nemotron 3.5 ASR Streaming 0.6B © NVIDIA Corporation.
+https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b
+https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/
+
+MLX conversion by @ARahim3 via mlx-audio.
+https://huggingface.co/mlx-community/nemotron-3.5-asr-streaming-0.6b/tree/e550040c0478027ed679b2b6b0d055502c103663
+
+Cutline includes a local 4-bit conversion with a separate word detector and a modified FP16 encoder fine-tuned by Cutline with a 20 ms detection head. Both versions use native Metal inference. See NVIDIA-License.txt for the model license.
+
+The test tracks contain independent NaturalVoices podcast excerpts by Du and colleagues, VC 870 h. The published metadata marks these recordings CC BY. Cutline joins mono excerpts with short gaps. The demo mix also applies gain and fades. See PodcastSources.txt for demo credits and ComparisonTest.json for all individual clip IDs.
+
+https://huggingface.co/datasets/JHU-SmileLab/NaturalVoices_VC_870h
+https://github.com/Lab-MSP/NaturalVoices/blob/main/audio_license.csv
+https://creativecommons.org/licenses/by/4.0/

@@ -1,0 +1,193 @@
+import SwiftUI
+
+enum Area: String, CaseIterable {
+    case discover = "Discover", library = "Library", search = "Search"
+    var icon:String {
+        switch self { case .discover: return "safari"; case .library: return "square.stack"; case .search: return "magnifyingglass" }
+    }
+}
+
+enum Panel: Identifiable {
+    case phoneCheck(UUID)
+    case episodeLab(QueueItem,Double)
+    case add(String), preferences, lab, player, external(SourceLink), episode(QueueItem), preview(QueueItem,Double)
+    var id: String {
+        switch self {
+        case .add: return "add"
+        case .lab: return "lab"
+        case .phoneCheck(let uuid): return uuid.uuidString
+        case .episodeLab(let item,_): return "lab"+item.id
+        case .preferences: return "preferences"
+        case .player: return "player"
+        case .external(let item): return item.id
+        case .episode(let item): return "detail" + item.id
+        case .preview(let item,_): return "preview" + item.id
+        }
+    }
+}
+
+@MainActor final class Navigation: ObservableObject {
+    @Published var section:Area = .discover
+    @Published var stack: [Podcast] = []
+    @Published var panel: Panel?
+    @Published var provider: Provider = .rss
+    @Published var term = ""
+    @Published var libraryTab = 0
+    func tab(_ area:Area) {
+        stack = []
+        section = area
+    }
+    func show(_ show:Podcast) { panel = nil; stack.append(show) }
+    func find(_ query:String = "", on source:Provider = .rss) {
+        term = query
+        provider = source
+        tab(.search)
+    }
+}
+
+@main
+struct CutlinePods: App {
+    @StateObject private var library: Library
+    @StateObject private var audio: Playback
+    @StateObject private var nav = Navigation()
+    @StateObject private var services = Connections()
+    @Environment(\.scenePhase) private var phase
+
+    init() {
+        let file: URL? = ProcessInfo.processInfo.arguments.contains("-podUITest") ?
+            FileManager.default.temporaryDirectory.appendingPathComponent("tests-\(UUID()).json") : nil
+        let shelf = Library(file:file)
+        #if targetEnvironment(simulator)
+        if file != nil, ProcessInfo.processInfo.arguments.contains("-includeSpeechFixture"),
+           let url = Bundle.main.url(forResource:"Example",withExtension:"wav") {
+            let fixture = QueueItem(show:QueueItem.example.show,
+                                    episode:Episode(id:"fixture",title:"Test speech",audio:url,duration:23.555,explicit:true))
+            shelf.toggle(fixture)
+        }
+        #endif
+        _library = StateObject(wrappedValue:shelf)
+        _audio = StateObject(wrappedValue:Playback(library:shelf))
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            Home()
+                .environmentObject(nav).environmentObject(library)
+                .environmentObject(audio).environmentObject(services)
+                .tint(Theme.green)
+                .task {
+                    let args = ProcessInfo.processInfo.arguments
+                    if let i = args.firstIndex(of:"-checkDetectorPair"), i+1 < args.count,
+                       let id = UUID(uuidString:args[i+1]) {
+                        nav.panel = .phoneCheck(id)
+                    } else if let i = args.firstIndex(of:"-checkFullPlayer"), i+1 < args.count,
+                              let id = UUID(uuidString:args[i+1]) {
+                        await EpisodePhoneCheck.run(id)
+                    } else { await ListeningCheck.runIfRequested() }
+                }
+                .onOpenURL { url in
+                    if url.scheme == "cutlinepods" && url.host == "spotify-callback" { services.callback(url) }
+                }
+                .onChange(of:phase) { _, newValue in services.scene(newValue) }
+        }
+    }
+}
+
+struct Home: View {
+    @EnvironmentObject private var nav: Navigation
+    @EnvironmentObject private var library: Library
+
+    var body: some View {
+        NavigationStack(path:$nav.stack) {
+            VStack(spacing:0) {
+                HStack(spacing:9) {
+                    if nav.section == .discover { Brand() }
+                    else {
+                        Text(nav.section.rawValue).font(.system(size:31,weight:.bold,design:.rounded)).tracking(-1)
+                    }
+                    Spacer()
+                    CircleControl(icon:"gearshape",label:"Settings") { nav.panel = .preferences }
+                    CircleControl(icon:"plus", label:"Add a link") { nav.panel = .add("") }
+                }.padding(.horizontal,19).padding(.vertical,9)
+                switch nav.section {
+                case .discover: DiscoverView()
+                case .library: LibraryView()
+                case .search: SearchView()
+                }
+            }
+            .page()
+            .toolbar(.hidden,for:.navigationBar)
+            .navigationDestination(for:Podcast.self) { show in ShowView(initial:show) }
+        }
+        .safeAreaInset(edge:.bottom,spacing:0) { Dock() }
+        .sheet(item:$nav.panel) { panel in
+            Group {
+                switch panel {
+                case .add(let seed): AddLink(seed:seed)
+                case .preferences: SettingsView()
+                case .lab: DetectorLab()
+                case .phoneCheck(let id): DetectorLab(check:id)
+                case .episodeLab(let item,let start): DetectorLab(episode:item,offset:start)
+                case .player: PlayerView()
+                case .external(let link): ServicePlayer(link:link)
+                case .episode(let item): EpisodeDetail(item:item)
+                case .preview(let item,let start): PreviewView(item:item,offset:start)
+                }
+            }.presentationDragIndicator(.visible).presentationBackground(Theme.paper)
+        }
+        .alert("Your library", isPresented:Binding(get:{library.saveError != nil},set:{ if !$0 { library.saveError = nil } })) {
+            Button("OK",role:.cancel) { library.saveError = nil }
+        } message: { Text(library.saveError ?? "") }
+    }
+}
+
+private struct Dock: View {
+    @EnvironmentObject private var audio:Playback
+    @EnvironmentObject private var nav:Navigation
+
+    var body:some View {
+        VStack(spacing:0) {
+            if let current = audio.current {
+                HStack(spacing:6) {
+                    Button { nav.panel = .player } label: {
+                        HStack(spacing:10) {
+                            Cover(url:current.cover,title:current.show.title,size:43,radius:9)
+                            VStack(alignment:.leading,spacing:3) {
+                                Text(current.episode.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                                Text(audio.issue == nil ? current.show.title : "Playback interrupted · Tap to retry")
+                                    .font(.caption).foregroundStyle(.white.opacity(0.72)).lineLimit(1)
+                            }.frame(maxWidth:.infinity,alignment:.leading)
+                        }.contentShape(Rectangle())
+                    }.accessibilityLabel("Now playing, \(current.episode.title)")
+                    Button { audio.toggle() } label: {
+                        Image(systemName:audio.engaged ? "pause.fill":"play.fill")
+                            .font(.system(size:20,weight:.semibold)).frame(width:44,height:44)
+                    }.foregroundStyle(Theme.lime).accessibilityLabel(audio.engaged ? "Pause episode":"Play episode")
+                    Button { audio.jump(30) } label: {
+                        Image(systemName:"goforward.30").font(.system(size:21,weight:.semibold)).frame(width:44,height:44)
+                    }.accessibilityLabel("Forward 30 seconds")
+                }.buttonStyle(.plain).foregroundStyle(Color.white)
+                    .padding(.vertical,9).padding(.horizontal,10)
+                    .background(Theme.dark)
+                    .overlay(alignment:.bottom) {
+                        GeometryReader { proxy in
+                            Rectangle().fill(Theme.lime).frame(width:proxy.size.width * max(0,min(1,audio.position/max(1,audio.length))))
+                        }.frame(height:3)
+                    }.clipShape(.rect(cornerRadius:18)).padding(.horizontal,12).padding(.top,4)
+            }
+            HStack(spacing:0) {
+                ForEach(Area.allCases,id:\.self) { choice in
+                    let active = nav.section == choice && nav.stack.isEmpty
+                    Button { nav.tab(choice) } label: {
+                        VStack(spacing:4) {
+                            Image(systemName:choice.icon).symbolVariant(active ? .fill:.none).font(.system(size:22,weight:active ? .bold:.medium))
+                            Text(choice.rawValue).font(.caption2.weight(.semibold))
+                        }.frame(maxWidth:.infinity,minHeight:51).contentShape(Rectangle())
+                    }.foregroundStyle(active ? Theme.green:Theme.soft)
+                        .accessibilityAddTraits(active ? .isSelected:[])
+                }
+            }.buttonStyle(.plain).padding(.vertical,5)
+        }.background(Theme.paper.opacity(0.98).ignoresSafeArea(edges:.bottom))
+         .overlay(alignment:.top) { if audio.current == nil { Divider() } }
+    }
+}

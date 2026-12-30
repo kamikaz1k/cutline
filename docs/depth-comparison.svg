@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="615" viewBox="0 0 940 615" role="img" aria-labelledby="t d">
+<title id="t">Timely mutes and false alerts by model size</title>
+<desc id="d">A larger bar means more of the previous leader’s 938-word benchmark catches. A cross marks a failed alert limit. All counts are in the report tables.</desc>
+<rect width="940" height="615" rx="18" fill="#f9fbf7"/>
+<g font-family="Avenir Next, Helvetica, Arial, sans-serif" style="font-variant-numeric:tabular-nums">
+<text x="25" y="37" font-size="27" font-weight="650" fill="#123c34" text-anchor="start">How much coverage survives compression?</text>
+<text x="25" y="64" font-size="17" font-weight="440" fill="#465f58" text-anchor="start">Timely mutes out of 938 words, allowing the first sound. Each bar compares with the leader at that delay.</text>
+<text x="25" y="106" font-size="17" font-weight="650" fill="#123c34" text-anchor="start">4-bit model</text>
+<text x="25" y="134" font-size="15" font-weight="500" fill="#465f58" text-anchor="start">Earlier best</text>
+<text x="25" y="158" font-size="15" font-weight="500" fill="#465f58" text-anchor="start">Alert limits</text>
+<text x="180" y="106" font-size="21" font-weight="650" fill="#123c34" text-anchor="start">100 ms</text>
+<text x="180" y="134" font-size="16" font-weight="550" fill="#123c34" text-anchor="start">Tuned 20 ms · 156</text>
+<text x="180" y="158" font-size="15" font-weight="450" fill="#465f58" text-anchor="start">24 ordinary / 4 similar</text>
+<text x="433" y="106" font-size="21" font-weight="650" fill="#123c34" text-anchor="start">250 ms</text>
+<text x="433" y="134" font-size="16" font-weight="550" fill="#123c34" text-anchor="start">Tuned 20 ms · 602</text>
+<text x="433" y="158" font-size="15" font-weight="450" fill="#465f58" text-anchor="start">21 ordinary / 5 similar</text>
+<text x="686" y="106" font-size="21" font-weight="650" fill="#123c34" text-anchor="start">500 ms</text>
+<text x="686" y="134" font-size="16" font-weight="550" fill="#123c34" text-anchor="start">Original + text · 741</text>
+<text x="686" y="158" font-size="15" font-weight="450" fill="#465f58" text-anchor="start">26 ordinary / 13 similar</text>
+<rect x="25.00" y="173" width="890.00" height="1" rx="0" fill="#dde7df"/>
+<text x="25" y="203" font-size="19" font-weight="630" fill="#123c34" text-anchor="start">16 layers</text>
+<text x="25" y="228" font-size="16" font-weight="450" fill="#465f58" text-anchor="start">244.4 MB</text>
+<text x="180" y="199" font-size="20" font-weight="650" fill="#a1391e" text-anchor="start">124</text>
+<text x="395" y="199" font-size="15" font-weight="500" fill="#465f58" text-anchor="end">-32 vs. best</text>
+<rect x="180.00" y="209" width="215.00" height="10" rx="4" fill="#dde7df"/>
+<rect x="180.00" y="209" width="164.32" height="10" rx="4" fill="#a1391e"/>
+<rect x="385.73" y="205" width="2.00" height="18" rx="0" fill="#123c34"/>
+<text x="180" y="243" font-size="15" font-weight="540" fill="#a1391e" text-anchor="start">×  29 ordinary / 6 similar</text>
+<text x="433" y="199" font-size="20" font-weight="650" fill="#a1391e" text-anchor="start">525</text>
+<text x="648" y="199" font-size="15" font-weight="500" fill="#465f58" text-anchor="end">-77 vs. best</text>
+<rect x="433.00" y="209" width="215.00" height="10" rx="4" fill="#dde7df"/>
+<rect x="433.00" y="209" width="180.29" height="10" rx="4" fill="#a1391e"/>
+<rect x="638.73" y="205" width="2.00" height="18" rx="0" fill="#123c34"/>
+<text x="433" y="243" font-size="15" font-weight="540" fill="#a1391e" text-anchor="start">×  32 ordinary / 9 similar</text>
+<text x="686" y="199" font-size="20" font-weight="650" fill="#a1391e" text-anchor="start">624</text>
+<text x="901" y="199" font-size="15" font-weight="500" fill="#465f58" text-anchor="end">-117 vs. best</text>
+<rect x="686.00" y="209" width="215.00" height="10" rx="4" fill="#dde7df"/>
+<rect x="686.00" y="209" width="174.09" height="10" rx="4" fill="#a1391e"/>
+<rect x="891.73" y="205" width="2.00" height="18" rx="0" fill="#123c34"/>
+<text x="686" y="243" font-size="15" font-weight="540" fill="#a1391e" text-anchor="start">×  36 ordinary / 7 similar</text>
+<rect x="25.00" y="264" width="890.00" height="1" rx="0" fill="#dde7df"/>
+<text x="25" y="294" font-size="19" font-weight="630" fill="#123c34" text-anchor="start">12 layers</text>
+<text x="25" y="319" font-size="16" font-weight="450" fill="#465f58" text-anchor="start">187.6 MB</text>
+<text x="180" y="290" font-size="20" font-weight="650" fill="#a1391e" text-anchor="start">71</text>
+<text x="395" y="290" font-size="15" font-weight="500" fill="#465f58" text-anchor="end">-85 vs. best</text>
+<rect x="180.00" y="300" width="215.00" height="10" rx="4" fill="#dde7df"/>
+<rect x="180.00" y="300" width="94.09" height="10" rx="4" fill="#a1391e"/>
+<rect x="385.73" y="296" width="2.00" height="18" rx="0" fill="#123c34"/>
+<text x="180" y="334" font-size="15" font-weight="540" fill="#a1391e" text-anchor="start">×  26 ordinary / 8 similar</text>
+<text x="433" y="290" font-size="20" font-weight="650" fill="#a1391e" text-anchor="start">562</text>
+<text x="648" y="290" font-size="15" font-weight="500" fill="#465f58" text-anchor="end">-40 vs. best</text>
+<rect x="433.00" y="300" width="215.00" height="10" rx="4" fill="#dde7df"/>
+<rect x="433.00" y="300" width="192.99" height="10" rx="4" fill="#a1391e"/>
+<rect x="638.73" y="296" width="2.00" height="18" rx="0" fill="#123c34"/>
+<text x="433" y="334" font-size="15" font-weight="540" fill="#a1391e" text-anchor="start">×  31 ordinary / 8 similar</text>
+<text x="686" y="290" font-size="20" font-weight="650" fill="#a1391e" text-anchor="start">634</text>
+<text x="901" y="290" font-size="15" font-weight="500" fill="#465f58" text-anchor="end">-107 vs. best</text>
+<rect x="686.00" y="300" width="215.00" height="10" rx="4" fill="#dde7df"/>
+<rect x="686.00" y="300" width="176.88" height="10" rx="4" fill="#a1391e"/>
+<rect x="891.73" y="296" width="2.00" height="18" rx="0" fill="#123c34"/>
+<text x="686" y="334" font-size="15" font-weight="540" fill="#a1391e" text-anchor="start">×  34 ordinary / 8 similar</text>
+<rect x="25.00" y="355" width="890.00" height="1" rx="0" fill="#dde7df"/>
+<text x="25" y="385" font-size="19" font-weight="630" fill="#123c34" text-anchor="start">8 layers</text>
+<text x="25" y="410" font-size="16" font-weight="450" fill="#465f58" text-anchor="start">130.8 MB</text>
+<text x="180" y="381" font-size="20" font-weight="650" fill="#a1391e" text-anchor="start">71</text>
+<text x="395" y="381" font-size="15" font-weight="500" fill="#465f58" text-anchor="end">-85 vs. best</text>
+<rect x="180.00" y="391" width="215.00" height="10" rx="4" fill="#dde7df"/>
+<rect x="180.00" y="391" width="94.09" height="10" rx="4" fill="#a1391e"/>
+<rect x="385.73" y="387" width="2.00" height="18" rx="0" fill="#123c34"/>
+<text x="180" y="425" font-size="15" font-weight="540" fill="#a1391e" text-anchor="start">×  24 ordinary / 10 similar</text>
+<text x="433" y="381" font-size="20" font-weight="650" fill="#a1391e" text-anchor="start">487</text>
+<text x="648" y="381" font-size="15" font-weight="500" fill="#465f58" text-anchor="end">-115 vs. best</text>
+<rect x="433.00" y="391" width="215.00" height="10" rx="4" fill="#dde7df"/>
+<rect x="433.00" y="391" width="167.24" height="10" rx="4" fill="#a1391e"/>
+<rect x="638.73" y="387" width="2.00" height="18" rx="0" fill="#123c34"/>
+<text x="433" y="425" font-size="15" font-weight="540" fill="#a1391e" text-anchor="start">×  27 ordinary / 6 similar</text>
+<text x="686" y="381" font-size="20" font-weight="650" fill="#007653" text-anchor="start">555</text>
+<text x="901" y="381" font-size="15" font-weight="500" fill="#465f58" text-anchor="end">-186 vs. best</text>
+<rect x="686.00" y="391" width="215.00" height="10" rx="4" fill="#dde7df"/>
+<rect x="686.00" y="391" width="154.84" height="10" rx="4" fill="#007653"/>
+<rect x="891.73" y="387" width="2.00" height="18" rx="0" fill="#123c34"/>
+<text x="686" y="425" font-size="15" font-weight="540" fill="#007653" text-anchor="start">✓  21 ordinary / 7 similar</text>
+<rect x="25.00" y="446" width="890.00" height="1" rx="0" fill="#dde7df"/>
+<text x="25" y="476" font-size="19" font-weight="630" fill="#123c34" text-anchor="start">6 layers</text>
+<text x="25" y="501" font-size="16" font-weight="450" fill="#465f58" text-anchor="start">102.4 MB</text>
+<text x="180" y="472" font-size="20" font-weight="650" fill="#a1391e" text-anchor="start">33</text>
+<text x="395" y="472" font-size="15" font-weight="500" fill="#465f58" text-anchor="end">-123 vs. best</text>
+<rect x="180.00" y="482" width="215.00" height="10" rx="4" fill="#dde7df"/>
+<rect x="180.00" y="482" width="43.73" height="10" rx="4" fill="#a1391e"/>
+<rect x="385.73" y="478" width="2.00" height="18" rx="0" fill="#123c34"/>
+<text x="180" y="516" font-size="15" font-weight="540" fill="#a1391e" text-anchor="start">×  26 ordinary / 6 similar</text>
+<text x="433" y="472" font-size="20" font-weight="650" fill="#a1391e" text-anchor="start">442</text>
+<text x="648" y="472" font-size="15" font-weight="500" fill="#465f58" text-anchor="end">-160 vs. best</text>
+<rect x="433.00" y="482" width="215.00" height="10" rx="4" fill="#dde7df"/>
+<rect x="433.00" y="482" width="151.79" height="10" rx="4" fill="#a1391e"/>
+<rect x="638.73" y="478" width="2.00" height="18" rx="0" fill="#123c34"/>
+<text x="433" y="516" font-size="15" font-weight="540" fill="#a1391e" text-anchor="start">×  25 ordinary / 9 similar</text>
+<text x="686" y="472" font-size="20" font-weight="650" fill="#007653" text-anchor="start">531</text>
+<text x="901" y="472" font-size="15" font-weight="500" fill="#465f58" text-anchor="end">-210 vs. best</text>
+<rect x="686.00" y="482" width="215.00" height="10" rx="4" fill="#dde7df"/>
+<rect x="686.00" y="482" width="148.14" height="10" rx="4" fill="#007653"/>
+<rect x="891.73" y="478" width="2.00" height="18" rx="0" fill="#123c34"/>
+<text x="686" y="516" font-size="15" font-weight="540" fill="#007653" text-anchor="start">✓  22 ordinary / 9 similar</text>
+<rect x="25.00" y="536" width="890.00" height="1" rx="0" fill="#dde7df"/>
+<text x="25" y="565" font-size="16" font-weight="600" fill="#007653" text-anchor="start">✓  Within both limits</text>
+<text x="228" y="565" font-size="16" font-weight="600" fill="#a1391e" text-anchor="start">×  Over at least one limit</text>
+<rect x="505.00" y="549" width="2.00" height="19" rx="0" fill="#123c34"/>
+<text x="517" y="565" font-size="16" font-weight="550" fill="#123c34" text-anchor="start">Earlier best at this delay</text>
+<text x="25" y="591" font-size="15" font-weight="500" fill="#465f58" text-anchor="start">95% coverage milestones</text>
+<text x="260" y="591" font-size="15" font-weight="500" fill="#465f58" text-anchor="start">100 ms · 149 words</text>
+<text x="462" y="591" font-size="15" font-weight="500" fill="#465f58" text-anchor="start">250 ms · 572 words</text>
+<text x="664" y="591" font-size="15" font-weight="500" fill="#465f58" text-anchor="start">500 ms · 704 words</text>
+</g>
+</svg>

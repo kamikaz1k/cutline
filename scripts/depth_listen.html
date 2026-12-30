@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en" data-cutline-private>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f7ef">
+<title>Listen to the cuts · Cutline</title>
+<style>
+:root{color-scheme:light;--paper:#f7f7ef;--ink:#143c33;--pine:#103a32;--light:#ccfa7c;--hint:#4e6e63;--line:#d2ded2;--body:"Avenir Next",Avenir,"Trebuchet MS",sans-serif;--code:ui-monospace,"SFMono-Regular",Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:env(safe-area-inset-top) clamp(16px,4vw,40px) max(32px,env(safe-area-inset-bottom));max-width:1020px;background:var(--paper);color:var(--ink);font:16px/1.4 var(--body);-webkit-text-size-adjust:100%}
+h1,h2,p{margin:0}
+h1{font-size:clamp(27px,3.6vw,39px);letter-spacing:-.048em;line-height:1.13}
+h2{font-size:20px;letter-spacing:-.025em;line-height:1.2}
+.flex,.brand,.buttons,.tools,.seekbar,.notes{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{justify-content:flex-start;font-weight:780;letter-spacing:-.055em;font-size:24px;gap:9px}
+header{padding:16px 0 13px;border-bottom:1px solid var(--line)}
+header strong{font:500 12px var(--code);letter-spacing:.015em;color:var(--hint)}
+header a,summary{font-size:14px;color:#16644e;font-weight:650;text-decoration:none;cursor:pointer}
+.intro{margin:24px 0 19px}
+.intro p{font-size:14px;color:var(--hint);margin-top:6px}
+button,select{cursor:pointer;color:inherit;font:620 15px/1.2 var(--body);border:0;appearance:none;border-radius:0;background:none;min-height:44px;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{display:flex;justify-content:center;align-items:center;gap:7px;transition:background-color .15s,color .15s,transform .12s}
+button:active{transform:scale(.975)}
+button:focus-visible,summary:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #539e8a;outline-offset:3px}
+button svg{height:22px;width:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+.room{background:var(--pine);color:white;border-radius:23px;padding:22px 24px;font-variant-numeric:tabular-nums;overflow:hidden}
+.room button:focus-visible{outline-color:var(--light)}
+.eyebrow{font:500 12px/1.25 var(--code);color:#c5dfd1;letter-spacing:.03em}
+#active{font-size:23px;letter-spacing:-.035em}
+#description{font-size:13px;color:#c6dacf;margin-top:4px}
+.type{color:var(--light);font-size:14px;border-radius:8px;background:#254e42;padding:6px 10px}
+.wave{height:112px;position:relative;margin:23px 0 4px}
+canvas,#seek{position:absolute;width:100%;height:100%;display:block;inset:0}
+#seek{opacity:0;cursor:pointer;margin:0}
+.wave:focus-within{outline:2px solid var(--light);outline-offset:3px;border-radius:4px}
+.seekbar{font:12px var(--code);color:#b5d5c9}
+#time{color:white}
+.seekbar span{display:flex;align-items:center;gap:6px;font:500 13px var(--body)}
+#hint:before{content:"";display:block;width:12px;height:4px;border-radius:2px;background:#f9b584}
+.tools{margin:16px 0 19px;justify-content:space-evenly;gap:7px}
+.tools button{width:46px;height:46px;border-radius:50%;color:#e7f3ec}
+.tools button:hover{background:#27544a}
+.tools button[aria-pressed=true]{background:var(--light);color:var(--pine)}
+#play{background:var(--light);color:var(--ink);width:61px;height:61px}
+#play svg{height:26px;width:26px}
+#rewind{font-size:12px;position:relative}
+#rewind small{position:absolute;font:bold 11px var(--body);top:17px}
+#rewind svg{width:29px;height:29px}
+#clip{min-width:0;max-width:100%;color:white;font-size:15px;flex:1}
+#clip option,select option{background:var(--paper);color:var(--ink)}
+.menu{display:flex;align-items:center;gap:3px;min-width:0}
+.menu:after{content:"";width:6px;height:6px;margin:0 4px 3px 3px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);pointer-events:none}
+#excerpt{padding:5px 0;border-block:1px solid #ffffff32}
+#excerpt b{font-size:14px;font-weight:550;text-align:right;color:var(--light)}
+#mix{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:18px}
+#mix small{font-size:13px;color:#cbe2d7;display:block}
+#mix strong{font-size:23px;line-height:1.22;font-weight:550}
+#err{color:#ffbd97;margin-top:12px;font-size:14px}
+#roomNote{font-size:13px;color:#bed8cc;margin-top:12px}
+.compare{padding:3px 2px}
+.rail{display:flex;background:#e7ece3;padding:4px;border-radius:13px;margin:0 0 19px}
+.rail button{flex:1;border-radius:10px;color:#45655a}
+.rail button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #183d2c1a;color:#103e32}
+.settings{margin:0 0 11px}
+#policy{font-size:15px;color:#13644d}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.grid button{display:block;background:#fdfefb;text-align:left;border:1px solid var(--line);border-radius:14px;padding:13px 14px;position:relative;min-height:70px;letter-spacing:-.018em}
+.grid small{font:500 12px/1.3 var(--body);opacity:.84;display:block;margin-top:5px}
+.grid button[aria-pressed=true]{background:#173e33;color:white;border-color:#173e33}
+.grid button[aria-pressed=true]:after{display:block;content:"";height:7px;width:7px;position:absolute;border-radius:50%;right:13px;top:17px;background:var(--light)}
+.grid button:hover:not([aria-pressed=true]){border-color:#567f6e}
+.grid button[data-model=raw]{background:transparent}
+.grid button[data-model=raw][aria-pressed=true]{background:#173e33}
+#mini{margin-top:8px;display:flex;align-items:center;gap:8px;font-size:14px;min-height:38px}
+#compact{display:inline-grid;place-content:center;border:1px solid #749181;appearance:none;width:18px;height:18px;border-radius:5px;cursor:pointer;margin:0}
+#compact:checked{background:var(--ink);color:white}
+#compact:checked:after{content:"";border-right:2px solid;border-bottom:2px solid;width:4px;height:9px;transform:rotate(45deg) translate(-1px,-1px)}
+.benchmark{border-top:1px solid var(--line);padding-top:16px;margin-top:14px}
+.benchmark p{font-size:14px;margin-top:5px;color:var(--hint)}
+.benchmark h2{font-size:17px}
+.benchmark .status{font-size:14px;font-weight:650;color:#126344}
+.benchmark .over{color:#a0431b}
+.guide{border-top:1px solid var(--line);margin-top:27px;padding-top:16px;max-width:750px}
+.guide summary{padding:7px 0}
+.guide p{font-size:14px;line-height:1.48;color:var(--hint);margin:10px 0 14px}
+main{display:grid;grid-template-columns:1.14fr 1fr;gap:30px;align-items:start}
+@media(max-width:800px){
+body{max-width:535px}
+main{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.compare{display:contents}
+.rail{order:-1;margin:0}
+.intro{margin:17px 0 14px}
+.room{padding:16px 18px;border-radius:19px}
+.wave{height:75px;margin-top:12px}
+.tools{margin:8px 0 10px}
+#play{width:52px;height:52px}
+#excerpt{padding:0}
+#mix{margin-top:10px}
+#mix strong{font-size:20px}
+#mix small{font-size:12px}
+#active{font-size:20px}
+#description{margin-top:2px}
+#roomNote{display:none}
+.settings{margin:0 0 7px}
+.grid{gap:7px}
+.grid button{min-height:58px;padding:9px 12px}
+.grid small{margin-top:3px}
+.grid button[aria-pressed=true]:after{top:13px;right:10px}
+#mini{margin-top:5px}
+.benchmark{margin-top:5px}
+header{padding-block:10px}
+header .brand{font-size:22px}
+}
+@media(max-width:366px){
+body{padding-inline:12px}
+.intro p{font-size:13px}
+.grid button{font-size:14px;padding-inline:9px}
+#excerpt b,#clip{font-size:13px}
+#hint{font-size:12px}
+#active{font-size:18px}
+.type{font-size:12px}
+#mix small{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<header class="flex"><div class="brand">
+<svg viewBox="0 0 30 30" width="28" height="28" fill="none" aria-hidden="true"><rect x=".2" y=".2" width="29.6" height="29.6" rx="8.5" fill="#143c33"/><path d="M6 13v4m4-9v14m4-11v8m5-10v12m4-8v4" stroke="#ccfa7c" stroke-width="2.3" stroke-linecap="round"/></svg>Cutline
+</div><a href="http://127.0.0.1:8767/#training-run" rel="noreferrer">All results ↗</a></header>
+<div class="intro">
+ <h1>Hear where each model cuts</h1>
+ <p>12 podcast excerpts · 8 marked words · Explicit language</p>
+</div>
+<main>
+ <div class="room" aria-label="Podcast player">
+  <div class="flex"><h2 id="active">Original</h2><span id="version" class="type">Earlier best</span></div>
+  <p id="description"></p>
+  <div class="wave">
+   <canvas id="chart" aria-hidden="true"></canvas>
+   <input id="seek" type="range" min="0" step="0.01" value="0" aria-label="Go to time in podcast mix">
+  </div>
+  <div class="seekbar"><time id="time"></time><span id="hint">Marked words</span><time id="duration"></time></div>
+  <div class="tools">
+   <button id="previous" aria-label="Previous excerpt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14m14 0L9 12l10-7z" fill="currentColor"/></svg></button>
+   <button id="rewind" aria-label="Back three seconds"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M10 1v6H4m6-1a10.6 10.6 0 1 1-4 5"/></svg><small>3</small></button>
+   <button id="play" aria-label="Play"><svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 4 13 8L6 20z" fill="currentColor"/></svg><svg id="pauseIcon" viewBox="0 0 24 24" hidden aria-hidden="true"><path d="M7 5v14M17 5v14" stroke-width="4.5"/></svg></button>
+   <button id="next" aria-label="Next excerpt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14M5 5l10 7-10 7z" fill="currentColor"/></svg></button>
+   <button id="loop" aria-label="Loop current excerpt" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11V9a3 3 0 0 1 3-3h13l-3-3m3 3-3 3M20 13v2a3 3 0 0 1-3 3H4l3 3m-3-3 3-3"/></svg></button>
+  </div>
+  <div id="excerpt" class="flex"><label class="menu"><select id="clip" aria-label="Choose an excerpt"></select></label><b id="cutLabel"></b></div>
+  <div id="mix">
+    <div><small>In time</small><strong id="hit"></strong></div>
+    <div><small>Fully audible</small><strong id="heard"></strong></div>
+    <div><small>Clean muted</small><strong id="ordinary"></strong></div>
+  </div>
+  <p id="roomNote">The green gaps are mutes. Loop an excerpt and switch models to compare the same words.</p>
+  <p role="alert" id="err" hidden></p>
+ </div>
+ <div class="compare">
+  <div class="rail" role="group" aria-label="Lookahead">
+    <button data-ms="100">100 ms</button><button data-ms="250">250 ms</button><button data-ms="500" aria-pressed="true">500 ms</button>
+  </div>
+  <div class="choices">
+   <div class="flex settings">
+    <h2>Compare</h2>
+    <label class="menu"><select aria-label="Smaller model alert setting" id="policy"><option value="primary">Primary</option><option value="strict">Stricter</option><option value="guard">Most restrictive</option></select></label>
+   </div>
+   <div class="grid" role="group" aria-label="Choose a recording">
+    <button data-model="prior"><span id="priorLabel">Previous best</span><small id="priorInfo"></small></button>
+    <button data-model="raw">Unfiltered<small>Explicit audio</small></button>
+    <button data-model="16">16 layers<small id="info16"></small></button>
+    <button data-model="12">12 layers<small id="info12"></small></button>
+    <button data-model="8">8 layers<small id="info8"></small></button>
+    <button data-model="6">6 layers<small id="info6"></small></button>
+   </div>
+   <label id="mini"><input id="compact" type="checkbox">Use the 98.4 MB version of 6 layers</label>
+   <div class="benchmark" aria-live="polite">
+    <h2 id="score"></h2><p id="counts"></p><p id="budget" class="status"></p>
+   </div>
+  </div>
+ </div>
+</main>
+<details class="guide">
+ <summary>How to compare the recordings</summary>
+ <p>Press play, then tap a model to switch at the current position. The two arrows jump between excerpts. Turn on the loop to repeat one excerpt. The orange marks under the waveform locate the eight targets. Bright green gaps are silenced audio. Clean muted totals the time removed from four clean excerpts, including two chosen for similar sounds.</p>
+ <p>The player uses real saved decisions from one continuous stream. Each model gets the same 8 ms processing allowance and 20 ms playback reserve with 10 ms cut precision. The main 938-word benchmark below the buttons uses the historical processing times. An on-time mute can let the first sound through and must cover the rest of the word.</p>
+ <p>The reference is Tuned 20 ms at 100 and 250 ms, then Original at 500 ms. The smaller files use 4-bit dense layers. Each delay and alert setting uses its own development choice. The quieter settings change only the smaller models. They use tighter alert limits during selection and can choose a different training pass. The 98.4 MB option stores the six-layer classifier at lower precision.</p>
+ <p>Playback uses the saved recording and edit lists. No microphone or live model is involved. All controls work locally once the page is loaded. This short example illustrates the edits and does not estimate average accuracy.</p>
+</details>
+<script>
+'use strict';
+// Resolve companion pages on the same machine that served the current page.
+if (typeof location !== 'undefined' && location.protocol === 'http:' && location.hostname) {
+ for (const link of Array.from(document.links || [])) {
+  if (link.hostname === '127.0.0.1' && /^87(?:6[7-9]|7[0-4])$/.test(link.port)) {
+   link.hostname = location.hostname;
+  }
+ }
+}
+const study=__DEPTH_DATA__;
+
+const $=k=>document.getElementById(k);
+const many=s=>Array.from(document.querySelectorAll(s));
+const out=(k,v)=>{if($(k).textContent!==String(v))$(k).textContent=v};
+const mark=(button,on)=>button.setAttribute('aria-pressed',on?'true':'false');
+const original=new Int16Array(Uint8Array.from(atob(study.pcm),c=>c.charCodeAt(0)).buffer);
+const total=original.length/study.rate;
+const settingNames={primary:'Primary',strict:'Stricter',guard:'Most restrictive'};
+let preview=500;
+let mode='prior',current=0,playing=false,looping=false,offset=0,startTime=0,context,node,frame=0;
+let cutMap=[],peaks=[],width=0,height=0,starting=false;
+const clips=study.clips,ctx=$('chart').getContext('2d');
+const group=()=>study.rows[$('policy').value][preview];
+const file=k=>k==='6'&&$('compact').checked?'small':k;
+const pick=()=>mode==='raw'?null:group()[file(mode)];
+const start=i=>clips[i].a/1000;
+const end=i=>clips[i].b/1000;
+const find=t=>{let i=clips.length-1;while(i>0&&start(i)>t+.00001)i--;return i;};
+const fixed=t=>Math.max(0,Math.min(total,t));
+const clock=t=>'0:'+Math.floor(t+1e-6).toString().padStart(2,'0')+'.'+(Math.floor(t*10+1e-6)%10);
+const size=r=>(r.bytes/1e6).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+' MB';
+const typeName={ordinary:'Clean speech',target:'Marked word',confusable:'Soundalike'};
+clips.forEach((clip,i)=>{
+ const option=document.createElement('option');
+ option.value=String(i);option.textContent=String(i+1).padStart(2,'0')+' · '+typeName[clip.type];
+ $('clip').append(option);
+});
+$('seek').max=String(total);
+out('duration',clock(total));
+function collect(){
+ const box=$('chart').getBoundingClientRect(),scale=Math.min(3,window.devicePixelRatio||1);
+ width=box.width;height=box.height;
+ if(!width||!height)return;
+ $('chart').width=Math.round(width*scale);$('chart').height=Math.round(height*scale);
+ ctx.setTransform(scale,0,0,scale,0,0);
+ const n=Math.max(1,Math.floor(width/2.7));
+ peaks=Array.from({length:n},(_,j)=>{
+   let amp=0;
+   for(let k=Math.floor(j*original.length/n);k<Math.floor((j+1)*original.length/n);k++)amp=Math.max(amp,Math.abs(original[k]/32768));
+   return Math.pow(amp,.64);
+ });
+ drawWave(position());
+}
+function drawWave(t){
+ if(!width||!height)return;
+ const w=width,mid=(height-12)/2,p=t/total*w;
+ ctx.clearRect(0,0,width,height);
+ if(looping){
+   ctx.fillStyle='#e4f9df22';
+   ctx.fillRect(w*start(current)/total,0,w*(end(current)-start(current))/total,height-10);
+ }
+ const gap=w/peaks.length;
+ peaks.forEach((amp,i)=>{
+   const x=(i+.5)*gap,y=Math.max(1,amp*(mid-3));
+   ctx.fillStyle=x<p?'#dbf5ce':'#78a99b';
+   ctx.fillRect(x-.83,mid-y,1.66,2*y);
+ });
+ for(const [a,b] of cutMap){
+   const x=w*a/(1000*total),dx=Math.max(1.6,w*(b-a)/(1000*total));
+   ctx.fillStyle='#103a32';ctx.fillRect(x,0,dx,height-10);
+   ctx.fillStyle='#ccfa7c42';ctx.fillRect(x,0,dx,height-10);
+   ctx.fillStyle='#ccfa7c';ctx.fillRect(x,mid-1,dx,2);
+ }
+ for(const clip of clips)if(clip.target){
+   const [a,opening,b]=clip.target;
+   ctx.fillStyle='#f9b584';ctx.fillRect(w*a/(1000*total),height-5,Math.max(3,w*(b-a)/(1000*total)),4);
+ }
+ ctx.fillStyle='white';ctx.fillRect(Math.max(0,Math.min(w-1.8,p-.9)),0,1.8,height-8);
+}
+function position(){
+ if(!playing)return offset;
+ const t=offset+Math.max(0,context.currentTime-startTime);
+ return looping&&t>=end(current)?start(current)+(t-start(current))%(end(current)-start(current)):fixed(t);
+}
+function display(t){
+ if(!looping)current=find(t);
+ $('clip').value=String(current);
+ $('seek').value=String(t);
+ $('seek').setAttribute('aria-valuetext',clock(t));
+ out('time',clock(t));
+ const clip=clips[current];
+ const cut=cutMap.reduce((n,[a,b])=>n+Math.max(0,Math.min(clip.b,b)-Math.max(clip.a,a)),0);
+ out('cutLabel',cut?Math.round(cut)+' ms muted':'No mute');
+ drawWave(t);
+}
+function tick(){
+ display(position());
+ if(playing)frame=requestAnimationFrame(tick);
+}
+function sourcePCM(){
+ const x=original.slice();
+ for(const [a,b] of cutMap)x.fill(0,a*16,b*16);
+ return x;
+}
+function showPlay(){
+ $('play').setAttribute('aria-label',playing?'Pause':'Play');
+ $('playIcon').toggleAttribute('hidden',playing);
+ $('pauseIcon').toggleAttribute('hidden',!playing);
+ mark($('loop'),looping);
+}
+function halt(){
+ cancelAnimationFrame(frame);
+ if(node){node.onended=null;node.stop();node.disconnect();node=null}
+ playing=false;
+ showPlay();
+}
+function error(){
+ halt();$('err').hidden=false;
+ out('err','Playback stopped. Press play to retry.');
+}
+function playAt(t){
+ if(t>=total-.0001)t=looping?start(current):0;
+ if(looping&&(t<start(current)||t>=end(current)))t=start(current);
+ try{
+   const samples=sourcePCM(),audio=context.createBuffer(1,samples.length,study.rate);
+   const target=audio.getChannelData(0);
+   for(let i=0;i<samples.length;i++)target[i]=samples[i]/32768;
+   const next=context.createBufferSource();
+   next.buffer=audio;
+   if(looping){
+      next.loop=true;next.loopStart=start(current);next.loopEnd=end(current);
+   }
+   next.connect(context.destination);
+   halt();
+   node=next;
+   node.onended=()=>{
+     if(node!==next)return;
+     node.disconnect();node=null;offset=total;playing=false;
+     cancelAnimationFrame(frame);showPlay();display(offset);
+   };
+   offset=t;startTime=context.currentTime;
+   node.start(startTime,offset);playing=true;$('err').hidden=true;
+   showPlay();tick();
+ }catch(e){error()}
+}
+function refresh(t=position()){
+ if(playing)playAt(t);
+ else {offset=fixed(t);display(offset);showPlay()}
+}
+function move(i){
+ current=(i+clips.length)%clips.length;
+ refresh(start(current));
+}
+function update(){
+ const ref=group().prior,entry=pick(),isRef=mode==='prior';
+ const heldAt=position();
+ many('[data-ms]').forEach(b=>mark(b,Number(b.dataset.ms)===preview));
+ many('[data-model]').forEach(b=>mark(b,b.dataset.model===mode));
+ out('priorLabel',ref.name);out('priorInfo',size(ref)+' · Best');
+ for(const n of ['16','12','8','6']){
+  const r=group()[file(n)];out('info'+n,size(r)+' · Pass '+r.epoch);
+ }
+ cutMap=entry?entry.cuts:[];
+ out('active',entry?entry.name:'Unfiltered');
+ out('version',isRef?'Earlier best':entry?settingNames[$('policy').value]:'Raw audio');
+ out('description',entry?preview+' ms lookahead · '+size(entry):'Full audio · No filtering');
+ out('hit',(entry?entry.accepted:0)+' / 8');
+ out('heard',(entry?entry.open:8)+' / 8');
+ out('ordinary',(entry?entry.controlMS:0)+' ms');
+ if(entry){
+  const [h,o,s]=entry.benchmark,[best,ordinary,similar]=ref.benchmark;
+  out('score',h+' of 938 in time on the main test');
+  out('counts',isRef?'The earlier best at '+preview+' ms sets both alert limits.':(h===best?'Tied the earlier best.':Math.abs(best-h)+(best>h?' fewer':' more')+' than '+ref.name+' at '+preview+' ms.'));
+  out('budget',o+' / '+ordinary+' ordinary · '+s+' / '+similar+' similar · '+(entry.pass?'Within limits':'Over limit'));
+ }else{
+  out('score','Unfiltered recording');out('counts','Pick any detector to hear what it silences.');out('budget','');
+ }
+ $('budget').classList.toggle('over',!!entry&&!entry.pass);
+ refresh(heldAt);
+}
+$('play').onclick=async()=>{
+ if(playing){offset=position();halt();display(offset);return}
+ if(starting)return;
+ starting=true;
+ try{
+   if(!context)context=new (window.AudioContext||window.webkitAudioContext)();
+   if(context.state!=='running')await context.resume();
+   playAt(offset);
+ }catch(e){error()}
+ finally{starting=false}
+};
+$('seek').oninput=()=>{
+ const t=fixed(Number($('seek').value));
+ current=find(t);
+ refresh(looping&&t>=end(current)?start(current):t);
+};
+$('next').onclick=()=>move(current+1);
+$('previous').onclick=()=>move(current-1);
+$('rewind').onclick=()=>refresh(Math.max(looping?start(current):0,position()-3));
+$('loop').onclick=()=>{
+ const t=position();
+ looping=!looping;
+ if(looping)current=find(t);
+ refresh(looping&&(t<start(current)||t>=end(current))?start(current):t);
+};
+$('clip').onchange=()=>move(Number($('clip').value));
+many('[data-ms]').forEach(b=>b.onclick=()=>{preview=Number(b.dataset.ms);update()});
+many('[data-model]').forEach(b=>b.onclick=()=>{mode=b.dataset.model;update()});
+$('policy').onchange=update;
+$('compact').onchange=()=>{mode='6';update()};
+window.addEventListener('resize',collect);
+function fromLink(){
+ const [ms,policy,number]=location.hash.slice(1).split('/');
+ preview=['100','250','500'].includes(ms)?Number(ms):500;
+ $('policy').value=Object.hasOwn(settingNames,policy)?policy:'primary';
+ const index=Number(number)-1;
+ if(Number.isInteger(index)&&index>=0&&index<clips.length){
+   if(playing)halt();
+   current=index;offset=start(index);looping=true;
+ }
+ update();
+}
+window.addEventListener('hashchange',fromLink);
+fromLink();collect();
+</script>
+</body>
+</html>

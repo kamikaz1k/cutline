@@ -1,0 +1,84 @@
+.selects,.delays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.selects{margin:30px 0 22px}
+.selects label{font:500 12px/1.4 var(--mono);color:var(--dim);letter-spacing:.005em}
+button,select,input{font:inherit;accent-color:var(--green);color:inherit}
+button,select{cursor:pointer;min-height:44px;touch-action:manipulation}
+select{display:block;width:100%;color:var(--ink);font:500 16px/1.2 var(--body);background:transparent;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding-block:7px}
+button{background:none;border:1px solid var(--rule);border-radius:6px;line-height:1.2}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+button:disabled{opacity:.4;cursor:auto}
+button:hover{border-color:currentColor}
+.delays button{text-align:left;padding:16px 20px;color:var(--dim);display:flex;flex-direction:column;align-items:flex-start;gap:5px;transition:background-color .18s}
+.delays button span{font:500 14px/1.2 var(--mono)}
+.delays b{font:500 46px/1.1 var(--body);letter-spacing:-.045em;color:var(--ink)}
+.delays small{font-size:14px;line-height:1.3}
+.delays button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+.delays button[aria-pressed=true] b{color:var(--lime)}
+.comp{display:grid;grid-template-columns:1fr 1fr;gap:clamp(26px,5vw,72px);margin:32px auto 21px}
+.outcome{font-size:16px;font-weight:650;margin:0}
+.good{color:var(--green)}.bad{color:var(--rust)}.muted{color:var(--dim)}
+.number{font:500 60px/1.25 var(--body);letter-spacing:-.055em}
+.number span{font:400 17px/1.4 var(--body);letter-spacing:0}
+.meter{margin:14px 0;font-size:15px}
+.track{height:10px;background:var(--rule);margin-top:6px}
+.track span{display:block;height:100%;background:#92a59a}
+.new .track span{background:var(--green)}
+.paired{color:var(--dim);font-size:15px;line-height:1.5;margin:16px 0 0}
+.comp td,.comp th{text-align:right}
+.comp th:first-child{text-align:left}
+.comp tbody td:nth-child(3){font-weight:650}
+.comp .small{margin-bottom:0}
+#context{border-top:1px dashed var(--rule);padding-top:15px}
+.jump{margin:24px 0 0;font-size:16px}
+.listening{background:var(--ink);color:var(--cream)}
+.listening .kicker,.listening a{color:var(--lime)}
+.listening .small{color:#bed0c7}
+.listening h2{font-size:clamp(2.45rem,5vw,4rem)}
+#player{padding:clamp(16px,2.7vw,32px);background:#1c3935;border-radius:8px;min-width:0;align-self:center}
+#player .topline{font-size:13px;flex-wrap:wrap;gap:6px}
+#nowListening{font:500 12px/1.5 var(--mono);color:#cdd9cd}
+#player button{color:white;border-color:#657a72;font-size:15px;padding:6px}
+#player button:hover{border-color:#f9fff2}
+.rail{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:18px}
+#player .rail button[aria-pressed=true],#player #play{background:var(--lime);border-color:var(--lime);color:var(--ink);font-weight:650}
+.seek{position:relative;margin:27px 1px;color:#c1d9c8}
+#cursor{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--lime);pointer-events:none}
+#cursor::after{position:absolute;content:"";width:10px;height:10px;left:-4px;top:-2px;border-radius:50%;background:var(--lime)}
+#scrub{opacity:0;cursor:pointer;position:absolute;inset:0;width:100%;height:100%;margin:0}
+.seek:focus-within{outline:2px solid var(--lime);outline-offset:5px}
+#wave{display:block;width:100%;height:85px;overflow:visible}
+#audioCuts{fill:var(--orange)}
+.transport{display:flex;align-items:center;gap:7px}
+.transport button{min-width:45px}
+#play{width:80px}
+#counter{font:500 13px var(--mono);margin-right:auto;white-space:nowrap}
+#player #back,#player #next{font-size:21px}
+#player p{font-size:15px;margin:15px 0 0}
+#player .small{font-size:14px}
+@media(max-width:750px){
+ .comp,.selects{gap:12px}
+ .comp{grid-template-columns:1fr;margin-top:22px}
+ .selects{grid-template-columns:1fr 1fr;row-gap:5px;margin:20px 0}
+ .selects label:last-child{grid-column:1/-1}
+ .delays{gap:6px}
+ .delays button{padding:12px 10px}
+ .delays button span{font-size:13px}
+ .delays b{font-size:34px}
+ .delays small{font-size:12px;letter-spacing:-.02em}
+ .number{font-size:52px}
+ .comp th,.comp td{padding-inline:3px}
+ .meter{font-size:14px}
+ #player{margin-inline:-6px}
+ #player button{font-size:14px}
+}
+@media(max-width:370px){
+ .delays button{padding-inline:6px}
+ .delays small{font-size:11px}
+ #counter{font-size:11px}
+ #play{width:58px}
+ .transport{gap:4px}
+ .comp th,.comp td{font-size:13px}
+ .meter{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+

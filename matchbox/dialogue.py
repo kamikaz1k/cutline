@@ -1,0 +1,112 @@
+"""Paired natural utterances for the second round of synthetic training."""
+
+from .vocabulary import WORDS
+
+PAIRS = {
+    "fuck": [
+        ("What the {} was that?", "heck"),
+        ("I really don't give a {}.", "fig"),
+        ("Oh {} I left it in the cab.", "fudge"),
+        ("I think he said {} off.", "back"),
+        ("Get the {} out of here.", "heck"),
+        ("How the {} do we know?", "hell"),
+        ("Where the {} did it go?", "heck"),
+        ("Don't {} with me.", "mess"),
+        ("Why the {} would he stop?", "hell"),
+        ("When the {} did I agree to that?", "heck"),
+        ("{} it let's go.", "Forget"),
+        ("I almost said {} out loud.", "fun"),
+    ],
+    "fucking": [
+        ("That's {} ridiculous.", "pretty"),
+        ("No {} way.", "flipping"),
+        ("It's {} freezing out here.", "really"),
+        ("I lost my {} wallet.", "lucky"),
+        ("It was a {} disaster.", "total"),
+        ("That was {} brilliant.", "absolutely"),
+        ("I'm {} tired of waiting.", "getting"),
+        ("Get in the {} car.", "blue"),
+        ("Did you see the {} weather?", "local"),
+        ("You scared the {} life out of me.", "living"),
+        ("Are you {} kidding me?", "actually"),
+        ("I can't {} believe this.", "even"),
+    ],
+    "shit": [
+        ("Oh {} I nearly dropped it.", "shoot"),
+        ("Holy {} look at the size of that.", "cow"),
+        ("This {} is out of control.", "ship"),
+        ("Get that {} out of here.", "sheet"),
+        ("What a load of {}.", "junk"),
+        ("I have too much {} to do.", "work"),
+        ("You're full of {}.", "it"),
+        ("She said some weird {}.", "stuff"),
+        ("He lost his {} at the game.", "shoe"),
+        ("It looks like {} to me.", "fish"),
+        ("I can't see {} in here.", "straight"),
+        ("I just stepped in {}.", "mud"),
+    ],
+    "bitch": [
+        ("That was a {} of a climb.", "bit"),
+        ("I heard that {} again.", "pitch"),
+        ("What a {}.", "beach"),
+        ("He can be a real {} sometimes.", "pain"),
+        ("She's a {} when she's tired.", "mess"),
+        ("Nobody called you a {}.", "snitch"),
+        ("The little {} bit my hand.", "fish"),
+        ("Why do you always {} about it?", "complain"),
+        ("That {} took all my money.", "kid"),
+        ("You son of a {}.", "gun"),
+        ("Don't {} at me about this.", "yell"),
+        ("It hurts like a {}.", "knife"),
+    ],
+    "asshole": [
+        ("What an {}.", "awful day"),
+        ("He is an absolute {}.", "angel"),
+        ("He's acting like an {}.", "adult"),
+        ("She called him an {}.", "idiot"),
+        ("Some {} took my spot.", "guy"),
+        ("Don't be such an {}.", "amateur"),
+        ("Look at this {}.", "castle"),
+        ("Only an {} would do that.", "expert"),
+        ("You sound like an {}.", "actor"),
+        ("The {} was in my way.", "axle"),
+        ("I never called you an {}.", "artist"),
+        ("He turned into an {}.", "asset"),
+    ],
+    "damn": [
+        ("Oh {} I missed the bus.", "man"),
+        ("I forgot the {} password.", "new"),
+        ("That is {} impressive.", "pretty"),
+        ("It was a {} shame.", "real"),
+        ("Turn the {} light on.", "main"),
+        ("The whole {} town was there.", "entire"),
+        ("{} it that hurt.", "Stop"),
+        ("We were so {} close.", "very"),
+        ("It took all {} day.", "morning and all"),
+        ("I don't give a {} anymore.", "dime"),
+        ("It was {} near impossible.", "very"),
+        ("I can't open the {} thing.", "dumb"),
+    ],
+}
+INTROS = [
+    "",
+    "",
+    "",
+    "Well ",
+    "Listen ",
+    "Wait ",
+    "And then ",
+    "No ",
+    "Look ",
+    "Honestly ",
+    "I mean ",
+    "Yeah ",
+    "So ",
+]
+
+
+def conversation(n, rng):
+    word = WORDS[((n - 60) // 2) % len(WORDS)]
+    frame, neutral = rng.choice(PAIRS[word])
+    text = frame.format(neutral if n % 2 else word)
+    return ("dialogue-clean" if n % 2 else "dialogue"), rng.choice(INTROS) + text

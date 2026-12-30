@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"@@ATTR@@>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <title>Can we catch a word in time? · Cutline</title>
+  <style>@@CSS@@</style>
+</head>
+<body id="top">
+<header class="topline shell">
+  <a href="#top" class="mark"><svg width="25" height="23" viewBox="0 0 25 23" fill="none" aria-hidden="true"><path d="M2 8v7M7 4v15M12 0v23" stroke="currentColor" stroke-width="3"/><path d="M17 11.5h8" stroke="var(--orange)" stroke-width="3"/></svg>Cutline</a>
+  <nav><a href="#compare">Compare</a>@@LINK@@<a href="@@STORY@@">Story</a></nav>
+</header>
+@@ARTICLE@@
+<main>
+  <section class="hero shell spread">
+    <div>
+      <p class="kicker">Field notes &nbsp; / &nbsp; Streaming speech</p>
+      <h1>Can we catch a word <em>in time?</em></h1>
+      <p class="lede">Let the first sound through. Hide the rest. With 100 ms of playback delay, checking every 20 ms helped us cover <strong>156 of 938 words</strong>. Our previous best was 102.</p>
+      <p class="small">At 250 ms we gained just five words. At 500 ms the older model still wins.</p>
+      <p class="jump"><a href="#compare">Explore all three delays ↓</a></p>
+    </div>
+    <figure class="timing">
+      <figcaption class="topline"><b>One decision, 50 ms saved</b><span>100 ms delay</span></figcaption>
+      <svg viewBox="0 0 336 229" role="img" aria-label="Five test words had a first sound ending at 130 milliseconds. An alert at 200 milliseconds could still mute from 130. Waiting until 260 meant the earliest cut was at 180.">
+        <g class="tick"><text x="14" y="28">0</text><text x="144" y="28" text-anchor="middle">130</text><text x="274" y="28" text-anchor="middle">260</text><text x="322" y="28" text-anchor="end">ms</text></g>
+        <rect x="14" y="38" width="130" height="31" rx="2" fill="var(--rule)"/>
+        <rect x="144" y="38" width="178" height="31" rx="2" fill="var(--lime)"/>
+        <g class="caption" text-anchor="middle"><text x="79" y="58">First sound</text><text x="233" y="58">Must be hidden →</text></g>
+        <path d="M144 33v190" stroke="var(--green)" stroke-dasharray="3 3"/>
+        <g class="caption"><text x="14" y="97">20 ms checks</text><text x="322" y="97" text-anchor="end">Alert at 200</text></g>
+        <path d="M14 115H322" stroke="var(--rule)"/>
+        <path d="M34 111v8m20 -8v8m20 -8v8m20 -8v8m20 -8v8m20 -8v8m20 -8v8m20 -8v8m20 -8v8" stroke="var(--green)" stroke-width="1.7"/>
+        <path d="M214 115V132H144" fill="none" stroke="var(--green)" stroke-width="1.6"/>
+        <circle cx="214" cy="115" r="5" fill="var(--green)"/><path d="M144 132l7 -4v8Z" fill="var(--green)"/>
+        <text class="tick" x="137" y="136" text-anchor="end">Cut at 130</text>
+        <g class="caption"><text x="14" y="172">80 ms checks</text><text x="322" y="172" text-anchor="end">Next at 260</text></g>
+        <path d="M14 190H322" stroke="var(--rule)"/>
+        <path d="M34 186v8m80 -8v8m80 -8v8" stroke="var(--rust)" stroke-width="1.7"/>
+        <path d="M274 190V207H194" fill="none" stroke="var(--rust)" stroke-width="1.6"/>
+        <circle cx="274" cy="190" r="5" fill="var(--rust)"/><path d="M194 207l7 -4v8Z" fill="var(--rust)"/>
+        <rect x="144" y="203" width="50" height="8" fill="var(--orange)"/>
+        <text class="tick" x="137" y="211" text-anchor="end">Cut at 180</text>
+      </svg>
+      <p class="small">Five test words followed this timing. At 200 ms, 8 ms of processing and 20 ms of safety left a cut at 128 ms, rounded up to 130. Even instant processing at the next 80 ms check would leave 50 ms exposed.</p>
+    </figure>
+  </section>
+  <div class="section shell">@@COMPARE@@</div>
+  @@LISTEN@@
+  <section class="section shell" id="path">
+    <div class="topline"><p class="kicker">How we got here</p><span class="index">02</span></div>
+    <h2>We started with a beep.</h2>
+    <p class="lede">A podcast listener can wait a fraction of a second. The tricky part is knowing when to spend that time listening for more evidence, and when to act.</p>
+    <ol class="history">
+      <li><h3>A beep can be right and still be late.</h3><div><p>Our first keyword spotter found four of six scripted examples. It also heard a target in “dam.” We put a clock on the audio leaving the player. A correct transcript that arrives after the word plays earns no credit.</p></div></li>
+      <li><h3>New voices broke the demo.</h3><div><p>A compact MatchboxNet filter completely covered 87 of 142 words from one voice generator at 500 ms. On real interviews it managed 15 of 172. We switched to podcast speech. On a larger benchmark, training on that material took the count from 38 to 269 complete mutes out of 938.</p></div></li>
+      <li><h3>Listen inside the recognizer.</h3><div><p>Waiting for Nemotron to finish spelling the word took a median of 751 ms on matches. A classifier reading the internal speech features could act earlier. The staged version covered 721 whole words at 500 ms. Compressing the encoder to four bits worked better than teaching a tiny student to replace it.</p><p>We also built a podcast player to put Apple Speech and Nemotron on the same recording. With seconds of lookahead both could do far more. Live speech offers no such preview.</p></div></li>
+      <li><h3>What if an initial /f/ is OK?</h3><div><p>With the same 250 ms alerts, 10 complete mutes became <strong>387 acceptable edits</strong> when we allowed the first sound through. This changed the listening goal. A listener may still infer the word from the sentence.</p></div></li>
+      <li><h3>Give the detector a deadline.</h3><div><p>Stock Earlybird could react sooner. We trained a small detector to anticipate the target, track whether it was still being spoken and extend a mute. One fixed rule covered 532 words at 250 ms. Separate rules for each delay and adaptive endings brought that to 551.</p><p>On Modal, a second classifier reached 586, but 299 words still played untouched. A simpler classifier reading speech features reached 589. Better timing and fewer misses are different wins.</p></div></li>
+      <li><h3>Train the big model first.</h3><div><p>Updating all 24 Nemotron speech blocks improved on the frozen encoder. At 250 ms one setting reached 582 words. Letting cuts begin on a 10 ms grid instead of 20 ms brought the identical alerts to 597. We kept the 20 ms safety margin.</p></div></li>
+      <li><h3>Give it three more chances.</h3><div><p>We kept deep speech context on an 80 ms clock. In between, the first eight layers read fresh audio every 20 ms. A new classifier combined that signal with the most recent deeper features. We trained for 12 epochs on one H100. Epoch eight won on development speech even though training loss kept falling.</p><p>At 100 ms, holding those new scores and rules fixed but acting only once in four gave 106 passes. Recalibrating the slower version gave 105. Checking every time gave 156, with three more ordinary false alerts than the recalibrated control. The historical best had two more ordinary alerts than the new system.</p></div></li>
+    </ol>
+    <p class="small">The early pilots used different recordings and measures. The comparison above replays one shared test set under the same scoring rule.</p>
+    @@READ@@
+  </section>
+  <section class="section shell" id="evidence">
+    <div class="topline"><p class="kicker">What changed for a listener</p><span class="index">03</span></div>
+    <h2>The five-word lead.</h2>
+    <div class="spread">
+      <div><p>At 250 ms, 84 words became timely and 79 slipped out. We muted 82 more words completely, yet removed 29 more seconds outside the marked words on those clips. The remaining audio past the first sound grew by 1.26 seconds.</p><p>The five-word lead is small enough to disappear if we move our estimate of the first sound’s end by 40 ms. These boundaries come from automatic alignment.</p></div>
+      <div class="counts">
+        <table><caption>250 ms delay · 10 ms cuts · primary</caption>
+          <thead><tr><th>On target clips</th><th>Prior best</th><th>20 ms</th></tr></thead>
+          <tbody><tr><th>Entire word muted</th><td>230</td><td>312</td></tr>
+          <tr><th>First sound only¹</th><td>367</td><td>290</td></tr>
+          <tr><th>Fully audible</th><td>245</td><td>238</td></tr>
+          <tr><th>Outside target spans</th><td>118.36 s</td><td>147.36 s</td></tr></tbody>
+        </table>
+        <p class="small">¹The credited edit allows some of the first sound through. Fully audible uses all cuts. Partial failures are omitted.</p>
+      </div>
+    </div>
+  </section>
+  @@FINDINGS@@
+  <section class="section shell" id="method">
+    <div class="topline"><p class="kicker">How to read the numbers</p><span class="index">05</span></div>
+    <h2>One word, one alert.</h2>
+    <div class="spread">
+      <div><h3>The test</h3><p>We used 30,768 training clips from NaturalVoices and selected settings on 9,196 development clips. We locked them before scoring the new model on 10,610 test clips. This benchmark has been used in earlier experiments.</p><p>The 938 targets cover five classes and six word forms from 34 linked groups. Three groups contribute 573 words. We paired each target with at most one correct-class alert. Eight targets lack a first-sound estimate and require full coverage.</p></div>
+      <div><h3>The limits</h3><p>We counted false alerts before merging cuts, separately on ordinary speech and on clean words that sound like targets. A lower count can still hide new errors. At 100 ms only one ordinary clip triggered both systems.</p><p>The paired intervals resample linked groups 5,000 times. They cannot account for repeated use of this test set. On new podcasts, false alerts could rise. Clip timing uses a queue simulation. The continuous check measures processing on a Mac.</p></div>
+    </div>
+    <p class="endnote">The next test belongs on unfamiliar shows, with people marking what they actually hear.</p>
+  </section>
+</main>
+<footer class="shell topline"><span>Cutline &nbsp; / &nbsp; Research notes</span><a href="#top">Back to top ↑</a></footer>
+<script>@@SCRIPT@@</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+{
+  "classes": [
+    "background",
+    "fuck",
+    "shit",
+    "bitch",
+    "asshole",
+    "damn"
+  ],
+  "cooldownMs": 720,
+  "labels": {
+    "asshole": 4,
+    "bitch": 3,
+    "damn": 5,
+    "fuck": 1,
+    "fucking": 1,
+    "shit": 2
+  },
+  "models": {
+    "labels-4": {
+      "files": {
+        "head.npz": {
+          "bytes": 7350536,
+          "sha256": "9968901b9b4b75c0c1cadfed0d656fc74a3eb7cee05b19cc127a851c99aaf10c"
+        },
+        "speech.npz": {
+          "bytes": 18934788,
+          "sha256": "ca977dac61237e26dde10096cf60edd42e3a6d7c68045eb77ba7df9d19a14129"
+        }
+      },
+      "weightsBytes": 26285324
+    },
+    "original-4": {
+      "files": {
+        "head.npz": {
+          "bytes": 7350536,
+          "sha256": "46a09738c9ed15501e6ece66e03d224db4e4941c996fb0ebaff41c373bf0ddc9"
+        },
+        "speech.npz": {
+          "bytes": 18934788,
+          "sha256": "ca977dac61237e26dde10096cf60edd42e3a6d7c68045eb77ba7df9d19a14129"
+        }
+      },
+      "weightsBytes": 26285324
+    },
+    "rapid-6": {
+      "files": {
+        "head.npz": {
+          "bytes": 7350536,
+          "sha256": "8a8cfb0ca9bc67212a4dd86f778b4a9fab52d8005b701892bf95bc03c5cc77ef"
+        },
+        "speech.npz": {
+          "bytes": 18934788,
+          "sha256": "bc4c1c8144fd67e7d308b5b177a59df3bd7db23c5f3bb0ad981f577fcaf7e62e"
+        }
+      },
+      "weightsBytes": 26285324
+    }
+  },
+  "rules": {
+    "100": {
+      "extension": {
+        "padding": 80,
+        "threshold": -3
+      },
+      "hop": 20,
+      "mode": "opening",
+      "ms": 100,
+      "name": "labels-4",
+      "penalty": 0.0,
+      "smooth": 0.22,
+      "threshold": 5.179506540298462,
+      "tier": "primary"
+    },
+    "250": {
+      "extension": {
+        "padding": 160,
+        "threshold": 1
+      },
+      "hop": 20,
+      "mode": "deadline",
+      "ms": 250,
+      "name": "rapid-6",
+      "penalty": 0.0,
+      "smooth": 0.22,
+      "threshold": 6.318197965621948,
+      "tier": "primary"
+    },
+    "500": {
+      "extension": {
+        "padding": 160,
+        "threshold": 1
+      },
+      "hop": 20,
+      "mode": "late",
+      "ms": 500,
+      "name": "original-4",
+      "penalty": 0.0,
+      "smooth": 0.22,
+      "threshold": 5.5923171043396,
+      "tier": "primary"
+    }
+  },
+  "sampleRate": 16000,
+  "selection": "37b5a07391c555ca839bd0434f8d61cf74e658ce04872a4c79e712fd78c05b61",
+  "stepSamples": 320
+}

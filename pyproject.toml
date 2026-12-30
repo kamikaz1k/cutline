@@ -1,0 +1,27 @@
+[project]
+name = "realtime-audio-censor-poc"
+version = "0.1.0"
+description = "Sub-second streaming profanity-censor feasibility prototype"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+  "click>=8,<9",
+  "numpy>=1.26,<3",
+  "onnxruntime>=1.22,<2",
+  "pypinyin>=0.55,<1",
+  "sentencepiece>=0.2,<1",
+  "sounddevice>=0.5,<1",
+  "soundfile>=0.12,<1",
+  "sherpa-onnx>=1.12,<2",
+]
+
+[project.scripts]
+censor-poc = "censor_poc.cli:main"
+censor-live = "censor_poc.live:main"
+censor-cleanup = "censor_poc.retention:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/censor_poc"]

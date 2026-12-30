@@ -1,0 +1,9 @@
+# E13 timing clarification before student evaluation
+
+29 December 2026 · [Locked training protocol](DEPTH_PROTOCOL.md)
+
+The prior study used two timings for a full update. The development sweep used the fixed 16 ms cost. The 938-word test in [cadence/evaluate.py](../detection/cadence/evaluate.py) used the corresponding recorded encoder step plus 1 ms on every fourth update, with 8 ms for the intervening updates. The original 24-layer control at 100 and 250 ms must reproduce 156 and 602 respectively with this schedule. The 500 ms Original control keeps its own recorded timing. The [training protocol](DEPTH_PROTOCOL.md) described 16/8 as the full detector's clock. Preserve that comparison explicitly, and use the exact archived timing on student test clips to match the original leader rows. Also show the planned uniform 8 ms comparison for all systems. All three timings reuse identical alerts, lookahead, budget checks and 10 ms edit boundaries. They cannot influence any threshold or model selection.
+
+To check if a single checkpoint works across all delays, retain the strongest development setting for each checkpoint, tier and delay before test. Report those as secondary diagnostics alongside the per-delay selections and label them as such. Any comparison of actual streaming speed will use the deployed-size models on the same Mac. Timings describe the implementation tested.
+
+For the six-layer size check, also write the classifier arrays as FP16 and widen back to FP32 at load. Reuse all other weights, the same development-selected epoch and the same thresholds as the normal six-layer package. Score both checkpoints on the same clips. Quantization can move individual alerts across a threshold, so recheck both false-alert budgets. This secondary export cannot replace a failed primary result.

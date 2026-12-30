@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en" data-cutline-private>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f2">
+<title>Blind listening · Cutline</title>
+<style>
+:root{color-scheme:light;--paper:#f6f7f2;--ink:#112f2b;--leaf:#087457;--lime:#ccf985;--line:#d5dfd8;--mist:#586f68;--mono:"SFMono-Regular",Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:780px;font:16px/1.42 "Avenir Next",Avenir,-apple-system,BlinkMacSystemFont,sans-serif;background:var(--paper);color:var(--ink);-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums;padding:0 max(17px,env(safe-area-inset-right)) max(34px,env(safe-area-inset-bottom)) max(17px,env(safe-area-inset-left))}
+button,a,summary,select{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{appearance:none;border:0;color:inherit;padding:0;background:transparent;min-height:44px;min-width:43px;font-size:15px;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+button:hover:not(:disabled),a:hover{filter:brightness(.92)}
+button:active:not(:disabled){transform:scale(.98)}
+a{color:var(--leaf);font-size:14px;font-weight:600;text-decoration:none}
+h1,h2,p{margin:0}
+h1{font-size:clamp(29px,4.4vw,39px);line-height:1.1;letter-spacing:-.045em;font-weight:750}
+h2{font-size:20px;line-height:1.22;letter-spacing:-.025em}
+header,section,.between,.brand,.controls,.choice,.foot,.rail,.order,.steps{display:flex;align-items:center}
+.between,header,.foot,.rail,.steps{justify-content:space-between}
+header{min-height:72px;border-bottom:1px solid var(--line)}
+.brand{font-size:25px;letter-spacing:-.055em;font-weight:800;gap:8px}
+.brand svg{color:var(--ink)}
+.sub{color:var(--mist);font-size:14px;margin:8px 0 0}
+main{padding-top:23px}
+.eyebrow{font:500 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--leaf);margin-bottom:8px}
+.rail{background:#e5ebe4;padding:4px;border-radius:13px;margin:18px 0 15px}
+.rail button{width:33.33%;border-radius:9px;color:#485f58;transition:color .18s,background .18s}
+.rail button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #1b352c1c}
+.room{background:#102f2b;color:#f6faf6;border-radius:21px;padding:20px 22px 16px;box-shadow:0 5px 12px #23363105}
+.room .eyebrow{color:#c6dcc9;margin:0}
+.controls{gap:8px}
+.square{width:44px;color:#f3fbf5;background:#284944;border-radius:10px;display:grid;place-items:center}
+.square svg{width:22px}
+.square:active{background:#386058}
+#filter{appearance:none;border:0;max-width:100%;font-size:16px;color:#f6faf6;background:transparent;font-weight:600;padding:4px 15px 4px 0;cursor:pointer}
+#filter option{color:var(--ink)}
+.menu{position:relative;display:inline-block}
+.menu:after{content:"";position:absolute;right:1px;top:11px;border-right:2px solid #c9d9d2;border-bottom:2px solid #c9d9d2;width:6px;height:6px;transform:rotate(45deg);pointer-events:none}
+#position{color:var(--lime)}
+.plot{position:relative;margin:14px 0 0;height:74px}
+canvas{display:block;width:100%;height:100%}
+#seek{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.plot:focus-within,:focus-visible{outline:3px solid #4cb896;outline-offset:3px;border-radius:6px}
+.clocks{color:#c6dad2;font:12px/1.5 var(--mono);padding-top:5px}
+#current{color:#e1f3e9;font:500 13px/1.4 "Avenir Next",Avenir,sans-serif}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}
+.choice{border-radius:12px;min-height:60px;justify-content:center;font-size:23px;color:#f4fff8;border:1px solid #58736a;gap:10px;background:#24463e}
+.choice svg{width:19px;height:19px}
+.choice[aria-pressed=true]{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.choice[data-heard=yes]:not([aria-pressed=true]){border-color:#bae589}
+.foot{gap:6px;padding-top:6px;border-top:1px solid #345851}
+#original{display:flex;align-items:center;color:#e4f4ea;font-size:14px;gap:6px}
+#original svg{width:16px;height:16px}
+#reveal{font-size:14px;color:var(--lime);padding-inline:4px}
+#outputs{margin-top:12px;border:1px solid var(--line);border-radius:17px;background:white;padding:16px 18px 10px}
+#outputs p{font-size:14px;line-height:1.45;color:var(--mist);margin:6px 0}
+#revealList .entry{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px;border-bottom:1px solid #dce4dc;padding:10px 0}
+#revealList .entry:last-child{border:0}
+.letter{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#edf4e6;font-weight:600}
+.entry b{display:block;font-size:15px}
+.entry small{font-size:13px;display:block}
+.entry[data-top=on] .letter{background:#cbf9a0}
+.cut{font-size:13px;color:var(--mist)}
+#tip{margin:12px 3px 0;color:var(--mist);font-size:14px}
+#msg{color:#a33e1e;font-size:14px;margin-top:10px}
+.vote{margin:21px 3px}
+.vote h2{font-size:18px}
+.order{gap:8px;margin-top:11px}
+.order button{flex:1;border:1px solid #c3d1c8;background:#fff;border-radius:10px}
+.order button:last-child{flex:1.5}
+.order button[aria-pressed=true]{background:var(--ink);color:var(--lime);border-color:var(--ink)}
+#score{font-size:14px;color:var(--mist);margin:9px 0 0}
+details{border-top:1px solid var(--line);padding:12px 3px 8px}
+summary{display:flex;align-items:center;justify-content:space-between;min-height:42px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-size:21px;font-weight:400}
+details[open] summary:after{content:"−"}
+details p{font-size:14px;color:var(--mist);margin:8px 0 12px}
+#reset{color:var(--leaf)}
+[hidden]{display:none!important}
+@media(max-width:520px){
+ header{min-height:59px}
+ main{padding-top:18px}
+ .room{padding:16px 17px 10px;border-radius:17px}
+ .plot{height:59px;margin-top:12px}
+ .choice{min-height:54px;font-size:21px;gap:7px}
+ .rail{margin:14px 0 13px}
+ .rail button{min-height:40px}
+ .vote{margin-top:18px;margin-bottom:17px}
+}
+@media(max-width:360px){
+ body{padding-inline:12px}
+ .room{padding-inline:13px}
+ #original,#reveal{font-size:13px}
+ .choice{font-size:19px;gap:4px}
+ .vote h2{font-size:17px}
+ .cut{font-size:12px}
+}
+</style></head>
+<body><header>
+ <span class="brand"><svg width="29" height="30" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M2 11v10m6-15v20m6-25v30m6-21v12"/><path stroke="#dc5829" d="M24 16h8"/></svg>Cutline</span>
+ <a href="http://127.0.0.1:8767/#tradeoffs" rel="noreferrer">Tradeoffs ↗</a>
+</header>
+<main>
+ <div class="eyebrow">Private listening test</div>
+ <h1>Which cut sounds right?</h1>
+ <p class="sub">Tap a letter to hear the same clip with a different mute. Some words may be explicit.</p>
+ <div class="rail" role="group" aria-label="Lookahead">
+  <button data-ms="100" aria-pressed="false">100 ms</button>
+  <button data-ms="250" aria-pressed="false">250 ms</button>
+  <button data-ms="500" aria-pressed="true">500 ms</button>
+ </div>
+ <div class="room">
+  <div class="between">
+   <div><div class="eyebrow" id="position"></div>
+    <label class="menu"><select id="filter" aria-label="Example group"><option value="all">All examples</option><option value="target">Target words</option><option value="clean">Soundalikes</option></select></label>
+   </div>
+   <div class="controls">
+    <button class="square" id="back" aria-label="Previous clip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m14 5-7 7 7 7"/></svg></button>
+    <button class="square" id="next" aria-label="Next clip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m10 5 7 7-7 7"/></svg></button>
+   </div>
+  </div>
+  <div class="plot"><canvas id="wave"></canvas><input type="range" id="seek" min="0" max="1000" step="1" value="0" aria-label="Seek within the current example"></div>
+  <div class="between clocks"><span id="now">0.0</span><span id="current" aria-live="polite">Ready</span><span id="end">0.0</span></div>
+  <div class="choices" id="playButtons" role="group" aria-label="Blind examples"></div>
+  <div class="foot"><button id="original"></button><button id="reveal">Reveal models</button></div>
+ </div>
+ <p id="msg" role="alert" hidden></p>
+ <p id="tip">Listen for the word getting through and for nearby clean speech getting clipped.</p>
+ <article id="outputs" hidden>
+  <h2 id="case"></h2><p id="caseNote"></p>
+  <div id="revealList"></div>
+ </article>
+ <div class="vote">
+  <h2>Your pick for this clip</h2>
+  <div class="order" id="pick"></div>
+  <p id="score" role="status"></p>
+ </div>
+ <details id="guide">
+  <summary>How this works</summary>
+  <p>These are 19 new podcast excerpts with 22 marked targets and five clean soundalikes where at least one reference detector fired at 500 ms. The clips with different outputs come first. Use the full comparison to judge how often models catch words and interrupt clean speech.</p>
+  <p>The letter order varies by clip and delay. Tap a letter again to stop, or a different letter to restart from the beginning. Choose your favorite before revealing the models for a blind vote. A tie is fine. Picks stay in this tab and disappear when you reload it.</p>
+  <p>These are saved edits on identical mono audio. Original and Tuned 20 ms use the app’s mute timing. The 24.3 MB Earlybird is a research model shown only at 500 ms. <span id="aboutStudent" hidden>Earlybird E02 is the compact model chosen on separate development clips for each preview. </span>The first sound may pass. Automatic labels are approximate.</p>
+  <p>At 500 ms, the proposed “Catch more words” mode uses Original. “Fewer interruptions” uses Tuned. The letters shuffle independently so you can judge the sound before seeing which is which.</p>
+  <p>NaturalVoices excerpts from public-domain-tagged recordings. No microphone, uploads or external player.</p>
+  <button id="reset">Clear my picks</button>
+ </details>
+</main>
+<script>
+'use strict';
+// Resolve companion pages on the same machine that served the current page.
+if (typeof location !== 'undefined' && location.protocol === 'http:' && location.hostname) {
+ for (const link of Array.from(document.links || [])) {
+  if (link.hostname === '127.0.0.1' && /^87(?:6[7-9]|7[0-4])$/.test(link.port)) {
+   link.hostname = location.hostname;
+  }
+ }
+}
+const samples=/* PRIVATE E01 LISTENING DATA */;
+const $=id=>document.getElementById(id);
+const models={staged:'Original Nemotron',rapid:'Tuned 20 ms',direct:'Earlybird',student:'Earlybird E02'};
+$('aboutStudent').hidden=!samples[0].edits[500].student;
+const icon=live=>'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+(live?'<rect x="5" y="5" width="14" height="14" rx="2"/>':'<path d="M6 3v18l15-9z"/>')+'</svg>';
+const letters='ABCD';
+const a=new Audio();
+const order=new Map(),picks=new Map(),exposed=new Set(),heard=new Set();
+let group='all',list=[],position=0,ms=500,row,pcm,active='',variant='',url='',seq=0,peaks=[],pending=0,shown=false;
+if(/^#(100|250|500)$/.test(location.hash))ms=Number(location.hash.slice(1));
+const sampleKey=()=>list[position]+'-'+ms;
+const keyName=k=>k==='raw'?'Uncut':letters[order.get(sampleKey()).indexOf(k)];
+const time=t=>t.toFixed(1)+' s';
+const seconds=()=>row.samples/16000;
+const edited=k=>{
+ const data=pcm.slice();
+ if(k!=='raw') for(const [left,right] of row.edits[ms][k].segments)data.fill(0,left,right);
+ return data;
+};
+function wav(data){
+ const out=new ArrayBuffer(44+data.byteLength),view=new DataView(out);
+ function put(start,text){for(let i=0;i<text.length;i++)view.setUint8(start+i,text.charCodeAt(i))}
+ put(0,'RIFF');view.setUint32(4,36+data.byteLength,true);put(8,'WAVEfmt ');
+ view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);
+ view.setUint32(24,16000,true);view.setUint32(28,32000,true);view.setUint16(32,2,true);view.setUint16(34,16,true);
+ put(36,'data');view.setUint32(40,data.byteLength,true);new Int16Array(out,44).set(data);
+ return new Blob([out],{type:'audio/wav'});
+}
+function draw(){
+ if(!pcm)return;
+ const el=$('wave'),w=el.clientWidth,h=el.clientHeight,scale=Math.min(devicePixelRatio||1,3);
+ if(!w||!h)return;
+ if(el.width!==Math.ceil(w*scale)||el.height!==Math.ceil(h*scale)){
+   el.width=Math.ceil(w*scale);el.height=Math.ceil(h*scale);peaks=[];
+ }
+ const ctx=el.getContext('2d');ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,w,h);
+ const n=Math.floor(w/3.25),delta=w/n;
+ if(peaks.length!==n){
+   peaks=Array(n).fill(0);
+   for(let i=0;i<pcm.length;i++){const j=Math.floor(i*n/pcm.length);peaks[j]=Math.max(peaks[j],Math.abs(pcm[i]))}
+   const top=Math.max(400,...peaks);
+   peaks=peaks.map(v=>Math.max(3,Math.sqrt(v/top)*(h-5)));
+ }
+ const pos=Number($('seek').value)/1000;
+ const edits=shown&&variant&&variant!=='raw'?row.edits[ms][variant].segments:[];
+ for(let i=0;i<n;i++){
+   const x=(i+.5)/n,covered=edits.some(([u,v])=>u<=x*row.samples&&x*row.samples<v);
+   ctx.fillStyle=covered?'#eda765':x<=pos?'#d3fd94':'#8fbdb0';
+   ctx.fillRect(i*delta,(h-peaks[i])/2,delta-1,peaks[i]);
+ }
+ ctx.fillStyle='#f5fff2';ctx.fillRect(Math.min(w-2,w*pos),0,2,h);
+}
+function updateTime(t){
+ const v=Math.max(0,Math.min(t,seconds()));$('seek').value=String(Math.round(1000*v/seconds()));
+ $('seek').setAttribute('aria-valuetext',time(v)+' of '+time(seconds()));
+ $('now').textContent=time(v);$('end').textContent=time(seconds());draw();
+}
+function repaintPlayback(){
+ const names=order.get(sampleKey());
+ for(let i=0;i<names.length;i++){
+   const playing=active===names[i],b=$('play'+i);
+   b.innerHTML=icon(playing)+letters[i];
+   b.dataset.heard=heard.has(sampleKey()+'-'+i)?'yes':'no';
+   b.setAttribute('aria-pressed',String(playing));
+   b.setAttribute('aria-label',(playing?'Stop ':'Play ')+letters[i]);
+ }
+ $('original').innerHTML=icon(active==='raw')+(active==='raw'?'Stop uncut':'Play uncut');
+ $('current').textContent=active?(shown&&active!=='raw'?models[active]:keyName(active))+' playing':variant?keyName(variant)+' stopped':'Ready';
+ draw();
+}
+function clearPlayer(){
+ ++seq;a.pause();a.removeAttribute('src');a.load();
+ if(url)URL.revokeObjectURL(url);
+ url='';active='';variant='';pending=0;
+}
+function stop(){
+ ++seq;a.pause();active='';pending=0;repaintPlayback();
+}
+function play(k){
+ $('msg').hidden=true;
+ if(active===k){stop();return}
+ const from=pending;
+ clearPlayer();
+ const mine=seq;
+ url=URL.createObjectURL(wav(edited(k)));
+ active=variant=k;
+ a.src=url;
+ if(from>0)a.currentTime=from;
+ updateTime(from);repaintPlayback();
+ function tick(){
+   if(mine!==seq||!active)return;
+   updateTime(a.currentTime);
+   requestAnimationFrame(tick);
+ }
+ a.play().then(()=>{
+   if(seq!==mine)return;
+   if(k!=='raw')heard.add(sampleKey()+'-'+order.get(sampleKey()).indexOf(k));
+   repaintPlayback();drawVote();tick();
+ }).catch(()=>{
+   if(seq!==mine)return;
+   stop();$('msg').textContent='Playback paused. Tap a letter to try again.';$('msg').hidden=false;
+ });
+}
+a.onended=()=>{if(a.ended){stop();updateTime(seconds())}};
+$('seek').oninput=()=>{
+ const t=seconds()*Number($('seek').value)/1000;
+ if(active)a.currentTime=t;else pending=t;
+ updateTime(t);
+};
+function drawVote(){
+ const key=sampleKey(),v=picks.get(key);
+ const n=order.get(key).length;
+ const howMany=order.get(key).filter((_,i)=>heard.has(key+'-'+i)).length;
+ for(let i=0;i<=n;i++){
+   const b=$('vote'+i);
+   b.setAttribute('aria-pressed',String(v===i));
+   b.disabled=exposed.has(key)||howMany!==n;
+ }
+ const counts={};
+ for(const [s,i] of picks)if(s.endsWith('-'+ms)){
+   const k=order.get(s)[i]||'tie';counts[k]=(counts[k]||0)+1;
+ }
+ const result=Object.entries(counts).map(([k,n])=>(models[k]||'Tie')+' '+n).join(' · ');
+ $('score').textContent=shown&&result?ms+' ms picks · '+result:exposed.has(key)?'Revealed clips are closed to blind voting.':v!==undefined?'Pick saved in this tab. Reveal to see the result.':howMany<n?'Play all '+n+' versions to make a blind pick.':'Choose a letter or a tie before revealing.';
+}
+function reveal(){
+ const key=sampleKey();
+ if(shown)exposed.add(key);
+ $('reveal').textContent=shown?'Hide names':'Reveal models';
+ $('outputs').hidden=!shown;$('tip').hidden=shown;
+ $('case').textContent=row.n?row.n+' marked '+(row.n===1?'word':'words'):'Clean soundalike';
+ $('caseNote').textContent=row.n?'On time allows the first sound. Orange marks the selected cuts.':'Any mute here interrupts speech with no marked target.';
+ $('revealList').innerHTML=order.get(key).map((name,i)=>{
+    const d=row.edits[ms][name];
+    const sec=d.segments.reduce((sum,[l,r])=>sum+r-l,0)/16000;
+    const desc=row.n?d.good+' on time · '+d.open+' untouched':sec>0?'Interrupted':'Played through';
+    return '<div class="entry" data-top="'+(picks.get(key)===i?'on':'off')+'"><div class="letter">'+letters[i]+'</div><div><b>'+models[name]+'</b><small>'+desc+'</small></div><span class="cut">'+sec.toFixed(2)+' s cut</span></div>';
+ }).join('');
+ drawVote();repaintPlayback();
+}
+function display(){
+ clearPlayer();$('msg').hidden=true;
+ row=samples[list[position]];
+ const key=sampleKey();
+ shown=false;
+ if(!order.has(key)){
+   const m=Object.keys(row.edits[ms]);
+   for(let i=m.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[m[j],m[i]]=[m[i],m[j]]}
+   order.set(key,m);
+ }
+ const names=order.get(key);
+ const str=atob(row.audio);
+ pcm=new Int16Array(Uint8Array.from(str,s=>s.charCodeAt(0)).buffer);
+ peaks=[];
+ $('position').textContent='Clip '+(position+1)+' of '+list.length;
+ $('playButtons').style.gridTemplateColumns='repeat('+names.length+',minmax(0,1fr))';
+ $('playButtons').replaceChildren();$('pick').replaceChildren();
+ names.forEach((k,i)=>{
+   const b=document.createElement('button');b.className='choice';b.id='play'+i;b.onclick=()=>play(k);$('playButtons').append(b);
+ });
+ for(let i=0;i<=names.length;i++){
+   const b=document.createElement('button');b.id='vote'+i;b.textContent=i===names.length?'Tie':letters[i];
+   b.onclick=()=>{if(!exposed.has(key)){picks.set(key,i);shown=true;reveal()}};$('pick').append(b);
+ }
+ for(const b of document.querySelectorAll('[data-ms]'))b.setAttribute('aria-pressed',String(+b.dataset.ms===ms));
+ updateTime(0);reveal();
+}
+function changeGroup(){
+ group=$('filter').value;
+ list=samples.flatMap((r,i)=>group==='all'||!!r.n===(group==='target')?[i]:[]);
+ position=0;display();
+}
+$('back').onclick=()=>{position=(position+list.length-1)%list.length;display()};
+$('next').onclick=()=>{position=(position+1)%list.length;display()};
+$('filter').onchange=changeGroup;
+$('reveal').onclick=()=>{shown=!shown;reveal()};
+$('original').onclick=()=>play('raw');
+$('reset').onclick=()=>{picks.clear();exposed.clear();heard.clear();order.clear();display();$('guide').open=false};
+for(const b of document.querySelectorAll('[data-ms]'))b.onclick=()=>{ms=Number(b.dataset.ms);display()};
+addEventListener('resize',draw);
+addEventListener('pagehide',clearPlayer);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)stop()});
+changeGroup();
+</script></body></html>

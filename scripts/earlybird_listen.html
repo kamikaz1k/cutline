@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; connect-src 'none'">
+<title>Cutline · Podcast mix</title>
+<style>
+:root{--paper:#f7f6ec;--ink:#182d27;--muted:#53665e;--edge:#d4d8c9;--deck:#112c26;--mint:#d6f972;--orange:#ff9161;--rust:#a83f18;--mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.46 'Avenir Next','Gill Sans',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{width:min(1060px,92%);margin:auto;padding:26px 0 50px}
+button{border:none;background:none;font:inherit;color:inherit;cursor:pointer;border-radius:8px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid #c34b23;outline-offset:3px}
+.deck :focus-visible{outline-color:var(--orange)}
+button, .key, header, .brand, .intro, .eyebrow, .stats, .transport,.actions,.clock,.heading,.legend,.row,.mark{display:flex;align-items:center}
+button{justify-content:center;font-weight:600;gap:8px;transition:background-color .14s,color .14s}
+svg{display:block;width:20px;height:20px;stroke-width:1.8;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.symbols{width:0;height:0;position:absolute;overflow:hidden}
+header,.intro,.transport,.heading{justify-content:space-between}
+header{border-bottom:1px solid var(--edge);padding-bottom:17px}
+.brand{font-size:23px;font-weight:700;letter-spacing:-1px;line-height:1;gap:9px}
+.brand svg{width:29px;height:29px;stroke-width:2.8}
+.eyebrow,.caption{font:bold 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.eyebrow{gap:13px;color:var(--muted);padding-top:2px}
+.brand .eyebrow:before{content:"";width:1px;height:16px;background:#b6c0b2;margin-left:6px}
+#export{border:1px solid #b3bfb0;border-radius:20px;padding:8px 16px;font-size:13px}
+#export svg{width:17px;height:17px}
+#export:hover,.clip:hover{background:#e6e9db}
+.intro{padding:25px 0 22px;gap:12px;align-items:baseline;flex-wrap:wrap}
+h1,h2{font-family:'Iowan Old Style','Palatino Linotype',Georgia,serif;font-weight:500;letter-spacing:-.055em;line-height:1.08;margin:0}
+h1{font-size:clamp(48px,5.3vw,66px)}
+h2{font-size:34px}
+p{margin:0}
+.intro p{font-size:15px;font-weight:500;color:var(--muted)}
+.intro em{color:var(--rust);font-style:normal;font-weight:600}
+.deck{background:var(--deck);color:var(--paper);border-radius:22px;padding:24px 28px 20px;box-shadow:0 3px 0 #0d211a11}
+.settings{display:grid;grid-template-columns:1.65fr 1fr;gap:28px}
+.caption{display:block;color:#b4c8b9;margin:0 0 8px}
+.picks{display:flex;padding:4px;gap:2px;border-radius:12px;background:#081f1a}
+.picks button{flex:1;padding:10px 5px;line-height:1.5;font-size:15px;min-height:44px}
+.picks button[aria-pressed=true],#play{background:var(--mint);color:var(--deck)}
+#delays button{font:600 14px var(--mono);letter-spacing:-.04em}
+#delays button[aria-pressed=true]{color:var(--deck);background:#edf0e3}
+.picks button:hover:not([aria-pressed=true],:disabled),.actions button:hover:not(:disabled,#play){background:#2e4940}
+#delays [aria-pressed=true]:disabled{background:#a7baad}
+#variantLine,#presetLine{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;color:#c8d6c9;font-size:14px;margin-top:12px}
+#variantLine[hidden],#presetLine[hidden]{display:none}
+#variant,#preset{min-height:43px;max-width:100%;font:inherit;font-size:16px;background:#25483e;color:var(--paper);border:1px solid #4e7167;border-radius:10px;padding:7px 10px}
+#variant:focus-visible,#preset:focus-visible{outline:2px solid var(--orange)}
+#note{color:#c8d6c9;font-size:14px;line-height:1.5;margin-top:12px;min-height:21px}
+#changes{display:flex;gap:6px;flex-wrap:wrap;align-items:center;color:#c8d6c9;font-size:13px;margin-top:5px}
+#changes[hidden]{display:none}
+#changes button{font-size:13px;color:var(--mint);font-weight:550;padding:8px 10px;min-height:40px;border-radius:10px;background:#25483e}
+.scope{position:relative;height:124px;margin:19px 0 0;background:repeating-linear-gradient(90deg,#ffffff10 0 1px,transparent 1px 10%);border-bottom:1px solid #456254;border-top:1px solid #456254}
+canvas,#seek{position:absolute;inset:0;width:100%;height:100%;display:block;margin:0}
+#seek{-webkit-appearance:none;appearance:none;opacity:0;cursor:crosshair;touch-action:pan-y}
+.scope:has(#seek:focus-visible){outline:2px solid var(--orange);outline-offset:4px}
+#head{position:absolute;inset:0 auto 0 0;width:2px;background:var(--mint);pointer-events:none}
+#head:before{content:'';position:absolute;top:-4px;left:-4px;border:5px solid transparent;border-top:8px solid var(--mint)}
+.legend{font:12px var(--mono);color:#c6d7cc;gap:18px;margin-top:10px}
+.mark{gap:6px;white-space:nowrap}
+.mark:before{content:"";width:9px;height:9px;background:var(--orange);border-radius:2px;display:block}
+.target:before{background:var(--mint);height:3px}
+#stats{margin-left:auto;color:#faf9ef}
+.transport{padding-top:16px;gap:10px}
+.actions{gap:4px}
+.actions button{height:44px;min-width:42px;border-radius:24px;padding:0 10px}
+#play{height:58px;width:58px;border-radius:50%;margin:0 3px}
+#play:hover{background:#ecffaf}
+#play svg{width:25px;height:25px}
+.clock{font:500 17px var(--mono);gap:9px;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin-right:auto;padding-left:9px}
+.duration{color:#9eb8a9;font-size:15px}
+#loop{border:1px solid #577267;font-size:14px;gap:7px;border-radius:25px;padding:10px 16px;min-height:44px}
+#loop[aria-pressed=true]{color:var(--mint);border-color:currentColor;background:#234432}
+#loop svg{width:18px;height:18px}
+#error{color:#ffc2a5}
+.heading{align-items:baseline;margin:28px 0 12px;gap:10px}
+.heading p{color:var(--muted);font-size:14px}
+.clips{display:grid;grid-auto-flow:column;grid-template-rows:repeat(6,auto);grid-template-columns:1fr 1fr;gap:1px 28px}
+.clip{min-width:0;display:grid;grid-template-columns:24px 46px 110px minmax(55px,1fr) 69px;justify-items:start;text-align:left;min-height:53px;border-radius:6px;padding:0 11px;position:relative;gap:9px}
+.clip:after{content:"";position:absolute;inset:auto 8px -1px;height:1px;background:var(--edge)}
+.clip[aria-current=true]{background:#e1ebce}
+.clip[aria-current=true] .num{background:var(--ink);color:var(--paper)}
+.clip[aria-current=true]:after{display:none}
+.num,.stamp,.amt{font:12px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.num{display:grid;place-items:center;border-radius:50%;width:24px;height:24px}
+.word{font-size:15px;line-height:1.25}
+.amt{justify-self:end}
+.amt.cut{color:var(--rust);font-weight:bold}
+.mini{width:100%;position:relative;height:20px;background:linear-gradient(#abb7a8,#abb7a8) no-repeat center/100% 1px}
+.mini i,.mini b{position:absolute;top:2px;height:6px;background:#287152;border-radius:1px;min-width:2px}
+.mini b{top:12px;background:#df632e}
+.guide{margin-top:23px;border-top:1px solid var(--edge);padding-top:15px;color:var(--muted);font-size:13px;line-height:1.65;display:flex;gap:20px}
+.guide p{flex:1}
+.guide strong{color:var(--ink);font-weight:600}
+@media(max-width:930px){
+ .clip{grid-template-columns:24px 44px 100px minmax(24px,1fr) 61px;gap:6px;padding:0 8px}
+ .clips{column-gap:16px}
+ .settings{gap:16px}
+ .deck{padding:20px}
+ .picks button{font-size:14px}
+ #delays button{font-size:13px}
+}
+@media(max-width:760px){
+ main{width:min(94%,620px);padding:15px 0 32px}
+ header{padding-bottom:12px}
+ .brand{font-size:21px;gap:6px}
+ .eyebrow{font-size:10px;gap:10px;letter-spacing:.08em}
+ .brand svg{width:24px}
+ .intro{padding:18px 3px;gap:7px;display:block}
+ .intro p{font-size:13px;margin-top:6px}
+ h1{font-size:44px}
+ .deck{padding:18px 16px 16px;border-radius:18px}
+ .settings{display:flex;flex-direction:column;gap:14px}
+ .caption{margin-bottom:6px;font-size:10px}
+ .picks{gap:0;padding:3px}
+ .picks button{padding:8px 1px;font-size:14px;min-height:42px;letter-spacing:-.03em}
+ #note{font-size:13px;min-height:39px;margin-top:10px}
+ .scope{height:97px;margin-top:12px}
+ .legend{font-size:11px;gap:12px}
+ .clock{display:grid;gap:1px;padding:0;font-size:16px;line-height:1.2}
+ .duration{font-size:13px}
+ .duration i{display:none}
+ .actions{gap:0}
+ .actions button{min-width:38px;padding:0 7px}
+ #play{height:50px;width:50px;margin:0}
+ #loop{font-size:13px;padding:9px 12px}
+ .heading{margin:23px 3px 11px}
+ h2{font-size:30px}
+ .heading p{font-size:13px}
+ .clips{display:flex;flex-direction:column}
+ .clip{min-height:51px}
+ .guide{display:block;padding:14px 5px}
+ .guide p+p{margin-top:9px}
+}
+@media(max-width:410px){
+ .brand .eyebrow{font-size:9px;letter-spacing:.03em;gap:7px}
+ #export{padding:8px 10px;font-size:12px;gap:6px}
+ .deck{padding:16px 12px}
+ .legend{font-size:10px;gap:8px}
+ .picks button{font-size:13px}
+ .heading p{font-size:12px}
+ #loop{padding:8px 9px;font-size:12px;gap:5px}
+ .clip{grid-template-columns:24px 40px 94px minmax(24px,1fr) 55px;gap:5px}
+ .word{font-size:14px}
+ .amt{font-size:11px}
+ .actions button{min-width:32px}
+ .transport{gap:6px}
+}
+@media(max-width:355px){
+ .brand .eyebrow,#loop svg{display:none}
+ .picks button{font-size:12px}
+ .heading{display:block}
+ .intro p{font-size:12px}
+ .legend{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="5" stroke-linecap="butt" d="M7 3V21M17 3V21"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M5 5V19M19 5V19L9 12Z" fill="currentColor"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M19 5V19M5 5V19L15 12Z" fill="currentColor"/></symbol>
+<symbol id="i-loop" viewBox="0 0 24 24"><path d="M16 2L20 6L16 10M20 6H7Q3 6 3 10V12M8 14L4 18L8 22M4 18H17Q21 18 21 14V12"/></symbol>
+</svg>
+<main>
+<header>
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 13V19M8 7V25M13 3V29M18 9V23M23 13V19M28 7V25"/></svg>Cutline <span class="eyebrow">Listening room</span></div>
+  <button id="export" aria-label="Export current mix as WAV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V16M7 11L12 16L17 11M4 16V21H20V16"/></svg>Export WAV</button>
+</header>
+<div class="intro"><h1>Podcast mix</h1><p>12 clips &nbsp;·&nbsp; 8 target words &nbsp;·&nbsp; <em>Explicit language</em></p></div>
+<section class="deck" aria-label="Listening controls">
+ <div class="settings">
+  <div><div class="caption" id="methodLabel">Method</div>
+   <div class="picks" role="group" aria-labelledby="methodLabel" id="methods">
+    <button data-key="original">Original</button><button data-key="nemotron">Nemotron</button><button data-key="earlybird">Earlybird</button><button data-key="adaptive">Adaptive</button>
+   </div>
+  </div>
+  <div><div class="caption" id="delayLabel">Playback delay</div>
+    <div class="picks" role="group" aria-labelledby="delayLabel" id="delays">
+     <button data-ms="100">100 ms</button><button data-ms="250">250 ms</button><button data-ms="500">500 ms</button>
+    </div>
+  </div>
+ </div>
+ <label id="variantLine" hidden><span id="variantLabel">Test method</span>
+  <select id="variant">
+   <option value="recovery">Main verifier</option>
+   <option value="guarded">Conservative</option>
+   <option value="adaptive_limit">Adaptive limits</option>
+   <option value="preserve">Extra route</option>
+   <option value="direct">Direct head</option>
+   <option value="wait">Wait 80 ms</option>
+   <option value="layers">Nemotron 16 + 24</option>
+  </select>
+ </label>
+ <label id="presetLine" hidden>Tuned alerts
+  <select id="preset">
+   <option value="tuned">Primary</option>
+   <option value="tuned-matched">Previous matched</option>
+   <option value="tuned-strict">Strict</option>
+  </select>
+ </label>
+ <p id="note" aria-live="polite"></p>
+ <div id="changes" hidden aria-label="Clips with different edits"></div>
+ <div class="scope">
+  <canvas id="wave" aria-hidden="true"></canvas><div id="head"></div>
+  <input id="seek" type="range" min="0" value="0" step="10" aria-label="Position in mix">
+ </div>
+ <div class="legend"><span class="mark target">Target</span><span class="mark">Mute</span><span id="stats"></span></div>
+ <div class="transport">
+  <div class="actions">
+   <button id="prev" aria-label="Previous clip"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+   <button id="play" aria-label="Play"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+   <button id="next" aria-label="Next clip"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+  </div>
+  <div class="clock"><span id="now">00:00.00</span><span class="duration"><i>/ </i><span id="total"></span></span></div>
+  <button id="loop" aria-pressed="false"><svg aria-hidden="true"><use href="#i-loop"/></svg>Loop clip</button>
+ </div>
+ <p id="error" role="alert"></p>
+</section>
+<div class="heading"><h2>Clips</h2><p>Jump to a clip to compare the same passage.</p></div>
+<section class="clips" id="clips" aria-label="Jump to clip"></section>
+<footer class="guide">
+ <p><strong>Reading the marks</strong> &nbsp; Green marks the annotated word. Orange shows what the player silenced. Each row gives total muted time in that clip, including any clean speech.</p>
+ <p><strong>About this mix</strong> &nbsp; These edits were recorded on a Mac. Switching keeps your place. The delay sets how much audio the detector could hear ahead of playback. This file runs offline.</p>
+</footer>
+</main>
+<script>
+"use strict";
+const mix = __LOCAL_MIX__;
+const $=id=>document.getElementById(id), clips=mix.clips;
+const original=Uint8Array.from(atob(mix.audio),c=>c.charCodeAt(0)), pcm=new Int16Array(original.buffer,44);
+delete mix.audio;
+const duration=pcm.length/16, pad=n=>String(n).padStart(2,'0');
+function timecode(ms,decimal=true){
+ const t=Math.floor(ms/10);
+ return pad(Math.floor(t/6000))+':'+pad(Math.floor(t/100)%60)+(decimal?'.'+pad(t%100):'');
+}
+$('total').textContent=timecode(duration);
+$('seek').max=duration;
+const recovery=!!mix.edits[250].recovery;
+const variants=!!mix.edits[250].direct;
+const tuned=!!mix.edits[250].tuned;
+const review=!!mix.review;
+if(review){
+ document.title='Cutline · 250 ms review';
+ document.querySelector('.intro h1').textContent='250 ms review';
+ document.querySelector('.intro p').textContent=clips.length+' selected disagreements · Explicit speech';
+ $('methodLabel').textContent='Same 250 ms playback delay · Tuned mute spacing';
+ $('delays').parentElement.hidden=true;
+ document.querySelector('.settings').style.gridTemplateColumns='1fr';
+ for(const [i,[key,title]] of [['original','Original'],['direct','Prior'],['coarse','20 ms'],['fine','10 ms']].entries()){
+   const b=$('methods').children[i]; b.dataset.key=key;b.textContent=title;
+ }
+ document.querySelector('.heading p').textContent='The cases were chosen to show differences. Loop one, then switch methods.';
+ const key=document.createElement('p');
+ key.className='guide';key.style.margin='8px 0 12px';key.style.paddingTop='8px';
+ key.textContent='Grid gain means 10 ms covered the word on time and 20 ms missed. New means only the tuned model muted a clean or similar-sounding clip. Saved means only the prior model did.';
+ $('clips').before(key);
+ document.querySelector('.guide p:last-child').textContent='These excerpts come from isolated test clips with a fresh detector state for each. The timing model uses the archived Mac replay. The last two buttons use the same matched Nemotron alerts. They differ only in when the player starts a mute. Outcomes are based on automatic alignment.';
+}
+const names={recovery:'Verifier',guarded:'Cautious',adaptive_limit:'Flexible',preserve:'Extra',direct:'Direct',wait:'Wait',layers:'16 + 24',adaptive:'Adaptive',prior:'Prior',nemotron:'Nemotron',tuned:'Tuned'};
+let candidate=tuned?'prior':'recovery';
+let preset='tuned';
+if(recovery){
+ const button=$('methods').querySelector('[data-key="earlybird"]');
+ button.dataset.key=candidate;button.textContent=names[candidate];
+ if(tuned){
+  const last=$('methods').querySelector('[data-key="adaptive"]');
+  last.dataset.key='tuned';last.textContent='Tuned';
+  $('presetLine').hidden=false;
+  $('preset').onchange=()=>{
+    preset=$('preset').value;
+    last.dataset.key=preset;
+    change(preset,delay);
+  };
+  $('variantLabel').textContent='Compare with';
+  $('variant').prepend(new Option('Previous best','prior'),new Option('Adaptive Earlybird','adaptive'));
+ }else $('methods').append(button);
+ document.title=tuned?'Cutline · Tuned Nemotron':'Cutline · Second classifier';
+ document.querySelector('.intro h1').textContent=tuned?'Tuned Nemotron':'Recovery test';
+ if(variants){
+  $('variantLine').hidden=false;
+  $('variant').value=candidate;
+  $('variant').onchange=()=>{
+   candidate=$('variant').value;
+   button.dataset.key=candidate;button.textContent=names[candidate];
+   change(candidate,delay);
+  };
+ }
+}
+let method=review?'fine':tuned?'tuned':recovery?'recovery':'adaptive', delay=250, cuts=[], current=-1, pos=0, loop=false, frame=0;
+let audio=null, node=null, since=0, activeBuffer=null, activeWav=null;
+const labels={
+ original:'Unedited speech. Switch methods while playing to compare at the same point.',
+ tuned:'All 24 speech layers were fine-tuned. Compare the edits at the same point in the recording.',
+ 'tuned-matched':'The same fine-tuning run with a less restrictive alert limit chosen on development speech.',
+ 'tuned-strict':'The same fine-tuning run with stricter limits for clean and similar speech.',
+ coarse:'Tuned Nemotron · Original 20 ms mute spacing. Every decision keeps a 20 ms safety margin.',
+ fine:'Tuned Nemotron · Finer 10 ms mute spacing. Some edits can start 10 ms earlier with the same safety margin.',
+ earlybird:'Fine-tuned Earlybird uses the same settings at all three delays and a fixed hold.',
+ recovery:'Earlybird plus the second classifier. Switch to Adaptive to hear the same clip without it.',
+ guarded:'Earlybird with stricter limits on both kinds of false alerts.',
+ adaptive_limit:'Earlybird with a verifier calibrated to the original adaptive limits.',
+ preserve:'Earlybird keeps its original threshold and adds a second route for strong signals.',
+ direct:'A second classifier uses Earlybird speech features alone. Both classifiers vote.',
+ wait:'Wait one more 80 ms update to check the previous signal. A late decision may let part of the word through.',
+ layers:'Experimental classifier on Nemotron layers 16 and 24. This replay uses a fixed hold and no text decoder.',
+ adaptive:'Earlybird adjusts its detection settings for this delay and can extend a mute while the word continues.',
+ nemotron:'Nemotron uses speech and spelling signals with a fixed 240 ms hold.'
+};
+function indexAt(ms){
+ const i=clips.findIndex(c=>c.a>ms);
+ return i===-1?clips.length-1:Math.max(0,i-1);
+}
+function wavedata(){
+ if(!activeWav){
+   activeWav=original.slice();
+   for(const [a,b] of cuts) activeWav.fill(0,44+32*a,44+32*b);
+ }
+ return activeWav;
+}
+function draw(){
+ const el=$('wave'), w=el.clientWidth,h=el.clientHeight,scale=Math.min(devicePixelRatio||1,3);
+ if(!w||!h) return;
+ el.width=Math.round(w*scale);el.height=Math.round(h*scale);
+ const ctx=el.getContext('2d');
+ ctx.scale(scale,scale);
+ const x=ms=>ms*w/duration;
+ ctx.fillStyle='#d6f97214';
+ const selected=clips[current];
+ ctx.fillRect(x(selected.a),0,x(selected.b-selected.a),h);
+ ctx.fillStyle='#d6f972';
+ for(const c of clips) if(c.target){
+  const [a,b]=c.target;
+  ctx.fillRect(x(a),3,Math.max(3,x(b-a)),4);
+ }
+ const mid=h*.53;
+ ctx.fillStyle='#abc9bb';
+ const n=Math.floor(w/3);
+ for(let k=0;k<n;k++){
+  let peak=0;
+  const first=Math.floor(k*pcm.length/n), end=Math.floor((k+1)*pcm.length/n);
+  for(let j=first;j<end;j++) peak=Math.max(peak,Math.abs(pcm[j]));
+  const amplitude=Math.max(1,Math.pow(peak/32768,.58)*h*.43);
+  ctx.fillRect(k*w/n,mid-amplitude,1.9,2*amplitude);
+ }
+ for(const [a,b] of cuts){
+   ctx.fillStyle='#ff916178';
+   ctx.fillRect(x(a),10,Math.max(2,x(b-a)),h-13);
+   ctx.fillStyle='#ff9161';
+   ctx.fillRect(x(a),h-6,Math.max(2,x(b-a)),5);
+ }
+}
+function renderPosition(ms){
+ const i=indexAt(ms);
+ if(current!==i){
+  current=i;
+  for(const [j,button] of Array.from($('clips').children).entries()) button.setAttribute('aria-current',i===j);
+  $('prev').disabled=!i;
+  $('next').disabled=i===clips.length-1;
+  draw();
+ }
+ $('seek').value=ms;
+ $('seek').setAttribute('aria-valuetext',timecode(ms)+' of '+timecode(duration));
+ $('head').style.left='calc('+100*ms/duration+'% - 1px)';
+ $('now').textContent=timecode(ms);
+}
+function playbackIcon(){
+ $('play').setAttribute('aria-label',node?'Pause':'Play');
+ $('play').querySelector('use').setAttribute('href',node?'#i-pause':'#i-play');
+}
+function position(){
+ if(!node) return pos;
+ const t=pos+Math.max(0,audio.currentTime-since)*1000;
+ if(!node.loop) return Math.min(duration,t);
+ const a=node.loopStart*1000, b=node.loopEnd*1000;
+ return a+(t-a)%(b-a);
+}
+function stop(){
+ pos=position();
+ if(node){node.onended=null;node.stop();node.disconnect();node=null}
+ cancelAnimationFrame(frame);
+ playbackIcon();
+ renderPosition(pos);
+}
+function tick(){
+ if(!node)return;
+ renderPosition(position());
+ frame=requestAnimationFrame(tick);
+}
+function play(){
+ if(node)return;
+ if(pos>=duration)pos=0;
+ if(!activeBuffer){
+   const data=new Int16Array(wavedata().buffer,44);
+   activeBuffer=audio.createBuffer(1,pcm.length,16000);
+   const out=activeBuffer.getChannelData(0);
+   for(let j=0;j<data.length;j++)out[j]=data[j]/32768;
+ }
+ node=audio.createBufferSource();
+ node.buffer=activeBuffer;
+ node.connect(audio.destination);
+ if(loop){
+   const c=clips[indexAt(pos)];
+   if(pos<c.a||pos>=c.b)pos=c.a;
+   node.loopStart=c.a/1000;node.loopEnd=c.b/1000;node.loop=true;
+ }
+ node.onended=()=>{
+  if(!node)return;
+  node.disconnect();node=null;pos=duration;
+  cancelAnimationFrame(frame);playbackIcon();renderPosition(pos);
+ };
+ since=audio.currentTime;node.start(since,pos/1000);
+ playbackIcon();tick();
+}
+$('play').onclick=async()=>{
+ if(node){stop();return}
+ try{
+   audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+   await audio.resume();play();
+ }catch(e){$('error').textContent='Unable to play audio here. Open the file in Safari or Chrome, or export a WAV.'}
+};
+function seek(ms){
+ const running=!!node;
+ stop();pos=Math.min(duration,Math.max(0,ms));
+ renderPosition(pos);
+ if(running&&pos<duration)play();
+}
+$('seek').oninput=e=>seek(Number(e.target.value));
+$('prev').onclick=()=>seek(clips[Math.max(0,current-1)].a);
+$('next').onclick=()=>seek(clips[Math.min(clips.length-1,current+1)].a);
+$('loop').onclick=()=>{
+ loop=!loop;$('loop').setAttribute('aria-pressed',loop);
+ seek(position());
+};
+function addBand(el,tag,clip,a,b){
+ const band=document.createElement(tag), unit=100/(clip.b-clip.a);
+ band.style.left=(a-clip.a)*unit+'%';band.style.width=(b-a)*unit+'%';el.append(band);
+}
+clips.forEach((c,i)=>{
+ const b=document.createElement('button');
+ b.className='clip';
+ b.innerHTML='<span class="num"></span><span class="stamp"></span><span class="word"></span><span class="mini" aria-hidden="true"></span><span class="amt"></span>';
+ b.children[0].textContent=pad(i+1);
+ b.children[1].textContent=timecode(c.a,false);
+ b.children[2].textContent=c.label;
+ b.onclick=()=>{
+   seek(c.a);
+   const deck=document.querySelector('.deck');
+   if(deck.getBoundingClientRect().top<0)deck.scrollIntoView({block:'start'});
+ };
+ $('clips').append(b);
+});
+function display(){
+ cuts=method==='original'?[]:mix.edits[delay][method];
+ const total=cuts.reduce((n,[a,b])=>n+b-a,0);
+ $('stats').textContent=cuts.length+' cuts · '+(total/1000).toFixed(2)+' s muted';
+ for(const b of $('methods').children)b.setAttribute('aria-pressed',b.dataset.key===method);
+ for(const b of $('delays').children){
+  b.setAttribute('aria-pressed',+b.dataset.ms===delay);b.disabled=method==='original';
+ }
+ const identical=JSON.stringify(mix.edits[delay].earlybird)===JSON.stringify(mix.edits[delay].adaptive);
+ $('note').textContent=!recovery&&identical&&['earlybird','adaptive'].includes(method)
+   ?'Adaptive adjusts Earlybird’s settings and hold time. Both make identical cuts here at '+delay+' ms.'
+   :method==='prior'?'Previous best at '+delay+' ms. '+labels[mix.reference[delay]]:review&&method==='direct'?'Previous best · Adaptive Earlybird with the Direct head at its original 20 ms mute spacing.':labels[method];
+ if(recovery){
+   const changes=$('changes');
+   changes.hidden=false;changes.replaceChildren();
+   const beforeKey=tuned?(method==='nemotron'?'nemotron':candidate):'adaptive';
+   const afterKey=tuned?preset:candidate;
+   const afterName=tuned?'Tuned':names[candidate];
+   const beforeName=beforeKey==='prior'?'prior ('+names[mix.reference[delay]]+')':names[beforeKey];
+   const label=document.createElement('span');label.textContent=afterName+' vs '+beforeName;changes.append(label);
+   clips.forEach((c,i)=>{
+     const cutsFor=k=>mix.edits[delay][k].filter(([a,b])=>a<c.b&&b>c.a).map(([a,b])=>[Math.max(c.a,a),Math.min(c.b,b)]);
+     const before=cutsFor(beforeKey),after=cutsFor(afterKey);
+     if(JSON.stringify(before)===JSON.stringify(after))return;
+     const btn=document.createElement('button');
+     const diff=x=>x.reduce((n,[a,b])=>n+b-a,0);
+     const delta=diff(after)-diff(before);
+     btn.textContent='#'+(i+1)+' '+(delta>0?'+':'')+(delta?delta+' ms':'shift');
+     btn.setAttribute('aria-label','Jump to clip '+(i+1)+', '+delta+' milliseconds change in muted audio');
+     btn.onclick=()=>seek(c.a);
+     changes.append(btn);
+   });
+   if(changes.children.length===1)label.textContent=afterName+' and '+beforeName+' made the same edits.';
+ }
+ clips.forEach((c,i)=>{
+  const row=$('clips').children[i], mini=row.children[3], amount=row.children[4];
+  mini.replaceChildren();
+  if(c.target)addBand(mini,'i',c,...c.target);
+  let muted=0;
+  for(const [start,end] of cuts){
+   const a=Math.max(c.a,start),b=Math.min(c.b,end);
+   if(a>=b)continue;
+   muted+=b-a;addBand(mini,'b',c,a,b);
+  }
+  amount.textContent=muted+' ms';
+  amount.classList.toggle('cut',muted>0);
+  row.setAttribute('aria-label','Clip '+(i+1)+', '+(c.target?'target word starting with '+c.label[0]:c.label)+', '+muted+' milliseconds muted');
+ });
+ draw();
+}
+function change(key,ms){
+ if(key===method&&ms===delay)return;
+ const playing=!!node;
+ stop();method=key;delay=ms;activeBuffer=null;activeWav=null;
+ display();if(playing)play();
+}
+for(const b of $('methods').children)b.onclick=()=>change(b.dataset.key,delay);
+for(const b of $('delays').children)b.onclick=()=>change(method,+b.dataset.ms);
+$('export').onclick=()=>{
+ const link=document.createElement('a');
+ link.download='cutline-'+method+(method==='original'?'':'-'+delay+'ms')+'.wav';
+ const url=URL.createObjectURL(new Blob([wavedata()],{type:'audio/wav'}));
+ link.href=url;document.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+};
+document.addEventListener('keydown',e=>{
+ if(e.target!==document.body||e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;
+ if(e.code==='Space'){e.preventDefault();$('play').click()}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(position()+(e.key==='ArrowLeft'?-1000:1000))}
+});
+renderPosition(0);display();
+new ResizeObserver(draw).observe($('wave'));
+</script>
+</body>
+</html>

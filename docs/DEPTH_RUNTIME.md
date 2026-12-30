@@ -1,0 +1,12 @@
+# E13 · Checking speed against the existing players
+
+This extra measurement came after the primary 4-bit benchmark, the 51-second mix and the first 16-layer validation. On the mix, the 98.4 MB file ran just over twice as fast as the 24-layer Tuned detector in the same MLX loop. The [previous phone study](PHONE_VALIDATION.md#which-options-run-on-the-phone) measured the Swift implementations and Earlybird on a different playlist. Measuring the same 91 clips helps answer whether the compressed models actually save time against those earlier implementations.
+
+Replay the 19 held and 72 additional podcast clips with zero time shift, in the same order as the earlier speed tests. Total duration is 431.42 seconds before the flush. Run the Tuned 20 ms MLX teacher and every 4-bit checkpoint selected at a primary delay, including the smaller six-layer classifier export. Issue one 320-sample block at a time at 16 kHz, through each of the three primary gates. Include front end, encoder and decisions. Warm up once per process. Reset at clip boundaries, include flush computation and exclude scheduled pauses, file input and setup from time. Count the source duration once. Verify the resulting student alert times and classes against the separate one-step replay on the same data.
+
+Use all 25,216 steps per detector. Report median, p95, p99, the number exceeding 20 ms, total active seconds and the longest simulated delay when audio arrives every 20 ms with a fresh queue for each clip. Use the archived 91-clip results for Swift and Earlybird. Identify the different engines, packet sizes, flush lengths and number of gates. These differences prevent attributing all changes to layer count. Neither this check nor the shorter mix can establish sustained iPhone speed. No model or decision changes follow from these timings.
+
+## Checking a changed word
+
+After comparing batched evaluation with streaming on these recordings, we found one changed word in the twelve primary student rows. During the 91-clip replay we keep a copy of the scores. After the timed portion we rerun only batches needed to reconstruct differences. For each clip and delay with changed alerts, report the winning score and class at the earliest differing trigger. Check both alert lists against the original saved runs. This post hoc diagnosis can show sensitivity to a cutoff. It cannot identify which individual numerical operation caused a difference. The benchmark and its playback clocks stay fixed.
+

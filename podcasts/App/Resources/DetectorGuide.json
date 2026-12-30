@@ -1,0 +1,63 @@
+{
+  "n": 938,
+  "selection": "b2bbb708c119217313795c0555ca54360809ec0eb64c92de59b16edf6192c62c",
+  "rows": [
+    {
+      "ms": 100,
+      "staged": {
+        "hits": 10,
+        "full": 1,
+        "open": 385,
+        "ordinary": 26,
+        "similar": 13
+      },
+      "tuned": {
+        "hits": 156,
+        "full": 3,
+        "open": 389,
+        "ordinary": 24,
+        "similar": 4
+      },
+      "prior": "Adaptive Earlybird",
+      "priorHits": 102
+    },
+    {
+      "ms": 250,
+      "staged": {
+        "hits": 412,
+        "full": 10,
+        "open": 181,
+        "ordinary": 26,
+        "similar": 13
+      },
+      "tuned": {
+        "hits": 602,
+        "full": 312,
+        "open": 238,
+        "ordinary": 21,
+        "similar": 5
+      },
+      "prior": "Earlier fine-tune",
+      "priorHits": 597
+    },
+    {
+      "ms": 500,
+      "staged": {
+        "hits": 741,
+        "full": 721,
+        "open": 101,
+        "ordinary": 26,
+        "similar": 13
+      },
+      "tuned": {
+        "hits": 700,
+        "full": 681,
+        "open": 222,
+        "ordinary": 20,
+        "similar": 5
+      },
+      "prior": "Nemotron",
+      "priorHits": 741
+    }
+  ]
+}

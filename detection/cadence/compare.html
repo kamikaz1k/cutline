@@ -1,0 +1,18 @@
+<section id="compare">
+  <div class="topline"><p class="kicker">The same 938 words</p><span class="index">01</span></div>
+  <h2>Did the mute arrive in time?</h2>
+  <p class="lede">Choose a playback delay. A pass requires a correct alert that mutes the rest of the word from the end of its first sound. The two clean-speech limits apply separately.</p>
+  <div class="selects">
+    <label>Mute precision<select id="grid"><option value="10">10 ms · finer</option><option value="20">20 ms · original</option></select></label>
+    <label>Alert budget<select id="tier"><option value="primary">Primary</option><option value="strict">Stricter</option><option value="matched">Less restrictive</option></select></label>
+    <label>Compare against<select id="base"><option value="prior">Previous best</option><option value="slow">80 ms, recalibrated</option><option value="thin">Every fourth decision</option><option value="old">Previous fine-tune</option></select></label>
+  </div>
+  <div class="delays" aria-label="Playback delay">
+    <button type="button" data-delay="100">100 ms</button>
+    <button type="button" data-delay="250">250 ms</button>
+    <button type="button" data-delay="500">500 ms</button>
+  </div>
+  <div id="verdict" aria-live="polite" aria-atomic="true"></div>
+  <p id="context" class="small"></p>
+  <p id="listenTip" class="jump"><a href="#listen">Listen at this delay ↓</a></p>
+</section>

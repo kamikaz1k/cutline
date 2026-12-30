@@ -1,0 +1,43 @@
+# How much could an earlier decision help?
+
+**Update after the [local pilot](EARLYBIRD_LOCAL.md).** On this same 385-word subset, the tuned detector with delay-specific settings and adaptive endings covered 32 words at 100 ms and 228 at 250 ms. Stock covered 32 and 176 respectively. The 250 ms change exceeded the coverage estimate, but exposed target speech increased from 58.56 to 63.78 seconds. The combined milestone remains open. This page preserves the original forecast and proposed hosted run. No remote job was used for these results.
+
+**Prioritize 250 ms.** The first experiment should teach Earlybird to detect the five sound classes directly and keep the current recognizer available to confirm and extend a mute. A useful milestone is at least five percentage points of additional coverage at 250 ms, with no increase in false interruptions or exposed target audio. Keep 100 ms as a separate score.
+
+## Planning estimates
+
+These figures use the [385 timed words in the saved 3,240-clip subset](EARLYBIRD.md). Coverage requires a matching alert and a continuous cut that hides everything after the first phoneme through the end. It includes complete mutes. No weights were fitted and no cloud resources were started.
+
+| Added playback delay | Measured stock | Eligible misses | Recover 25% net | Recover 50% net |
+| --- | ---: | ---: | ---: | ---: |
+| 100 ms | 32/385 (8.3%) | 60 | 12.2% | 16.1% |
+| 250 ms | 176/385 (45.7%) | 76 | 50.6% | 55.6% |
+
+The recovery fractions are planning assumptions. They express net gains after losses elsewhere, conditional on comparable false alarms. A trained system could gain nothing or regress. The subset includes only 31 recordings with targets, automated word times on an 80 ms grid and estimated first phonemes. In a separate check on the overlapping 19-minute continuous stream with recorded Mac stalls, the same assumptions yield 4.7–6.9% at 100 ms and 32.1–35.8% at 250 ms. Do not pool these samples or extrapolate them to iPhone playback.
+
+### How the calculation works
+
+1. Rebuild the availability of every 80 ms update from the measured service times, including any backlog. For the continuous stream use the recorded dispatch and execution times. Reproduce every original verdict with the 20 ms editing guard and 20 ms output blocks.
+2. For each correct-class alert, ask whether an alert **one real update earlier** could have saved the word. Require that the earlier update already heard some sound beyond the estimated first phoneme. An early alert can hold the mute for 240 ms beyond the input tick. The original alert can extend it if the next cut can still join without a gap. No new credit goes to the 46 words with no matching alert.
+3. Count newly coverable misses and multiply by the assumed recovery fraction. Add that net change to measured passes and divide by all targets. The calculation uses labels to identify opportunities in hindsight. It cannot predict whether a model can tell a target from a clean continuation, maintain its other wins or keep its false alert rate. Those are the pilot questions.
+
+At 100 ms, only 29 of the 60 opportunities had at least 40 ms of speech beyond the opening sound. At 250 ms, 72 of 76 did. The 40 ms cutoff illustrates the amount of evidence available and has no special acoustic status. Across all 384 aligned words, 97 and 356 respectively had any timely update with that much evidence. Among the 209 misses at 250 ms, 144 began late, 19 missed only the ending, and 46 lacked a matching signal. Moving each possible alert one step earlier without extending the mute would lose **30 previously successful edits** at 250 ms.
+
+**Runtime matters independently.** Replacing all measured queue and compute time with a hypothetical 20 ms per update and keeping stock decisions yields 46/385 (11.9%) and 207/385 (53.8%). The continuous stream would reach 10/116 (8.6%) and 56/116 (48.3%). The opportunities change under that schedule. Do not add these gains to the table. A fast training GPU will not shorten inference on the listener's device.
+
+Reproduce the counts from the project root with [this offline calculator](../scripts/earlybird_timing_scenarios.py).
+
+```sh
+.earlybirdenv/bin/python -B scripts/earlybird_timing_scenarios.py
+```
+
+## One remote experiment
+
+1. **Prepare the real speech.** The [manifest audit](../artifacts/detection/sample.json) has 30,768 training clips (35.24 hours), 8,268 timed targets across six spellings, 17,954 ordinary negatives and 5,161 confusable clips. The two F-word forms share a class. The development split adds 9,196 clips (10.29 hours) with 764 timed words. The existing phoneme file is test-only. Estimate fresh training and development boundaries on the remote CPU and verify a sample of uncertain labels. Keep test material out of training and selection.
+2. **Transfer only approved inputs.** The [original protocol](PODCAST_PROTOCOL.md) scoped the study to local research and selected recordings tagged CC BY. Confirm the move to private hosted processing and source terms before transfer. Use the selected [NaturalVoices](https://huggingface.co/datasets/JHU-SmileLab/NaturalVoices_VC_870h) speech, minimal timing/class manifests, attribution and split hashes. Train plus development is about 5.25 GB of raw 16 kHz mono PCM before lossless compression. Leave the full archives, speaker tables, private listening audio and local cache in place.
+3. **Measure throughput first.** Use one [Modal L4](https://modal.com/docs/guide/gpu) and a [persistent volume](https://modal.com/docs/guide/volumes). Start with a 10-minute throughput and correctness check, including at least 100 batches if feasible. Compare prefix features to the released streaming code, perturb unseen future samples and check memory, batch time and the projected end time. Stop if the prefix check fails. A full-utterance encoder pass could leak later audio through the [encoder's attention windows](../models/detection/earlybird/config.json).
+4. **Fit a small detector first.** Start with the pinned [Earlybird release](https://huggingface.co/sahilmahendrakar/Earlybird-29M/tree/b24d6bd6b92ab2a0ef31e438b775662d495c0860). Unpack weights and freeze the speech network. Cache features from true cut-off inputs with preceding context, varied block offsets and the same silence padding used in the [original training recipe](https://arxiv.org/html/2611.14421v1#S3). Train a small temporal classifier for the five classes plus background, with separate 100 and 250 ms objectives and a word-active output. Include difficult clean continuations such as “ship” and “fork.” Keep the original decoder for later confirmation. Require acoustic evidence before muting. Measure a fixed-length mute separately from extensions to isolate the benefit of the classifier.
+5. **Test actual fine-tuning separately.** If the development results warrant it, unfreeze the last two of six encoder blocks at a lower learning rate. Use fresh prefixes and compare against the frozen encoder at the same false-alert budget. Check any change to the decoder and remeasure after quantization. If early scores stall, test a 20–40 ms acoustic branch before spending on additional epochs. The stock recognition clock updates every 80 ms.
+6. **Report progress and stop.** Save resumable checkpoints and aggregate batch count, elapsed time, projected spend, 100/250/500 ms coverage, ordinary false alerts per hour, similar-sounding errors, leaked milliseconds and excess muted time. Show changes against stock on the same development clips through the existing private dashboard. Freeze thresholds on development, targeting the stock false-alert rate and a second point near three per clean hour. Stock produced 17 false alerts in 3.08 hours on the saved subset. Check finalists on the same continuous replay and podcast subset, then on unseen shows with reviewed boundaries. Separate strict and first-phoneme coverage, measured serial inference and equal-cost simulations. Keep Nemotron as a fixed reference.
+
+**Cost envelope.** At [Modal's posted function rates](https://modal.com/pricing), an L4 costs $0.7416 per GPU-hour. Two CPU cores and 8 GiB of host memory bring the illustrative total to $0.90/hour. Reserve up to two hours initially, about $1.80 of compute. A six-hour total would cost about $5.40. These are time budgets, not measured runtimes. Account separately for storage, transfers and setup. Use one worker, checkpoint early, set an explicit [execution timeout](https://modal.com/docs/guide/timeouts) and avoid automatic retries. A $10 pilot allowance leaves room for overhead. Provider [account budgets](https://modal.com/docs/guide/budgets) can affect other work in the same workspace.

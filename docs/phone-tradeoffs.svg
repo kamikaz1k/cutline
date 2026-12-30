@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="806" viewBox="0 0 1040 806" role="img" aria-labelledby="title description">
+<title id="title">Podcast filtering by model and preview</title>
+<desc id="description">Original Nemotron, 500 ms, Catch more words. 755 of 938 muted in time, 6.28 extra alerts per hour in separate conversations. Tuned 20 ms, 500 ms, Fewer interruptions. 702 of 938 muted in time, 3.36 extra alerts per hour in separate conversations. Earlybird, 500 ms, Compact research model. 663 of 938 muted in time, 4.82 extra alerts per hour in separate conversations. Earlybird E02, 500 ms, Compact finalist. 652 of 938 muted in time, 2.91 extra alerts per hour in separate conversations. Original Nemotron, 250 ms, Over alert limit. 547 of 938 muted in time, 6.28 extra alerts per hour in separate conversations. Tuned 20 ms, 250 ms, Shorter preview. 610 of 938 muted in time, 3.81 extra alerts per hour in separate conversations. Earlybird E02, 250 ms, Over alert limit. 554 of 938 muted in time, 3.81 extra alerts per hour in separate conversations. Original Nemotron, 100 ms, Over alert limit. 22 of 938 muted in time, 6.28 extra alerts per hour in separate conversations. Tuned 20 ms, 100 ms, Timing experiment. 173 of 938 muted in time, 2.24 extra alerts per hour in separate conversations. Earlybird E02, 100 ms, Over alert limit. 143 of 938 muted in time, 3.25 extra alerts per hour in separate conversations.</desc>
+<g font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums">
+<rect x="0" y="0" width="1040.00" height="806" rx="0" fill="#ffffff"/>
+<text x="32" y="42" fill="#12332f" font-size="30" font-weight="700" text-anchor="start">Timely mutes and extra alerts</text>
+<text x="32" y="75" fill="#50645f" font-size="21" font-weight="400" text-anchor="start">At 500 ms, Original caught 53 more words. Tuned raised 26 fewer extra alerts.</text>
+<rect x="32" y="99" width="976.00" height="1" rx="0" fill="#d7e2dc"/>
+<text x="32" y="134" fill="#12332f" font-size="21" font-weight="700" text-anchor="start">Detector and preview</text>
+<text x="32" y="160" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">App timing</text>
+<text x="354" y="134" fill="#007759" font-size="21" font-weight="700" text-anchor="start">Muted in time</text>
+<text x="354" y="160" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">Higher is better  /  938 words</text>
+<text x="702" y="134" fill="#a4471c" font-size="21" font-weight="700" text-anchor="start">Extra alerts per hour</text>
+<text x="702" y="160" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">Lower is better  /  8.92 h of conversation</text>
+<rect x="16" y="178" width="1008.00" height="116" rx="12" fill="#f0f7f3"/>
+<text x="32" y="204" fill="#12332f" font-size="21" font-weight="700" text-anchor="start">Original Nemotron</text>
+<text x="314" y="204" fill="#12332f" font-size="19" font-weight="400" text-anchor="end">500 ms</text>
+<text x="32" y="228" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">Catch more words</text>
+<rect x="354" y="190" width="217.00" height="15" rx="4" fill="#d8e9e1"/>
+<rect x="354" y="190" width="174.66" height="15" rx="4" fill="#007759"/>
+<text x="657" y="205" fill="#007759" font-size="21" font-weight="700" text-anchor="end">80.5%</text>
+<text x="354" y="228" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">755 of 938 words</text>
+<rect x="702" y="190" width="217.00" height="15" rx="4" fill="#f3e3d6"/>
+<rect x="702" y="190" width="113.50" height="15" rx="4" fill="#a4471c"/>
+<text x="1005" y="205" fill="#a4471c" font-size="21" font-weight="700" text-anchor="end">6.28</text>
+<text x="702" y="228" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">56 extra alerts</text>
+<text x="32" y="260" fill="#12332f" font-size="21" font-weight="700" text-anchor="start">Tuned 20 ms</text>
+<text x="314" y="260" fill="#12332f" font-size="19" font-weight="400" text-anchor="end">500 ms</text>
+<text x="32" y="284" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">Fewer interruptions</text>
+<rect x="354" y="246" width="217.00" height="15" rx="4" fill="#d8e9e1"/>
+<rect x="354" y="246" width="162.40" height="15" rx="4" fill="#007759"/>
+<text x="657" y="261" fill="#007759" font-size="21" font-weight="700" text-anchor="end">74.8%</text>
+<text x="354" y="284" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">702 of 938 words</text>
+<rect x="702" y="246" width="217.00" height="15" rx="4" fill="#f3e3d6"/>
+<rect x="702" y="246" width="60.80" height="15" rx="4" fill="#a4471c"/>
+<text x="1005" y="261" fill="#a4471c" font-size="21" font-weight="700" text-anchor="end">3.36</text>
+<text x="702" y="284" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">30 extra alerts</text>
+<text x="32" y="316" fill="#12332f" font-size="21" font-weight="700" text-anchor="start">Earlybird</text>
+<text x="314" y="316" fill="#12332f" font-size="19" font-weight="400" text-anchor="end">500 ms</text>
+<text x="32" y="340" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">Compact research model</text>
+<rect x="354" y="302" width="217.00" height="15" rx="4" fill="#d8e9e1"/>
+<rect x="354" y="302" width="153.38" height="15" rx="4" fill="#007759"/>
+<text x="657" y="317" fill="#007759" font-size="21" font-weight="700" text-anchor="end">70.7%</text>
+<text x="354" y="340" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">663 of 938 words</text>
+<rect x="702" y="302" width="217.00" height="15" rx="4" fill="#f3e3d6"/>
+<rect x="702" y="302" width="87.15" height="15" rx="4" fill="#a4471c"/>
+<text x="1005" y="317" fill="#a4471c" font-size="21" font-weight="700" text-anchor="end">4.82</text>
+<text x="702" y="340" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">43 extra alerts</text>
+<text x="32" y="372" fill="#12332f" font-size="21" font-weight="700" text-anchor="start">Earlybird E02</text>
+<text x="314" y="372" fill="#12332f" font-size="19" font-weight="400" text-anchor="end">500 ms</text>
+<text x="32" y="396" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">Compact finalist</text>
+<rect x="354" y="358" width="217.00" height="15" rx="4" fill="#d8e9e1"/>
+<rect x="354" y="358" width="150.84" height="15" rx="4" fill="#007759"/>
+<text x="657" y="373" fill="#007759" font-size="21" font-weight="700" text-anchor="end">69.5%</text>
+<text x="354" y="396" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">652 of 938 words</text>
+<rect x="702" y="358" width="217.00" height="15" rx="4" fill="#f3e3d6"/>
+<rect x="702" y="358" width="52.70" height="15" rx="4" fill="#a4471c"/>
+<text x="1005" y="373" fill="#a4471c" font-size="21" font-weight="700" text-anchor="end">2.91</text>
+<text x="702" y="396" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">26 extra alerts</text>
+<rect x="32" y="410" width="976.00" height="1" rx="0" fill="#d7e2dc"/>
+<text x="32" y="442" fill="#12332f" font-size="21" font-weight="700" text-anchor="start">Original Nemotron</text>
+<text x="314" y="442" fill="#12332f" font-size="19" font-weight="400" text-anchor="end">250 ms</text>
+<text x="32" y="466" fill="#a4471c" font-size="17" font-weight="400" text-anchor="start">Over alert limit</text>
+<rect x="354" y="428" width="217.00" height="15" rx="4" fill="#d8e9e1"/>
+<rect x="354" y="428" width="126.54" height="15" rx="4" fill="#007759"/>
+<text x="657" y="443" fill="#007759" font-size="21" font-weight="700" text-anchor="end">58.3%</text>
+<text x="354" y="466" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">547 of 938 words</text>
+<rect x="702" y="428" width="217.00" height="15" rx="4" fill="#f3e3d6"/>
+<rect x="702" y="428" width="113.50" height="15" rx="4" fill="#a4471c"/>
+<text x="1005" y="443" fill="#a4471c" font-size="21" font-weight="700" text-anchor="end">6.28</text>
+<text x="702" y="466" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">56 extra alerts</text>
+<text x="32" y="498" fill="#12332f" font-size="21" font-weight="700" text-anchor="start">Tuned 20 ms</text>
+<text x="314" y="498" fill="#12332f" font-size="19" font-weight="400" text-anchor="end">250 ms</text>
+<text x="32" y="522" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">Shorter preview</text>
+<rect x="354" y="484" width="217.00" height="15" rx="4" fill="#d8e9e1"/>
+<rect x="354" y="484" width="141.12" height="15" rx="4" fill="#007759"/>
+<text x="657" y="499" fill="#007759" font-size="21" font-weight="700" text-anchor="end">65.0%</text>
+<text x="354" y="522" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">610 of 938 words</text>
+<rect x="702" y="484" width="217.00" height="15" rx="4" fill="#f3e3d6"/>
+<rect x="702" y="484" width="68.91" height="15" rx="4" fill="#a4471c"/>
+<text x="1005" y="499" fill="#a4471c" font-size="21" font-weight="700" text-anchor="end">3.81</text>
+<text x="702" y="522" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">34 extra alerts</text>
+<text x="32" y="554" fill="#12332f" font-size="21" font-weight="700" text-anchor="start">Earlybird E02</text>
+<text x="314" y="554" fill="#12332f" font-size="19" font-weight="400" text-anchor="end">250 ms</text>
+<text x="32" y="578" fill="#a4471c" font-size="17" font-weight="400" text-anchor="start">Over alert limit</text>
+<rect x="354" y="540" width="217.00" height="15" rx="4" fill="#d8e9e1"/>
+<rect x="354" y="540" width="128.16" height="15" rx="4" fill="#007759"/>
+<text x="657" y="555" fill="#007759" font-size="21" font-weight="700" text-anchor="end">59.1%</text>
+<text x="354" y="578" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">554 of 938 words</text>
+<rect x="702" y="540" width="217.00" height="15" rx="4" fill="#f3e3d6"/>
+<rect x="702" y="540" width="68.91" height="15" rx="4" fill="#a4471c"/>
+<text x="1005" y="555" fill="#a4471c" font-size="21" font-weight="700" text-anchor="end">3.81</text>
+<text x="702" y="578" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">34 extra alerts</text>
+<rect x="32" y="592" width="976.00" height="1" rx="0" fill="#d7e2dc"/>
+<text x="32" y="624" fill="#12332f" font-size="21" font-weight="700" text-anchor="start">Original Nemotron</text>
+<text x="314" y="624" fill="#12332f" font-size="19" font-weight="400" text-anchor="end">100 ms</text>
+<text x="32" y="648" fill="#a4471c" font-size="17" font-weight="400" text-anchor="start">Over alert limit</text>
+<rect x="354" y="610" width="217.00" height="15" rx="4" fill="#d8e9e1"/>
+<rect x="354" y="610" width="5.09" height="15" rx="4" fill="#007759"/>
+<text x="657" y="625" fill="#007759" font-size="21" font-weight="700" text-anchor="end">2.3%</text>
+<text x="354" y="648" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">22 of 938 words</text>
+<rect x="702" y="610" width="217.00" height="15" rx="4" fill="#f3e3d6"/>
+<rect x="702" y="610" width="113.50" height="15" rx="4" fill="#a4471c"/>
+<text x="1005" y="625" fill="#a4471c" font-size="21" font-weight="700" text-anchor="end">6.28</text>
+<text x="702" y="648" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">56 extra alerts</text>
+<text x="32" y="680" fill="#12332f" font-size="21" font-weight="700" text-anchor="start">Tuned 20 ms</text>
+<text x="314" y="680" fill="#12332f" font-size="19" font-weight="400" text-anchor="end">100 ms</text>
+<text x="32" y="704" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">Timing experiment</text>
+<rect x="354" y="666" width="217.00" height="15" rx="4" fill="#d8e9e1"/>
+<rect x="354" y="666" width="40.02" height="15" rx="4" fill="#007759"/>
+<text x="657" y="681" fill="#007759" font-size="21" font-weight="700" text-anchor="end">18.4%</text>
+<text x="354" y="704" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">173 of 938 words</text>
+<rect x="702" y="666" width="217.00" height="15" rx="4" fill="#f3e3d6"/>
+<rect x="702" y="666" width="40.54" height="15" rx="4" fill="#a4471c"/>
+<text x="1005" y="681" fill="#a4471c" font-size="21" font-weight="700" text-anchor="end">2.24</text>
+<text x="702" y="704" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">20 extra alerts</text>
+<text x="32" y="736" fill="#12332f" font-size="21" font-weight="700" text-anchor="start">Earlybird E02</text>
+<text x="314" y="736" fill="#12332f" font-size="19" font-weight="400" text-anchor="end">100 ms</text>
+<text x="32" y="760" fill="#a4471c" font-size="17" font-weight="400" text-anchor="start">Over alert limit</text>
+<rect x="354" y="722" width="217.00" height="15" rx="4" fill="#d8e9e1"/>
+<rect x="354" y="722" width="33.08" height="15" rx="4" fill="#007759"/>
+<text x="657" y="737" fill="#007759" font-size="21" font-weight="700" text-anchor="end">15.2%</text>
+<text x="354" y="760" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">143 of 938 words</text>
+<rect x="702" y="722" width="217.00" height="15" rx="4" fill="#f3e3d6"/>
+<rect x="702" y="722" width="58.78" height="15" rx="4" fill="#a4471c"/>
+<text x="1005" y="737" fill="#a4471c" font-size="21" font-weight="700" text-anchor="end">3.25</text>
+<text x="702" y="760" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">29 extra alerts</text>
+<rect x="32" y="773" width="976.00" height="1" rx="0" fill="#d7e2dc"/>
+<text x="32" y="799" fill="#50645f" font-size="17" font-weight="400" text-anchor="start">Scales run from 0 to 100% and 0 to 12 alerts per hour. Extra alerts can include duplicates or missing labels.</text>
+</g>
+</svg>
