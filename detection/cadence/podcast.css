@@ -1,0 +1,65 @@
+.podcast{display:grid;grid-template-columns:1fr 1.05fr;column-gap:clamp(22px,4vw,62px);align-items:center;padding-block:clamp(34px,5vw,70px) 24px}
+.podcast>*{min-width:0}
+.podcast h1{font-size:clamp(3.1rem,5.25vw,4.9rem);line-height:1.02;margin:22px 0}
+.podcast h1 em{white-space:normal}
+.podcast .lede{font-size:clamp(1.1rem,1.67vw,1.35rem);line-height:1.44}
+.podcopy .lede+p{margin-top:17px;color:var(--dim);line-height:1.55}
+.podlinks{display:flex;align-items:center;flex-wrap:wrap;gap:6px 20px;margin-top:25px;font-size:15px;font-weight:650}
+.podlinks a{padding-block:11px}
+.podlinks a:first-child{color:var(--cream);background:var(--green);padding-inline:18px;text-decoration:none;border-radius:5px}
+.podlinks a:first-child:hover{background:var(--ink)}
+.podplot{background:var(--ink);color:var(--cream);border-radius:10px;padding:clamp(18px,2.6vw,32px);min-width:0}
+.podplot figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;font:500 clamp(21px,2vw,26px)/1.15 var(--display);letter-spacing:-.025em}
+.podplot figcaption span{color:#b7d4c6;font:12px var(--mono);letter-spacing:0}
+.podplot fieldset{position:relative;display:grid;grid-template-columns:1fr 1fr;min-width:0;margin:21px 0 0;padding:0;border:none}
+.podplot legend,.podplot input{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0;border:none;margin:0}
+.podplot label{background:#234740;color:#e5f0ea;display:flex;align-items:center;justify-content:center;min-height:45px;padding:7px 4px;text-align:center;font:600 clamp(.8rem,1.22vw,.94rem)/1.25 var(--body);cursor:pointer}
+.podplot label[for=allow]{border-radius:5px 0 0 5px}
+.podplot label[for=full]{border-radius:0 5px 5px 0}
+.podplot input:checked+label{background:var(--lime);color:var(--ink);font-weight:750}
+.podplot input:focus-visible+label{outline:2px solid white;outline-offset:4px;z-index:1}
+.podhead,.podrow{grid-column:1/-1;display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:4px 6%;align-items:center;padding:14px 0;border-bottom:1px solid #41625a}
+.podhead{align-items:end;font-size:13px;line-height:1.33;color:#d4e4db;padding:22px 0 11px}
+.podrow h3{margin:0;font:650 1rem/1.25 var(--body);letter-spacing:-.025em}
+.podrow h3 span{display:block;color:#c2d5c9;font:normal .82rem var(--mono);margin-top:4px}
+.podrow small{grid-column:2/-1;color:#b7d4c6;font-size:.78rem;margin-top:4px}
+.podval b{font:550 1.68rem/1.16 var(--body);letter-spacing:-.04em}
+.podval .rail{background:#33554d;height:6px;border-radius:3px;margin-top:5px}
+.podval i{display:block;height:100%;border-radius:3px;background:#9de4c6;transition:width .25s ease}
+.podval.harm i{background:#ff9460}
+.podhead+.podrow h3{color:var(--lime)}
+.podnote{grid-column:1/-1;padding-top:17px;color:#e4eee7;font-size:.91rem;line-height:1.48}
+#full:checked~* .allow,#full:checked~.allow,#allow:checked~* .full,#allow:checked~.full{display:none}
+.poddetails{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:10px;margin-top:36px;line-height:1.55}
+.poddetails summary{cursor:pointer;min-height:44px;padding:11px 0;font-weight:650;color:var(--green)}
+.poddetails p{max-width:740px;margin:12px 0;color:var(--dim)}
+#live{border-top:2px solid var(--ink)}
+#live h2{margin-top:20px}
+@media(max-width:900px){
+ .podcast{grid-template-columns:minmax(0,1fr);gap:29px}
+ .podcopy{max-width:620px}
+ .poddetails{margin-top:0}
+ .podcast h1{font-size:clamp(2.47rem,8.2vw,4rem)}
+ .podplot label{font-size:.9rem}
+}
+@media(max-width:510px){
+ .podcast{gap:20px}
+ .podcast h1{margin:15px 0}
+ .podcopy .lede+p{font-size:16px}
+ .podplot{padding:17px 14px;margin-inline:-4px}
+ .podplot label,.podhead{font-size:12px}
+ .podlinks{font-size:14px;gap:10px;margin-top:16px}
+ .podlinks a:first-child{padding-inline:12px}
+ .podrow h3{font-size:.9rem}
+ .podhead,.podrow{grid-template-columns:1.12fr .88fr 1fr;gap:4px 4%}
+ .podrow small{grid-column:1/-1;font-size:.78rem}
+ .podrow h3 span{font-size:.77rem}
+ .podplot figcaption span{font-size:11px}
+}
+@media(max-width:380px){
+ .podplot label{font-size:11px}
+ .podhead{font-size:11px}
+ .podrow h3{font-size:.84rem}
+ .podlinks{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.podval i{transition:none}}

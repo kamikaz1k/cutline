@@ -19,7 +19,7 @@ Both inventories are public. They list the project-relative path, size and SHA-2
 
 On 30 December 2026, fresh downloads of all 1,682 project files matched the originals by size and SHA-256. That count includes two archive cards, two manifests and the six files in the Space. The history review covered 18 model commits, 26 prediction commits and two Space commits. Anonymous access failed for all three private repositories. A separate restore test recovered a Nemotron score array and an Earlybird weight file, then verified that a second restore left both files untouched.
 
-Later on 30 December, the [GitHub checkout](https://github.com/kamikaz1k/cutline) and the [Space](https://huggingface.co/spaces/kamikaz1k/cutline) became public. Both archives stayed private. The original verification record preserves their status at backup time. The [release notes](../docs/HUGGING_FACE.md) record the independent signed-out checks.
+Later on 30 December, the [GitHub checkout](https://github.com/kamikaz1k/cutline) and the [Space](https://huggingface.co/spaces/kamikaz1k/cutline) became public. Both archives stayed private. The [verification record](remotes.json) preserves both private archive revisions and now pins the public Build 12 Space. All six files matched the checkout in a fresh signed-out download. See the [release notes](../docs/HUGGING_FACE.md) for the model card and Space revisions.
 
 The 50.07 GB cleanup set has two recovery paths. The 21.53 GB of historical scores require access to the private prediction archive. The other 28.54 GB can be rebuilt offline on the original Mac. The recovery test reconstructed all 1,160 local files in temporary directories and matched every original SHA-256. That included 9,196 development clips for Nemotron and 30,768 training clips for Earlybird. Neither reconstruction trains a model.
 
@@ -27,7 +27,7 @@ Recordings, transcripts, timing annotations, speaker lists, intermediate speech 
 
 ## Restore from Hugging Face
 
-For the iPhone app, follow [Cutline Pods setup](../podcasts/README.md#prepare-a-mac). Run `podcasts/Scripts/prepare-models.sh --restore` to download and verify both Metal detectors from the [public model release](https://huggingface.co/kamikaz1k/cutline-pods) without signing in. The installed app bundles them. The remaining instructions cover the separate private archives for research and recovery.
+For the iPhone app, follow [Cutline Pods setup](../podcasts/README.md#prepare-a-mac) and run `podcasts/Scripts/prepare-pods.sh`. It prepares TinyASR, both Nemotron detectors and the Spotify SDK without signing in. To restore only the two Metal detectors from the [public model release](https://huggingface.co/kamikaz1k/cutline-pods), run `podcasts/Scripts/prepare-models.sh --restore`.
 
 For research recovery, use an environment with `huggingface_hub` and sign in with `hf auth login` using an account that has access to the repository listed [above](#what-is-stored-where). No token belongs in the checkout. The following commands show how to restore individual folders or a specific comparison.
 

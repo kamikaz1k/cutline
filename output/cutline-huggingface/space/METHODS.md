@@ -1,5 +1,21 @@
 # How to read the Cutline results
 
+## Podcast playback in Build 12
+
+The podcast panel measures **what got edited** by the Swift player. A local file lets a detector inspect upcoming speech. The preview limits which future samples can inform the cut. It is independent of startup time, scan speed and the amount waiting in the playback queue.
+
+- The M1 Max Mac processed a 1,157.26 s mix of NaturalVoices podcast excerpts with 116 marked words and 120 clean clips. We measured the actual merged edits against the original word times. A neighboring cut may cover a word even if the detector predicted a different one.
+- Whole-word scoring requires a cut to span the complete word. First-sound scoring allows the opening phoneme and requires everything after it to be covered. Changing the scoring rule leaves the audio unchanged.
+- A clean clip counts once if any cut overlaps it, including spillover. Clean audio lost sums those overlaps. A cut that touches no marked target at all is an unmatched cut. One cut may touch several clips.
+- TinyASR uses one unchanged [Telegram en-ru-uk pack and Silero VAD](https://huggingface.co/TelegramMessenger/TinyASR) on the CPU. With 3 s of lookahead it decodes overlapping 4.8 s windows every 1.6 s. A guarded region gives words near the boundary time to finish. It pads estimated word boundaries by up to 320 ms on each side. Nemotron reaches back by the selected lookahead and forward 240 ms from an alert.
+- Separately, an iPhone 17 Pro processed a 50.97 s sample with eight marked words and four clean clips. We scored whole words only. The first processed block is a local processing measurement. Network speed and queueing also affect audible startup.
+
+Read the [full playback report](https://github.com/kamikaz1k/cutline/blob/master/docs/PODCAST_PLAYBACK.md) and [six-row CSV](https://github.com/kamikaz1k/cutline/blob/master/docs/podcast-playback.csv). The suffixes `_ms` and `_s` mean milliseconds and seconds. Scan speed is audio duration divided by processing time. The first-sound field is empty for the phone runs. These are single runs on reused material. Results on other shows are uncertain.
+
+## Live timing study
+
+The rest of this document and the two local CSVs describe the earlier 938-word experiment. The player results above and the live test below have different rules.
+
 ## Question
 
 With the first phoneme allowed through, how many timed target words can one correct mute protect at 100, 250 and 500 ms of added playback delay? Improve on the previous leading count without raising false alerts on either ordinary controls or deliberately selected clean soundalikes. Each alert counts before merging audio edits. An extra alert on a clip that already contains targets is reported separately.

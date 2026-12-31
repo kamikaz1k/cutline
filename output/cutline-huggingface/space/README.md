@@ -1,29 +1,40 @@
 ---
-title: Cutline · Can we catch a word in time?
+title: Cutline · TinyASR for podcasts
 emoji: 🎚️
 colorFrom: green
 colorTo: yellow
 sdk: static
 app_file: index.html
 pinned: false
-short_description: Compare detection at 100, 250 and 500 ms of playback delay
+short_description: Compare podcast edits with TinyASR and Nemotron on iPhone
 ---
 
-# Cutline
+# Cutline Pods
 
-What happens when a streaming profanity detector gets four chances to act for every one it used to have? Explore three playback delays, two levels of mute precision and two independently counted kinds of false alerts. All values come from prior experiments. The page runs in your browser with no inference service.
+The Cutline iPhone player can hear a few seconds of a recorded podcast before you do. **TinyASR with a 3 s preview** gave us the best balance of missed words and interruptions in clean speech. The player runs locally and uses the word timings to place bleeps or mutes.
 
-Open `index.html` offline or use the Space. Choose **100 ms**, **Primary** and **Previous best** to reproduce the leading comparison. Then switch to **Every fourth decision** to isolate the opportunities to act while keeping the classifier, thresholds and smoothing history fixed.
+[Build the app](https://github.com/kamikaz1k/cutline/blob/master/podcasts/README.md#prepare-a-mac) · [Playback results](https://github.com/kamikaz1k/cutline/blob/master/docs/PODCAST_PLAYBACK.md) · [Telegram TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) · [Cutline Nemotron exports](https://huggingface.co/kamikaz1k/cutline-pods)
+
+## Why we chose TinyASR
+
+On the same 19-minute podcast mix through the Swift player on an M1 Max Mac, TinyASR covered **105 of 116** marked words with the first sound allowed and touched **4 of 120** clean clips. The former 500 ms Nemotron default covered 89 and touched 9. With the same 3 s preview, Nemotron covered 108 but touched 37. Switching to whole-word scoring in the Space shows how much the opening sound matters.
+
+We also ran the app on an iPhone 17 Pro. TinyASR covered all eight words and left all four clean clips intact on a separate 51-second sample. These recordings were reused during development. The filter can miss explicit words or interrupt unrelated speech on a new show.
+
+## What if the audio is live?
+
+A live detector has to wait for each sample. TinyASR exceeded the original false-alert limits at every tested live delay. Explore the earlier streaming study separately at **100, 250 and 500 ms**. Select **100 ms**, **Primary** and **Previous best**, then **Every fourth decision** to isolate how often the detector gets to act.
 
 ## Files
 
-- [aggregate.csv](aggregate.csv) contains 66 rows from the locked clip comparison.
-- [checks.csv](checks.csv) contains 166 aggregate rows for the uninterrupted replay and the four recording offsets.
-- [metric.py](metric.py) scores a list of timestamped words and alert decisions with Python 3.10 or later. It uses only the standard library.
-- [Methods and data dictionary](METHODS.md) describes labels, controls, timing assumptions, limits and the difference between a matched alert and a successful edit.
+- The [Build 12 playback CSV](https://github.com/kamikaz1k/cutline/blob/master/docs/podcast-playback.csv) contains the three Mac passes and the three iPhone checks.
+- [aggregate.csv](aggregate.csv) contains 66 rows from the original live timing study.
+- [checks.csv](checks.csv) contains 166 rows for uninterrupted playback and shifted clips in that study.
+- [metric.py](metric.py) scores timed words and live alerts with Python 3.10 or later using only the standard library.
+- [Methods and data dictionary](METHODS.md) explains the difference between output coverage, false alerts and deadlines.
 
-These files contain aggregate results, a worked numerical example and scoring code. Audio, individual annotations, model tensors and training inputs are excluded. This is a research comparison of a limited English vocabulary. It cannot certify that a recording is free of profanity.
+Open `index.html` offline or use this Space. It displays aggregate results in your browser. No inference service, recordings, per-clip annotations, model tensors or training data are included.
 
-## Starting points
+## Credits
 
-We used the [NaturalVoices speech release](https://huggingface.co/datasets/JHU-SmileLab/NaturalVoices_VC_870h), the [Earlybird-29M release](https://huggingface.co/sahilmahendrakar/Earlybird-29M) and the [MLX conversion](https://huggingface.co/mlx-community/nemotron-3.5-asr-streaming-0.6b) of [NVIDIA’s Nemotron 3.5 streaming ASR model](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b). This experiment measures custom classifiers, edits and timing decisions. Its figures do not describe the general performance of those releases.
+We used [NaturalVoices](https://huggingface.co/datasets/JHU-SmileLab/NaturalVoices_VC_870h), [Telegram TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) with its [native decoder](https://github.com/dkaraush/tinyasr), [Earlybird-29M](https://huggingface.co/sahilmahendrakar/Earlybird-29M) and the [MLX conversion](https://huggingface.co/mlx-community/nemotron-3.5-asr-streaming-0.6b) of [NVIDIA Nemotron 3.5 ASR](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b). These results measure Cutline’s own English filters.

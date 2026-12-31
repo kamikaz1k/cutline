@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
   <meta name="referrer" content="no-referrer">
-  <title>Can we catch a word in time? · Cutline</title>
+  <title>Cutline Pods · TinyASR and Nemotron</title>
   <style>*{box-sizing:border-box}
 :root{--cream:#faf8f1;--ink:#102e29;--green:#006750;--orange:#ed7541;--rust:#a93f17;--dim:#4d625a;--rule:#d4dbd0;--lime:#c8ef84;--mono:ui-monospace,"SFMono-Regular",Menlo,monospace;--body:"Avenir Next",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--display:"Iowan Old Style","Palatino Linotype",Georgia,serif}
 body{background:var(--cream);color:var(--ink);font:400 17px/1.57 var(--body);margin:0;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -193,17 +193,85 @@ button:hover{border-color:currentColor}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 
+
+.podcast{display:grid;grid-template-columns:1fr 1.05fr;column-gap:clamp(22px,4vw,62px);align-items:center;padding-block:clamp(34px,5vw,70px) 24px}
+.podcast>*{min-width:0}
+.podcast h1{font-size:clamp(3.1rem,5.25vw,4.9rem);line-height:1.02;margin:22px 0}
+.podcast h1 em{white-space:normal}
+.podcast .lede{font-size:clamp(1.1rem,1.67vw,1.35rem);line-height:1.44}
+.podcopy .lede+p{margin-top:17px;color:var(--dim);line-height:1.55}
+.podlinks{display:flex;align-items:center;flex-wrap:wrap;gap:6px 20px;margin-top:25px;font-size:15px;font-weight:650}
+.podlinks a{padding-block:11px}
+.podlinks a:first-child{color:var(--cream);background:var(--green);padding-inline:18px;text-decoration:none;border-radius:5px}
+.podlinks a:first-child:hover{background:var(--ink)}
+.podplot{background:var(--ink);color:var(--cream);border-radius:10px;padding:clamp(18px,2.6vw,32px);min-width:0}
+.podplot figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;font:500 clamp(21px,2vw,26px)/1.15 var(--display);letter-spacing:-.025em}
+.podplot figcaption span{color:#b7d4c6;font:12px var(--mono);letter-spacing:0}
+.podplot fieldset{position:relative;display:grid;grid-template-columns:1fr 1fr;min-width:0;margin:21px 0 0;padding:0;border:none}
+.podplot legend,.podplot input{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0;border:none;margin:0}
+.podplot label{background:#234740;color:#e5f0ea;display:flex;align-items:center;justify-content:center;min-height:45px;padding:7px 4px;text-align:center;font:600 clamp(.8rem,1.22vw,.94rem)/1.25 var(--body);cursor:pointer}
+.podplot label[for=allow]{border-radius:5px 0 0 5px}
+.podplot label[for=full]{border-radius:0 5px 5px 0}
+.podplot input:checked+label{background:var(--lime);color:var(--ink);font-weight:750}
+.podplot input:focus-visible+label{outline:2px solid white;outline-offset:4px;z-index:1}
+.podhead,.podrow{grid-column:1/-1;display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:4px 6%;align-items:center;padding:14px 0;border-bottom:1px solid #41625a}
+.podhead{align-items:end;font-size:13px;line-height:1.33;color:#d4e4db;padding:22px 0 11px}
+.podrow h3{margin:0;font:650 1rem/1.25 var(--body);letter-spacing:-.025em}
+.podrow h3 span{display:block;color:#c2d5c9;font:normal .82rem var(--mono);margin-top:4px}
+.podrow small{grid-column:2/-1;color:#b7d4c6;font-size:.78rem;margin-top:4px}
+.podval b{font:550 1.68rem/1.16 var(--body);letter-spacing:-.04em}
+.podval .rail{background:#33554d;height:6px;border-radius:3px;margin-top:5px}
+.podval i{display:block;height:100%;border-radius:3px;background:#9de4c6;transition:width .25s ease}
+.podval.harm i{background:#ff9460}
+.podhead+.podrow h3{color:var(--lime)}
+.podnote{grid-column:1/-1;padding-top:17px;color:#e4eee7;font-size:.91rem;line-height:1.48}
+#full:checked~* .allow,#full:checked~.allow,#allow:checked~* .full,#allow:checked~.full{display:none}
+.poddetails{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:10px;margin-top:36px;line-height:1.55}
+.poddetails summary{cursor:pointer;min-height:44px;padding:11px 0;font-weight:650;color:var(--green)}
+.poddetails p{max-width:740px;margin:12px 0;color:var(--dim)}
+#live{border-top:2px solid var(--ink)}
+#live h2{margin-top:20px}
+@media(max-width:900px){
+ .podcast{grid-template-columns:minmax(0,1fr);gap:29px}
+ .podcopy{max-width:620px}
+ .poddetails{margin-top:0}
+ .podcast h1{font-size:clamp(2.47rem,8.2vw,4rem)}
+ .podplot label{font-size:.9rem}
+}
+@media(max-width:510px){
+ .podcast{gap:20px}
+ .podcast h1{margin:15px 0}
+ .podcopy .lede+p{font-size:16px}
+ .podplot{padding:17px 14px;margin-inline:-4px}
+ .podplot label,.podhead{font-size:12px}
+ .podlinks{font-size:14px;gap:10px;margin-top:16px}
+ .podlinks a:first-child{padding-inline:12px}
+ .podrow h3{font-size:.9rem}
+ .podhead,.podrow{grid-template-columns:1.12fr .88fr 1fr;gap:4px 4%}
+ .podrow small{grid-column:1/-1;font-size:.78rem}
+ .podrow h3 span{font-size:.77rem}
+ .podplot figcaption span{font-size:11px}
+}
+@media(max-width:380px){
+ .podplot label{font-size:11px}
+ .podhead{font-size:11px}
+ .podrow h3{font-size:.84rem}
+ .podlinks{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.podval i{transition:none}}
 </style>
 </head>
 <body id="top">
 <header class="topline shell">
   <a href="#top" class="mark"><svg width="25" height="23" viewBox="0 0 25 23" fill="none" aria-hidden="true"><path d="M2 8v7M7 4v15M12 0v23" stroke="currentColor" stroke-width="3"/><path d="M17 11.5h8" stroke="var(--orange)" stroke-width="3"/></svg>Cutline</a>
-  <nav><a href="#compare">Compare</a><a href="#article">Story</a></nav>
+  <nav><a href="#podcasts">Pods</a><a href="#live">Live</a><a href="#article">Story</a></nav>
 </header>
 <article class="shell" id="article" tabindex="-1" aria-labelledby="title">
-<div class="topline"><a href="#top">← Back to results</a><span class="kicker">13 min read</span></div>
-<h1 id="title">Can we catch a word in time?</h1>
-<p>Our biggest jump in measured coverage began with a single sound.</p>
+<div class="topline"><a href="#top">← Back to results</a><span class="kicker">15 min read</span></div>
+<h1 id="title">Why Cutline chose TinyASR for podcasts</h1>
+<p>One setting covered three more words. It also took more than four extra minutes out of a 19-minute recording.</p>
+<p>When we let both detectors look three seconds ahead, Nemotron reached back three seconds from each alert. Telegram TinyASR gave us word times instead. We could bleep the word and keep more of the sentence. That made <strong>TinyASR at 3 seconds</strong> our choice for the Cutline Pods iPhone player.</p>
+<p>The story began with a much tighter deadline.</p>
 <p>Imagine someone beginning an F-word. An /f/ on its own could just as easily be the start of “fine.” Would you mind hearing the /f/ if you heard nothing after it?</p>
 <p>That question changed our 250 ms result from <strong>10 to 387</strong> successful mutes out of 938 podcast words. Same recordings. Same model. Same alerts. We had changed what we asked the player to protect.</p>
 <p>Then we tried to teach a detector to take advantage of that extra time. Here’s what we learned about listening to real people, looking inside a recognizer and giving it four chances to act where it used to have one.</p>
@@ -260,18 +328,76 @@ button:hover{border-color:currentColor}
 <p>We could also move the recording for the new model’s recalibrated 80 ms control. At 100 ms the faster clock covered 51, 44, 30 and 41 additional words respectively. Each time, one or both kinds of false alert rose against that control. At 250 ms the lead ranged from a loss of four to a gain of 22. The extra opportunities clearly helped at the shortest delay. Their cost depends on what we compare them with.</p>
 <p>We used 5,000 paired resamples of linked groups. The 95% intervals for changes in coverage were +2.44 to +9.08 percentage points at 100 ms, −1.69 to +3.99 at 250 ms and −8.49 to +0.51 at 500 ms. Just 34 groups supplied the marked words. Three supplied 573 of them. We have returned to this benchmark many times.</p>
 <p>The ordinary false-alert intervals all allow increases on new material. Even on these clips, lower totals hide different mistakes. At 100 ms just one ordinary clip triggered both systems.</p>
+<h2>Why the podcast result changed</h2>
+<p>A live microphone has to wait for the speaker. Our player already has access to the next part of an episode. We tried four English-capable TinyASR packs and picked a single 40.46 MB combination of the en-ru-uk model and Silero voice activity detector. The player checks overlapping sections on the phone’s CPU and adds a short margin around listed English words. We kept the original model weights.</p>
+<p>We replayed the same 19-minute mix of podcast excerpts through the Swift player on a Mac. We scored the audio that would reach the listener. The opening sound could pass. A clean clip counted if even a small part of it disappeared.</p>
+<div class="wide" tabindex="0" role="region" aria-label="Results by podcast setting. Scroll horizontally to read all columns."><table><thead><tr><th scope="col">Podcast setting</th><th scope="col">Covered out of 116</th><th scope="col">Clean clips hit out of 120</th><th scope="col">Clean audio lost</th></tr></thead><tbody><tr><th scope="row">TinyASR at 3 s</th><td>105</td><td>4</td><td>0.50 s</td></tr><tr><th scope="row">Nemotron at 500 ms</th><td>89</td><td>9</td><td>3.42 s</td></tr><tr><th scope="row">Nemotron at 3 s</th><td>108</td><td>37</td><td>42.96 s</td></tr></tbody></table></div>
+<p>TinyASR hid 102 words completely and covered another three after the first sound. Compared with the old 500 ms default that meant 16 more timely edits and five fewer clean clips interrupted. Its cuts removed 99.40 seconds overall, including the words we wanted to hide. Nemotron removed 84.56 seconds at 500 ms and 356.04 seconds at 3 seconds.</p>
+<p>On an iPhone 17 Pro we also ran the Build 12 player on a separate 51-second sample. TinyASR covered all eight words and touched none of the four clean excerpts. That confirms that the phone can run the filter. It leaves open how often a listener will notice a mistake on an unfamiliar show.</p>
+<p>The live result held up. TinyASR exceeded our clean-speech limits at 100, 250 and 500 ms. Tuned Nemotron still leads our short tests at 100 and 250 ms and staged Nemotron leads at 500 ms.</p>
 <h2>What we would do next</h2>
 <p>At 100 ms, 354 targets had no matching alert. Another 408 were already too late even with instantaneous computation at the same decision time. Only 17 first crossed the deadline because of processing. Three edits cut out too soon. Hardware alone has little room to rescue these decisions.</p>
 <p>We would freeze these options and play unfamiliar, uninterrupted episodes through them. Give listeners the same passages in random order. Ask whether they could identify the target, whether a clean word vanished and which edit they preferred. Vary the start time independently of the speech. Keep a separate set of shows untouched for the next decision.</p>
 <p>The best result in a table is only useful if it sounds better with the screen off.</p>
 <a class="return" href="#compare">Explore all three delays →</a></article>
 <main>
-  <section class="hero shell spread">
+  
+  <section class="shell podcast" id="podcasts" aria-labelledby="podTitle">
+    <div class="podcopy">
+      <p class="kicker">Cutline Pods &nbsp; / &nbsp; iPhone</p>
+      <h1 id="podTitle">Bleep the word.<br><em>Keep the sentence.</em></h1>
+      <p class="lede">Our pick for recorded podcasts is <strong>TinyASR with 3 seconds of lookahead</strong>. It reads ahead on the phone to find where a word starts and ends.</p>
+      <p>On the same podcast mix, it covered 16 more words than our old 500 ms setting and interrupted five fewer clean clips, allowing the first sound through.</p>
+      <div class="podlinks"><a href="https://github.com/kamikaz1k/cutline/blob/master/podcasts/README.md#prepare-a-mac" target="_blank" rel="noopener noreferrer">Build the player ↗</a><a href="https://github.com/kamikaz1k/cutline/blob/master/docs/PODCAST_PLAYBACK.md" target="_blank" rel="noopener noreferrer">Read the test ↗</a></div>
+    </div>
+    <figure class="podplot" aria-labelledby="podcaption">
+      <figcaption id="podcaption">The same 19-minute mix <span>Mac M1 Max</span></figcaption>
+      <fieldset>
+        <legend>Count a word as covered when</legend>
+        <input id="allow" name="score" type="radio" checked><label for="allow">First sound allowed</label>
+        <input id="full" name="score" type="radio"><label for="full">Whole word hidden</label>
+        <div class="podhead"><span>Detector</span><span>Covered<br>of 116</span><span>Clean clips hit<br>of 120</span></div>
+        
+          <div class="podrow">
+            <h3>TinyASR<span>3 s</span></h3>
+            <div class="podval"><b class="allow">105</b><b class="full">102</b>
+              <div class="rail" aria-hidden="true"><i class="allow" style="width:90.517%"></i><i class="full" style="width:87.931%"></i></div>
+            </div>
+            <div class="podval harm"><b>4</b><div class="rail" aria-hidden="true"><i style="width:3.333%"></i></div></div>
+            <small>0.50 s removed from clean clips</small>
+          </div>
+          <div class="podrow">
+            <h3>Nemotron<span>500 ms</span></h3>
+            <div class="podval"><b class="allow">89</b><b class="full">83</b>
+              <div class="rail" aria-hidden="true"><i class="allow" style="width:76.724%"></i><i class="full" style="width:71.552%"></i></div>
+            </div>
+            <div class="podval harm"><b>9</b><div class="rail" aria-hidden="true"><i style="width:7.500%"></i></div></div>
+            <small>3.42 s removed from clean clips</small>
+          </div>
+          <div class="podrow">
+            <h3>Nemotron<span>3 s</span></h3>
+            <div class="podval"><b class="allow">108</b><b class="full">108</b>
+              <div class="rail" aria-hidden="true"><i class="allow" style="width:93.103%"></i><i class="full" style="width:93.103%"></i></div>
+            </div>
+            <div class="podval harm"><b>37</b><div class="rail" aria-hidden="true"><i style="width:30.833%"></i></div></div>
+            <small>42.96 s removed from clean clips</small>
+          </div>
+        <p class="podnote allow">At 3 s, Nemotron covered three more words than TinyASR but touched 33 more clean clips.</p>
+        <p class="podnote full">Requiring the entire word drops TinyASR from 105 to 102. The audio stays the same.</p>
+      </fieldset>
+    </figure>
+    <details class="poddetails">
+      <summary>What did we measure on the iPhone?</summary>
+      <p>In a separate 51-second sample, TinyASR at 3 s covered all eight marked words on an iPhone 17 Pro and touched none of four clean excerpts. The full scan took 3.54 s. The preview describes how far the player can read into the episode. It does not set a fixed wait before playback.</p>
+      <p>The chart above measures actual edits in the Mac player. Even a slight overlap counts as hitting a clean clip. We reused recordings from development and checked a short English word list. Words can slip through on any show.</p>
+    </details>
+  </section>
+  <section class="hero shell spread" id="live">
     <div>
-      <p class="kicker">Field notes &nbsp; / &nbsp; Streaming speech</p>
-      <h1>Can we catch a word <em>in time?</em></h1>
-      <p class="lede">Let the first sound through. Hide the rest. With 100 ms of playback delay, checking every 20 ms helped us cover <strong>156 of 938 words</strong>. Our previous best was 102.</p>
-      <p class="small">At 250 ms we gained just five words. At 500 ms the older model still wins.</p>
+      <p class="kicker">Live timing &nbsp; / &nbsp; 938 words</p>
+      <h2>What if the audio <em>is live?</em></h2>
+      <p class="lede">Live audio arrives one sample at a time. TinyASR exceeded our false-alert limits at all three live delays. With 100 ms to act, Tuned Nemotron covered <strong>156 of 938 words</strong> with the first sound allowed.</p>
+      <p class="small">Tuned 20 ms also led at 250 ms with 602. At 500 ms, staged Nemotron led with 741. These trials require the correct word class and include processing time.</p>
       <p class="jump"><a href="#compare">Explore all three delays ↓</a></p>
     </div>
     <figure class="timing">

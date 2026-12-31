@@ -105,6 +105,7 @@ def check_public(text):
 
 def page(doc, findings, private=False, *, full=True):
     from .reader import draft, render
+    from .podcast import player_panel
 
     def source(name):
         return (SOURCE / name).read_text()
@@ -133,7 +134,8 @@ def page(doc, findings, private=False, *, full=True):
     payload = compact(doc)
     js += f"\nstartComparison({inline(payload)},{inline(demo)});\n"
     slots = {
-        "CSS": css,
+        "CSS": css + "\n" + source("podcast.css"),
+        "PODCAST": player_panel(),
         "SCRIPT": js,
         "COMPARE": compare,
         "FINDINGS": findings,

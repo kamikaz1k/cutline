@@ -10,6 +10,7 @@ from .export import CSV, save
 from .history import previous_audio
 from .paths import BUDGETS, OUT, digest, read
 from .report import GRIDS, load
+from .podcast import PUBLIC_LINKS
 from .story import DRAFT, PUBLIC, RESULT, SOURCE, build, check_public
 
 ZIP = DRAFT.with_suffix(".zip")
@@ -35,6 +36,11 @@ FORBIDDEN = {
     "transcript",
 }
 DOC_LINKS = (
+    *PUBLIC_LINKS,
+    "https://github.com/kamikaz1k/cutline/blob/master/docs/podcast-playback.csv",
+    "https://huggingface.co/TelegramMessenger/TinyASR",
+    "https://github.com/dkaraush/tinyasr",
+    "https://huggingface.co/kamikaz1k/cutline-pods",
     "https://huggingface.co/datasets/JHU-SmileLab/NaturalVoices_VC_870h",
     "https://huggingface.co/sahilmahendrakar/Earlybird-29M",
     "https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b",
@@ -175,13 +181,20 @@ def vet(files):
             if any(u not in DOC_LINKS and "space/" + u not in FILES for u in links):
                 raise ValueError("Unexpected link in public document")
         if name.endswith(".html"):
+            # Only direct reader navigation to the reviewed setup and results is allowed.
+            static = text
+            for url in PUBLIC_LINKS:
+                anchor = f'<a href="{url}" target="_blank" rel="noopener noreferrer">'
+                if static.count(anchor) != 1:
+                    raise ValueError("Missing or repeated player link")
+                static = static.replace(anchor, '<a href="#top">')
             if re.search(
                 r"(?:https?:|<form|<audio|<object|<iframe|<embed|fetch\(|XMLHttpRequest|navigator\.|WebSocket|<link\b|\bsrc\s*=)",
-                text,
+                static,
                 re.IGNORECASE,
             ):
                 raise ValueError("Unexpected network surface in static page")
-            refs = re.findall(r'href="(.*?)"', text)
+            refs = re.findall(r'href="(.*?)"', static)
             assert all(r.startswith("#") or "space/" + r in FILES for r in refs)
     cross_check(files)
 
@@ -232,7 +245,7 @@ def main():
     archive(files, ZIP)
     Path("docs/CUTLINE_STORY.md").write_text(
         story.rstrip() + "\n\n---\n\n## Project notebook\n\n"
-        "[First prototype](RESULTS.md) · [MatchboxNet](MATCHBOX_RESULTS.md) · [Podcast training](PODCAST_RESULTS.md) · [Recognizing and compressing](DETECTION_RESULTS.md) · [First phoneme](DETECTION_FIRST_SOUND.md) · [Phone comparison](../podcasts/Comparison.md) · [Stock Earlybird](EARLYBIRD.md) · [Adaptation](EARLYBIRD_LOCAL.md) · [Second classifier](EARLYBIRD_RECOVERY.md) · [Intermediate layers](EARLYBIRD_FEATURES.md) · [First Nemotron tune](NEMOTRON_FINETUNE.md) · [20 ms results](CADENCE20.md) · [All tables](CADENCE20_TABLES.md) · [Release recommendation](HUGGING_FACE.md)\n"
+        "[Podcast playback](PODCAST_PLAYBACK.md) · [TinyASR experiments](TINYASR.md) · [First prototype](RESULTS.md) · [MatchboxNet](MATCHBOX_RESULTS.md) · [Podcast training](PODCAST_RESULTS.md) · [Recognizing and compressing](DETECTION_RESULTS.md) · [First phoneme](DETECTION_FIRST_SOUND.md) · [Phone comparison](../podcasts/Comparison.md) · [Stock Earlybird](EARLYBIRD.md) · [Adaptation](EARLYBIRD_LOCAL.md) · [Second classifier](EARLYBIRD_RECOVERY.md) · [Intermediate layers](EARLYBIRD_FEATURES.md) · [First Nemotron tune](NEMOTRON_FINETUNE.md) · [20 ms results](CADENCE20.md) · [All tables](CADENCE20_TABLES.md) · [Release recommendation](HUGGING_FACE.md)\n"
     )
     print("Verified local draft", ZIP, ZIP.stat().st_size, "bytes", len(files), "allowlisted files")
 

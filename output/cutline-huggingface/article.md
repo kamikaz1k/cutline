@@ -1,6 +1,10 @@
-# Can we catch a word in time?
+# Why Cutline chose TinyASR for podcasts
 
-Our biggest jump in measured coverage began with a single sound.
+One setting covered three more words. It also took more than four extra minutes out of a 19-minute recording.
+
+When we let both detectors look three seconds ahead, Nemotron reached back three seconds from each alert. [Telegram TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) gave us word times instead. We could bleep the word and keep more of the sentence. That made **TinyASR at 3 seconds** our choice for the [Cutline Pods iPhone player](https://github.com/kamikaz1k/cutline/blob/master/podcasts/README.md#prepare-a-mac).
+
+The story began with a much tighter deadline.
 
 Imagine someone beginning an F-word. An /f/ on its own could just as easily be the start of “fine.” Would you mind hearing the /f/ if you heard nothing after it?
 
@@ -130,6 +134,24 @@ We could also move the recording for the new model’s recalibrated 80 ms contro
 We used 5,000 paired resamples of linked groups. The 95% intervals for changes in coverage were +2.44 to +9.08 percentage points at 100 ms, −1.69 to +3.99 at 250 ms and −8.49 to +0.51 at 500 ms. Just 34 groups supplied the marked words. Three supplied 573 of them. We have returned to this benchmark many times.
 
 The ordinary false-alert intervals all allow increases on new material. Even on these clips, lower totals hide different mistakes. At 100 ms just one ordinary clip triggered both systems.
+
+## Why the podcast result changed
+
+A live microphone has to wait for the speaker. Our player already has access to the next part of an episode. We tried four English-capable TinyASR packs and picked a single 40.46 MB combination of the en-ru-uk model and Silero voice activity detector. The player checks overlapping sections on the phone’s CPU and adds a short margin around listed English words. We kept the original model weights.
+
+We replayed the same 19-minute mix of podcast excerpts through the Swift player on a Mac. We scored the audio that would reach the listener. The opening sound could pass. A clean clip counted if even a small part of it disappeared.
+
+| Podcast setting | Covered out of 116 | Clean clips hit out of 120 | Clean audio lost |
+| --- | ---: | ---: | ---: |
+| TinyASR at 3 s | 105 | 4 | 0.50 s |
+| Nemotron at 500 ms | 89 | 9 | 3.42 s |
+| Nemotron at 3 s | 108 | 37 | 42.96 s |
+
+TinyASR hid 102 words completely and covered another three after the first sound. Compared with the old 500 ms default that meant 16 more timely edits and five fewer clean clips interrupted. Its cuts removed 99.40 seconds overall, including the words we wanted to hide. Nemotron removed 84.56 seconds at 500 ms and 356.04 seconds at 3 seconds.
+
+On an iPhone 17 Pro we also ran the [Build 12 player](https://github.com/kamikaz1k/cutline/blob/master/docs/PODCAST_PLAYBACK.md) on a separate 51-second sample. TinyASR covered all eight words and touched none of the four clean excerpts. That confirms that the phone can run the filter. It leaves open how often a listener will notice a mistake on an unfamiliar show.
+
+The live result held up. TinyASR exceeded our clean-speech limits at 100, 250 and 500 ms. Tuned Nemotron still leads our short tests at 100 and 250 ms and staged Nemotron leads at 500 ms.
 
 ## What we would do next
 
