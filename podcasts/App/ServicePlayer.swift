@@ -3,8 +3,8 @@ import WebKit
 
 struct ServicePlayer: View {
     let link: SourceLink
-    @EnvironmentObject private var nav: Navigation
-    @EnvironmentObject private var library: Library
+    @Environment(Navigation.self) private var nav
+    @Environment(Library.self) private var library
     @EnvironmentObject private var services: Connections
     @EnvironmentObject private var audio: Playback
     @Environment(\.scenePhase) private var phase
@@ -78,7 +78,9 @@ struct ServicePlayer: View {
                 .toolbar { Button("Done") { nav.panel = nil } }
                 .onAppear { audio.pause(release:true) }
                 .task {
-                    if link.title.isEmpty { title = await Directory.shared.metadata(link).name }
+                    guard link.title.isEmpty, title.isEmpty else { return }
+                    let name = await Directory.shared.metadata(link).name
+                    if !Task.isCancelled { title = name }
                 }
         }
     }

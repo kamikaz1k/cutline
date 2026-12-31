@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct SettingsView:View {
-    @EnvironmentObject private var library:Library
-    @EnvironmentObject private var nav:Navigation
+    @Environment(Library.self) private var library
+    @Environment(Navigation.self) private var nav
     @EnvironmentObject private var audio:Playback
     @State private var clear = false
     enum Page:Hashable { case advanced,connections }
@@ -67,7 +67,7 @@ struct SettingsView:View {
 }
 
 private struct AdvancedSettings:View {
-    @EnvironmentObject private var nav:Navigation
+    @Environment(Navigation.self) private var nav
     @EnvironmentObject private var audio:Playback
     @State private var installing = false
     @State private var installationError:String?
@@ -202,6 +202,7 @@ private struct CreditsView: View {
 
 private struct ProviderSettings: View {
     @EnvironmentObject private var services: Connections
+    @State private var loaded = false
     @State private var youtube = ""
     @State private var spotify = ""
     @State private var note: String?
@@ -234,7 +235,12 @@ private struct ProviderSettings: View {
                 if let note { Text(note).font(.footnote) }
             }
         }.navigationTitle("YouTube & Spotify").navigationBarTitleDisplayMode(.inline)
-            .onAppear { youtube = services.youtubeKey; spotify = services.spotifyClientID }
+            .onAppear {
+                guard !loaded else { return }
+                youtube = services.youtubeKey
+                spotify = services.spotifyClientID
+                loaded = true
+            }
             .onChange(of:youtube) { _,_ in note = nil }
             .onChange(of:spotify) { _,_ in note = nil }
     }

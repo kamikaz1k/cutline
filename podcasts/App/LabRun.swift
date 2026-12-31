@@ -1,12 +1,12 @@
 import SwiftUI
 
-@MainActor final class LabRun:ObservableObject {
-    @Published private(set) var running = false
-    @Published private(set) var apple = 0
-    @Published private(set) var nemo = 0
-    @Published private(set) var duration = 0
-    @Published private(set) var status = ""
-    @Published var problem:String?
+@MainActor @Observable final class LabRun {
+    private(set) var running = false
+    private(set) var apple = 0
+    private(set) var nemo = 0
+    private(set) var duration = 0
+    private(set) var status = ""
+    var problem:String?
     private var current:Task<Void,Never>?
     private var active:UUID?
     private var oldIdleSetting = false
@@ -34,7 +34,7 @@ import SwiftUI
                 let result = try await PhoneComparison.run(samples,inspectSpeech:inspectSpeech) { [weak self] engine,done,goal in
                     Task { @MainActor in
                         guard let self,self.active == id else { return }
-                        self.status = "Listening at 1×"
+                        if self.status != "Listening at 1×" { self.status = "Listening at 1×" }
                         if engine == .apple { self.apple = done } else { self.nemo = done }
                     }
                 }
@@ -62,7 +62,7 @@ import SwiftUI
 }
 
 struct LabRunProgress:View {
-    @ObservedObject var run:LabRun
+    let run:LabRun
     var body:some View {
         VStack(alignment:.leading,spacing:22) {
             HStack(alignment:.firstTextBaseline) {

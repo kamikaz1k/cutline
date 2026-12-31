@@ -3,7 +3,7 @@ import AVFoundation
 
 struct LabEntry:View {
     @EnvironmentObject private var audio:Playback
-    @EnvironmentObject private var nav:Navigation
+    @Environment(Navigation.self) private var nav
     var body:some View {
         Button {
             audio.pause(release:true)
@@ -32,7 +32,7 @@ struct DetectorLab:View {
     @State private var checking = false
     @State private var checkStarted = false
     @StateObject private var player = ClipPlayer()
-    @StateObject private var run = LabRun()
+    @State private var run = LabRun()
     @State private var saved:LabSession?
     @State private var lastIndex = 0
     @State private var recorded:Date?
@@ -55,6 +55,11 @@ struct DetectorLab:View {
             }
         }
     }
+    private struct PlaybackChoice: Equatable {
+        let method: Track
+        let sound: LabAudio
+        let budget: Int
+    }
     @State private var method = Track.nemotron
     @State private var comparingTuned = false
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -63,6 +68,7 @@ struct DetectorLab:View {
     @State private var bars:[CGFloat] = []
     @State private var problem:String?
     @State private var retry = 0
+    @State private var loadedMix: Bool?
 
     var body:some View {
         NavigationStack {
@@ -76,7 +82,7 @@ struct DetectorLab:View {
                         if !comparingTuned {
                             let window = range(session)
                             AppleLabTranscript(trace:session.record.apple,window:window,
-                                               score:session.result(.apple,budget),cursor:player.cursor) {
+                                               score:session.result(.apple,budget),cursor:{ player.cursor }) {
                                 player.seek($0)
                             }
                             .id("\(session.record.pcmSha256)-\(index)-\(session.local)")
@@ -115,7 +121,7 @@ struct DetectorLab:View {
                     return
                 }
             }
-            await load()
+            if session == nil || (episode == nil && loadedMix != mix) { await load() }
         }
         .onChange(of:run.problem) { _,issue in
             if checking,let issue,let id = check {
@@ -138,12 +144,11 @@ struct DetectorLab:View {
         } message: {
             Text("Nemotron and Apple Speech will run for about 19 minutes. The screen will stay awake. You can cancel at any time.")
         }
-        .onChange(of:budget) { _,value in
-            if session?.tuned[value] == nil { comparingTuned = false }
+        // One tap can change both the detector and sound. Replace audio only once.
+        .onChange(of:PlaybackChoice(method:method,sound:sound,budget:budget)) { _,choice in
+            if session?.tuned[choice.budget] == nil { comparingTuned = false }
             refresh()
         }
-        .onChange(of:method) { _,_ in refresh() }
-        .onChange(of:sound) { _,_ in refresh() }
         .onChange(of:phase) { _,p in if p != .active { close() }; if p == .background { run.cancel(interrupted:true) } }
         .onDisappear { close(); run.cancel() }
         .onReceive(NotificationCenter.default.publisher(for:AVAudioSession.routeChangeNotification)) { event in
@@ -192,9 +197,9 @@ struct DetectorLab:View {
                     .foregroundStyle(.white.opacity(0.78))
             }
             LabWave(bars:bars,window:window,words:words.map(\.word),
-                    cuts:sound == .original ? []:masks,cursor:player.cursor) { player.seek($0) }
+                    cuts:sound == .original ? []:masks,player:player) { player.seek($0) }
             HStack(spacing:6) {
-                Text(ClockText.time(player.cursor))
+                ClipElapsed(player:player)
                 Spacer()
                 if !words.isEmpty {
                     Capsule().fill(Theme.lime).frame(width:11,height:3)
@@ -429,6 +434,7 @@ struct DetectorLab:View {
         do {
             let loaded = try await LabSession.load(mix:mix)
             try Task.checkCancellation()
+            loadedMix = mix
             session = loaded
             recorded = LabArchive.last(loaded)
             refresh(reset:true)
@@ -490,7 +496,8 @@ private struct LabWave:View {
     let window:Range<Int>
     let words:[LabWord]
     let cuts:[Range<Int>]
-    let cursor:Double
+    let player: ClipPlayer
+    private var cursor: Double { player.cursor }
     let seek:(Double)->Void
 
     var body:some View {

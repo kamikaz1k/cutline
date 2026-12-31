@@ -8,6 +8,7 @@ import Observation
     var position = 0.0
     var queued = 0.0
     var cuts = 0
+    var speechWindows = [SpeechWindow]()
 }
 
 @MainActor
@@ -73,20 +74,21 @@ final class Playback: NSObject, ObservableObject {
     // Transcript inspection only exists while the player has it open. The ID
     // prevents a late block from a seek, or an earlier opt-in, from resurfacing.
     @Published private(set) var transcriptID:UUID?
-    @Published private(set) var speechWindows = [SpeechWindow]()
+    var speechWindows: [SpeechWindow] { progress.speechWindows }
 
     func inspectSpeech(_ enabled:Bool) {
         let active = enabled && preferredEngine == .speech && mode != .original && !inBackground
+        guard active || transcriptID != nil else { return }
         transcriptID = active ? UUID():nil
-        speechWindows.removeAll()
+        progress.speechWindows.removeAll()
     }
 
     func receiveSpeech(_ windows:[SpeechWindow],id:UUID,from source:FilteredPlayer) {
         guard transcriptID == id, source === filtered, let latest = windows.last else { return }
         let after = latest.committed.upperBound - 15_000
         // Pausing during a switch can cause already queued blocks to be re-read.
-        speechWindows.removeAll { $0.committed.upperBound <= after || $0.id >= windows[0].id }
-        speechWindows.append(contentsOf:windows)
+        progress.speechWindows.removeAll { $0.committed.upperBound <= after || $0.id >= windows[0].id }
+        progress.speechWindows.append(contentsOf:windows)
     }
     private var filtered: FilteredPlayer?
     let speeds: [Float] = [0.75, 1, 1.25, 1.5, 1.75, 2]
@@ -180,7 +182,7 @@ final class Playback: NSObject, ObservableObject {
 
     func select(_ sound:SoundMode,forEpisodes:Bool = false) {
         let sampling = current?.isPodcastMix == true
-        if !sampling || forEpisodes {
+        if (!sampling || forEpisodes) && episodeMode != sound {
             episodeMode = sound
             if !isTesting { UserDefaults.standard.set(sound.rawValue,forKey:"podcast.sound") }
         }
@@ -210,16 +212,20 @@ final class Playback: NSObject, ObservableObject {
     // Apply a recommended pair atomically so the decoder only rebuilds once.
     func setDetector(_ engine:FilterEngine,lookahead value:EpisodeLookahead) {
         guard availability.engines.contains(engine) else { return }
-        if transcriptID != nil { inspectSpeech(engine == .speech) }
         detectorLookaheads.select(engine,lookahead:value,in:isTesting ? nil : .standard)
-        preferredEngine = engine
-        lookahead = detectorLookaheads[engine]
+        let selected = detectorLookaheads[engine]
+        guard engine != preferredEngine || selected != lookahead else { return }
+        if transcriptID != nil { inspectSpeech(engine == .speech) }
+        if engine != preferredEngine { preferredEngine = engine }
+        if selected != lookahead { lookahead = selected }
         applyPreferences()
     }
 
     func refreshSpeech() async {
-        if #available(iOS 26,*) { speechReady = await EnglishSpeech.ready() }
-        else { speechReady = false }
+        let available: Bool
+        if #available(iOS 26,*) { available = await EnglishSpeech.ready() }
+        else { available = false }
+        if speechReady != available { speechReady = available }
         if speechReady == false && preferredEngine == .speech,
            let fallback = availability.resolve(.speech,backgrounded:false) {
             inspectSpeech(false)

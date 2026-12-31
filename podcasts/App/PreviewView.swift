@@ -1,12 +1,25 @@
 import SwiftUI
 import AVFoundation
 
+@Observable private final class ClipClock {
+    var seconds = 0.0
+}
+
+struct ClipElapsed: View {
+    let player: ClipPlayer
+    var body: some View { Text(ClockText.time(player.cursor)) }
+}
+
 @MainActor final class ClipPlayer: NSObject, ObservableObject, AVAudioPlayerDelegate {
     @Published var clip: Excerpt?
     @Published var delay = SpeechScan.aheadMS
     @Published var mode: SoundMode = .bleep
     @Published var playing = false
-    @Published var cursor = 0.0
+    private let playhead = ClipClock()
+    private(set) var cursor: Double {
+        get { playhead.seconds }
+        set { playhead.seconds = newValue }
+    }
     @Published var progress: Double?
     @Published var issue: String?
     private var player: AVAudioPlayer?
@@ -17,6 +30,7 @@ import AVFoundation
     var masks: [Mask] { clip?.ranges[delay] ?? [] }
 
     func prepare(_ item:QueueItem,from offset:Double,compact:Bool) async {
+        guard clip == nil || issue != nil else { return }
         issue = nil
         progress = nil
         do {
@@ -108,7 +122,7 @@ struct PreviewView: View {
     let offset: Double
     @StateObject private var session = ClipPlayer()
     @State private var attempt = 0
-    @EnvironmentObject private var nav: Navigation
+    @Environment(Navigation.self) private var nav
     @EnvironmentObject private var audio: Playback
     @Environment(\.scenePhase) private var phase
 
@@ -117,7 +131,7 @@ struct PreviewView: View {
             ScrollView {
                 VStack(alignment:.leading,spacing:18) {
                     HStack(spacing:12) {
-                        Cover(url:item.cover,title:item.show.title,size:56,radius:12)
+                        Cover(url:item.cover,title:item.show.title,size:56,radius:12,fallbackURL:item.show.cover)
                         VStack(alignment:.leading,spacing:5) {
                             Text(item.episode.title).font(.headline).lineLimit(2)
                             if let clip = session.clip {
@@ -127,7 +141,7 @@ struct PreviewView: View {
                         }
                     }
                     if let clip = session.clip {
-                        playback(clip)
+                        PreviewTransport(clip:clip,session:session)
                         VStack(alignment:.leading,spacing:10) {
                             Eyebrow(text:"Listen with").foregroundStyle(Theme.soft)
                             Picker("Audio",selection:$session.mode) {
@@ -180,11 +194,43 @@ struct PreviewView: View {
         }
     }
 
-    private func playback(_ clip:Excerpt) -> some View {
+    private func cuts(_ clip:Excerpt) -> some View {
+        VStack(alignment:.leading,spacing:10) {
+            let count = session.masks.count
+            Text(count == 0 ? "No sections marked" : count == 1 ? "1 marked section" : "\(count) marked sections")
+                .font(.system(.headline,design:.rounded)).accessibilityIdentifier("cut-count")
+            if count == 0 {
+                Text(clip.detections > 0 && session.delay != SpeechScan.aheadMS ? "The detector fired too late for this delay. Try a longer delay." : "Try another passage for comparison.")
+                    .font(.subheadline).foregroundStyle(Theme.soft)
+            } else {
+                ScrollView(.horizontal) {
+                    HStack {
+                        ForEach(Array(session.masks.enumerated()),id:\.offset) { index,mask in
+                            Button {
+                                session.seek(Double(mask.startMS)/1000 - 0.8)
+                                session.play()
+                            } label: {
+                                Label(ClockText.time(Double(mask.startMS)/1000),systemImage:"play.fill")
+                                    .font(.subheadline.weight(.semibold)).frame(minHeight:44).padding(.horizontal,14)
+                                    .background(Theme.wash,in:Capsule())
+                            }.accessibilityLabel("Replay mark \(index+1)")
+                        }
+                    }
+                }.scrollIndicators(.hidden)
+            }
+        }.frame(maxWidth:.infinity,alignment:.leading)
+    }
+}
+
+private struct PreviewTransport: View {
+    let clip: Excerpt
+    @ObservedObject var session: ClipPlayer
+
+    var body: some View {
+        let fraction = session.cursor / clip.seconds
         VStack(spacing:10) {
             Canvas { context,size in
                 let step = size.width / Double(clip.bars.count)
-                let fraction = session.cursor / clip.seconds
                 for (i,value) in clip.bars.enumerated() {
                     let x = Double(i)*step
                     let height = max(3,CGFloat(value)*size.height)
@@ -215,32 +261,5 @@ struct PreviewView: View {
                 Text(ClockText.time(clip.seconds)).frame(maxWidth:.infinity,alignment:.trailing)
             }.font(.caption.monospacedDigit())
         }.padding(18).buttonStyle(.plain).foregroundStyle(.white).background(Theme.dark,in:.rect(cornerRadius:23))
-    }
-
-    private func cuts(_ clip:Excerpt) -> some View {
-        VStack(alignment:.leading,spacing:10) {
-            let count = session.masks.count
-            Text(count == 0 ? "No sections marked" : count == 1 ? "1 marked section" : "\(count) marked sections")
-                .font(.system(.headline,design:.rounded)).accessibilityIdentifier("cut-count")
-            if count == 0 {
-                Text(clip.detections > 0 && session.delay != SpeechScan.aheadMS ? "The detector fired too late for this delay. Try a longer delay." : "Try another passage for comparison.")
-                    .font(.subheadline).foregroundStyle(Theme.soft)
-            } else {
-                ScrollView(.horizontal) {
-                    HStack {
-                        ForEach(Array(session.masks.enumerated()),id:\.offset) { index,mask in
-                            Button {
-                                session.seek(Double(mask.startMS)/1000 - 0.8)
-                                session.play()
-                            } label: {
-                                Label(ClockText.time(Double(mask.startMS)/1000),systemImage:"play.fill")
-                                    .font(.subheadline.weight(.semibold)).frame(minHeight:44).padding(.horizontal,14)
-                                    .background(Theme.wash,in:Capsule())
-                            }.accessibilityLabel("Replay mark \(index+1)")
-                        }
-                    }
-                }.scrollIndicators(.hidden)
-            }
-        }.frame(maxWidth:.infinity,alignment:.leading)
     }
 }

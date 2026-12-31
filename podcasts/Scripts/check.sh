@@ -62,7 +62,7 @@ if [[ " $* " == *" --ui "* ]]; then
     fi
     if [[ "$include" = NO && ( ! -f podcasts/App/Resources/PodcastMix.wav || ! -f podcasts/App/Resources/MFCC.bin ) ]]; then
         echo "Running the public UI checks. Playback tests require the optional recordings and compact models on simulator."
-        for test in testSettingsAndConnections testSearchConnectionShortcut testNoAccountAndInvalidLink testDetectorGuideSettings; do
+        for test in testSettingsAndConnections testSmartLinks testSpotifyShareSheet testSearchConnectionShortcut testNoAccountAndInvalidLink testDetectorGuideSettings; do
             ui_cases+=("-only-testing:PodsUITests/PodsUITests/$test")
         done
     fi
@@ -70,5 +70,5 @@ if [[ " $* " == *" --ui "* ]]; then
     nice -n 12 xcodebuild -project podcasts/CutlinePods.xcodeproj -scheme CutlinePods \
         -configuration Debug -destination "platform=iOS Simulator,id=$CUTLINE_SIMULATOR" \
         -derivedDataPath artifacts/podcasts/sim -jobs 2 -parallel-testing-enabled NO \
-        -maximum-concurrent-test-simulator-destinations 1 CODE_SIGNING_ALLOWED=NO CUTLINE_INCLUDE_SAMPLES="$include" ${ui_cases[@]+"${ui_cases[@]}"} test
+        -maximum-concurrent-test-simulator-destinations 1 CUTLINE_INCLUDE_SAMPLES="$include" ${ui_cases[@]+"${ui_cases[@]}"} test
 fi

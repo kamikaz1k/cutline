@@ -26,7 +26,7 @@ struct SpeechInspectorFixture:View {
             PlayerSpeechWindows(windows:windows,position:1100,playing:true)
                 .padding(16).background(Theme.dark,in:.rect(cornerRadius:21))
             AppleLabTranscript(trace:trace,window:0..<3000,score:LabResult(record,engine:.apple,budget:500),
-                               cursor:cursor,seek:{ cursor = $0 })
+                               cursor:{ cursor },seek:{ cursor = $0 })
         }.padding(18).page()
     }
 }

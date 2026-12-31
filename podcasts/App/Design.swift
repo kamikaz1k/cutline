@@ -93,9 +93,10 @@ struct Cover: View {
 
     var body: some View {
         ZStack {
-            SleevePlaceholder(title:title,size:size)
             if let picture = picture(for:url) ?? picture(for:fallbackURL) {
                 Image(uiImage:picture).resizable().scaledToFill()
+            } else {
+                SleevePlaceholder(title:title,size:size)
             }
         }
         .frame(width:wide ? size * 1.55 : size,height:size)
@@ -147,6 +148,7 @@ struct RecordSleeve:View {
     let title:String
     let size:CGFloat
     var reveal:CGFloat = 0.36
+    var fallbackURL:URL? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var opened = false
 
@@ -171,13 +173,13 @@ struct RecordSleeve:View {
                 context.fill(Path(ellipseIn:bounds.insetBy(dx:hole,dy:hole)),with:.color(Theme.dark))
             }.frame(width:size*0.96,height:size*0.96)
                 .offset(x:size*((opened || reduceMotion ? reveal:0)+0.02))
-            Cover(url:url,title:title,size:size,radius:size*0.065)
+            Cover(url:url,title:title,size:size,radius:size*0.065,fallbackURL:fallbackURL)
                 .shadow(color:.black.opacity(0.28),radius:size*0.065,x:2,y:5)
         }.frame(width:size*(1+reveal),alignment:.leading)
             .shadow(color:.black.opacity(0.17),radius:8,y:8)
             .accessibilityHidden(true)
             .onAppear {
-                if !reduceMotion {
+                if !opened && !reduceMotion {
                     withAnimation(.easeOut(duration:0.52)) { opened = true }
                 }
             }

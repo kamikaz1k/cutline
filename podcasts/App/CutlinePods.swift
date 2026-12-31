@@ -28,13 +28,13 @@ enum Panel: Identifiable {
     }
 }
 
-@MainActor final class Navigation: ObservableObject {
-    @Published var section:Area = .discover
-    @Published var stack: [Podcast] = []
-    @Published var panel: Panel?
-    @Published var provider: Provider = .rss
-    @Published var term = ""
-    @Published var libraryTab = 0
+@MainActor @Observable final class Navigation {
+    var section:Area = .discover
+    var stack: [Podcast] = []
+    var panel: Panel?
+    var provider: Provider = .rss
+    var term = ""
+    var libraryTab = 0
     func tab(_ area:Area) {
         stack = []
         section = area
@@ -49,9 +49,9 @@ enum Panel: Identifiable {
 
 @main
 struct CutlinePods: App {
-    @StateObject private var library: Library
+    @State private var library: Library
     @StateObject private var audio: Playback
-    @StateObject private var nav = Navigation()
+    @State private var nav = Navigation()
     @StateObject private var services = Connections()
     @Environment(\.scenePhase) private var phase
 
@@ -67,7 +67,7 @@ struct CutlinePods: App {
             shelf.toggle(fixture)
         }
         #endif
-        _library = StateObject(wrappedValue:shelf)
+        _library = State(initialValue:shelf)
         _audio = StateObject(wrappedValue:Playback(library:shelf))
     }
 
@@ -76,6 +76,8 @@ struct CutlinePods: App {
         let args = ProcessInfo.processInfo.arguments
         if args.contains("-podUITest") && args.contains("-testSpeechInspector") {
             SpeechInspectorFixture()
+        } else if args.contains("-podUITest") && args.contains("-testSpotifyShare") {
+            ShareLink("Share episode",item:URL(string:"https://open.spotify.com/episode/7makk4oTQel546B0PZlDM5?si=123")!)
         } else { Home() }
         #else
         Home()
@@ -85,7 +87,7 @@ struct CutlinePods: App {
     var body: some Scene {
         WindowGroup {
             startScreen
-                .environmentObject(nav).environmentObject(library)
+                .environment(nav).environment(library)
                 .environmentObject(audio).environmentObject(services)
                 .tint(Theme.green)
                 .task {
@@ -104,6 +106,26 @@ struct CutlinePods: App {
                         EpisodePhoneCheck.settings(id,listener:audio)
                     } else { await ListeningCheck.runIfRequested() }
                 }
+                .task(id:phase) {
+                    guard phase == .active else { return }
+                    var pending = await Task.detached { SharedLinks.pending() }.value
+                    #if DEBUG && targetEnvironment(simulator)
+                    let args = ProcessInfo.processInfo.arguments
+                    if args.contains("-podUITest") {
+                        guard args.contains("-testSpotifyImport") else { return }
+                        pending = pending.filter { $0.code == "7makk4oTQel546B0PZlDM5" }
+                    }
+                    #endif
+                    guard !Task.isCancelled, !pending.isEmpty, library.importLinks(pending) else { return }
+                    if nav.panel == nil && nav.stack.isEmpty {
+                        nav.libraryTab = 1
+                        nav.tab(.library)
+                    }
+                    await Task.detached { [pending] in
+                        for link in pending { SharedLinks.remove(link) }
+                    }.value
+                    for link in pending.reversed() { await library.enrich(link) }
+                }
                 .onOpenURL { url in
                     if url.scheme == "cutlinepods" && url.host == "spotify-callback" { services.callback(url) }
                 }
@@ -113,10 +135,11 @@ struct CutlinePods: App {
 }
 
 struct Home: View {
-    @EnvironmentObject private var nav: Navigation
-    @EnvironmentObject private var library: Library
+    @Environment(Navigation.self) private var nav
+    @Environment(Library.self) private var library
 
     var body: some View {
+        @Bindable var nav = nav
         NavigationStack(path:$nav.stack) {
             VStack(spacing:0) {
                 HStack(spacing:9) {
@@ -137,7 +160,7 @@ struct Home: View {
             }
             .page()
             .toolbar(.hidden,for:.navigationBar)
-            .navigationDestination(for:Podcast.self) { show in ShowView(initial:show) }
+            .navigationDestination(for:Podcast.self) { show in ShowView(initial:show,cached:library.cached(show)) }
         }
         .safeAreaInset(edge:.bottom,spacing:0) { Dock() }
         .sheet(item:$nav.panel) { panel in
@@ -165,7 +188,7 @@ struct Home: View {
 
 private struct Dock: View {
     @EnvironmentObject private var audio:Playback
-    @EnvironmentObject private var nav:Navigation
+    @Environment(Navigation.self) private var nav
 
     var body:some View {
         VStack(spacing:0) {
@@ -173,7 +196,7 @@ private struct Dock: View {
                 HStack(spacing:6) {
                     Button { nav.panel = .player } label: {
                         HStack(spacing:10) {
-                            Cover(url:current.cover,title:current.show.title,size:43,radius:9)
+                            Cover(url:current.cover,title:current.show.title,size:43,radius:9,fallbackURL:current.show.cover)
                             VStack(alignment:.leading,spacing:3) {
                                 Text(current.episode.title).font(.subheadline.weight(.semibold)).lineLimit(1)
                                 Text(audio.issue == nil ? current.show.title : "Playback interrupted · Tap to retry")

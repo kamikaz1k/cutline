@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct DiscoverView: View {
-    @EnvironmentObject private var nav:Navigation
-    @EnvironmentObject private var library:Library
+    @Environment(Navigation.self) private var nav
+    @Environment(Library.self) private var library
     @Environment(\.dynamicTypeSize) private var type
     @ScaledMetric private var poster:CGFloat = 137
 
@@ -89,8 +89,8 @@ private struct Spotlight:View {
     let show:Podcast
     let recent:Receipt?
     let width:CGFloat
-    @EnvironmentObject private var nav:Navigation
-    @EnvironmentObject private var library:Library
+    @Environment(Navigation.self) private var nav
+    @Environment(Library.self) private var library
     @EnvironmentObject private var audio:Playback
     @Environment(\.dynamicTypeSize) private var type
     @State private var request:Task<Void,Never>?
@@ -148,7 +148,7 @@ private struct Spotlight:View {
                 }.disabled(request != nil).accessibilityIdentifier(recent == nil ? "hero-play":"hero-resume")
             }.frame(maxWidth:.infinity,alignment:.leading)
             Button(action:openDetail) {
-                RecordSleeve(url:recent?.item.cover ?? show.cover,title:show.title,size:size,reveal:0.49)
+                RecordSleeve(url:recent?.item.cover ?? show.cover,title:show.title,size:size,reveal:0.49,fallbackURL:show.cover)
                     .rotationEffect(.degrees(5))
             }.padding(.trailing,vertical ? 0:-size*0.19)
                 .accessibilityHidden(true)
@@ -185,7 +185,7 @@ private struct Spotlight:View {
         if let item = recent?.item { openPlayer(item); return }
         guard request == nil else { return }
         request = Task {
-            defer { request = nil }
+            defer { if !Task.isCancelled { request = nil } }
             do {
                 let feed = try await library.load(show)
                 try Task.checkCancellation()
@@ -255,7 +255,7 @@ private struct TopicLabel:View {
 }
 
 struct DemoButton: View {
-    @EnvironmentObject private var nav: Navigation
+    @Environment(Navigation.self) private var nav
     @EnvironmentObject private var audio: Playback
 
     var body: some View {
@@ -282,7 +282,7 @@ struct DemoButton: View {
 struct Poster: View {
     let show: Podcast
     let size:CGFloat
-    @EnvironmentObject private var nav:Navigation
+    @Environment(Navigation.self) private var nav
     var body:some View {
         Button { nav.show(show) } label: {
             VStack(alignment:.leading,spacing:0) {
@@ -300,8 +300,8 @@ struct Poster: View {
 struct PodcastRow: View {
     let show:Podcast
     var number:Int? = nil
-    @EnvironmentObject private var nav:Navigation
-    @EnvironmentObject private var library:Library
+    @Environment(Navigation.self) private var nav
+    @Environment(Library.self) private var library
     var body:some View {
         Button { nav.show(show) } label: {
             HStack(spacing:12) {
@@ -321,8 +321,8 @@ struct PodcastRow: View {
 
 struct LinkRow: View {
     let item:SourceLink
-    @EnvironmentObject private var nav:Navigation
-    @EnvironmentObject private var shelf:Library
+    @Environment(Navigation.self) private var nav
+    @Environment(Library.self) private var shelf
     var body:some View {
         Button { nav.panel = .external(item) } label: {
             HStack(spacing:12) {
@@ -347,9 +347,10 @@ struct LinkRow: View {
 }
 
 struct LibraryView:View {
-    @EnvironmentObject private var nav: Navigation
-    @EnvironmentObject private var library: Library
+    @Environment(Navigation.self) private var nav
+    @Environment(Library.self) private var library
     var body:some View {
+        @Bindable var nav = nav
         VStack(spacing:0) {
             Picker("Library",selection:$nav.libraryTab) {
                 Text("Shows").tag(0)
@@ -374,7 +375,7 @@ struct LibraryView:View {
                                 }.padding(.horizontal,20)
                             }.scrollIndicators(.hidden).padding(.horizontal,-20).padding(.top,13)
                             SectionTitle(title:"New episodes").padding(.top,26)
-                            if library.checkingFeeds { ProgressView().padding(10) }
+                            if library.checkingFeeds && library.latest.isEmpty { ProgressView().padding(10) }
                             if let message = library.refreshError { Text(message).font(.footnote).foregroundStyle(Theme.soft).padding(.top,12) }
                             ForEach(library.latest) { item in EpisodeRow(item:item,showName:true) }
                         }

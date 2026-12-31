@@ -7,8 +7,14 @@ Cutline Pods filters English podcast audio on iPhone. With the recommended build
 ## Try it
 
 1. In **Discover**, tap **Play latest** or tap a show to view its episodes. An unfinished episode appears here with **Resume** the next time you return.
-2. Use **Search** for a show or host. Use **+** to paste a public RSS or Atom feed, Apple Podcasts link, YouTube video or playlist, or Spotify show or episode.
+2. Use **Search** for a show or host. Paste directly in **Search** on any tab or use **+** to add a public RSS or Atom feed, Apple Podcasts link, YouTube video or playlist, or Spotify show or episode.
 3. Follow a show or bookmark an episode to find it in **Library**. Tap the mini player to return to **Now Playing**. You can change speed, rewind 15 seconds, skip 30 seconds or seek.
+
+## Save from Spotify
+
+In Spotify, share a podcast episode or show, open the iOS share sheet and choose **Cutline Pods**. Look under **More** if needed. Open Cutline and go to **Library → Saved**. Sharing requires no Cutline registration, Spotify developer setup or Spotify sign-in inside Cutline. You can also paste an open.spotify.com link in Search. Spotify tracks and music playlists aren’t supported.
+
+The share extension queues only the show or episode ID and its type in a device-only keychain group. Cutline imports queued links when active, then looks up public titles and artwork. Sharing never starts playback. Spotify’s player handles audio without filtering. To listen with the language filter, search for the public podcast under **Podcasts**.
 
 ## Try the podcast sample
 

@@ -34,7 +34,13 @@ import Foundation
         }
         precondition(FeedReader.seconds("00:14") == 14 && FeedReader.seconds("2:34") == 154)
         precondition(FeedReader.seconds("inf") == nil && FeedReader.seconds("1:-1") == nil)
+        let spotifyEpisode = EntryLink.source(SourceLink(kind:.episode,code:"7makk4oTQel546B0PZlDM5"))
         let entries: [(String,EntryLink)] = [
+            ("open.spotify.com/episode/7makk4oTQel546B0PZlDM5?si=123&utm_source=copy-link",spotifyEpisode),
+            ("Listen on Spotify: https://open.spotify.com/episode/7makk4oTQel546B0PZlDM5?si=123",spotifyEpisode),
+            (" SPOTIFY:episode:7makk4oTQel546B0PZlDM5 ",spotifyEpisode),
+            ("pod.example/series/main.xml",.feed(host)),
+            ("https://youtube.com/shorts/u1zgFlCw8Aw?si=abc",.source(SourceLink(kind:.video,code:"u1zgFlCw8Aw"))),
             ("itpc://pod.example/series/main.xml",.feed(host)),
             ("https://podcasts.apple.com/ca/podcast/title/id1234?i=98765", .apple("1234","98765")),
             ("https://youtu.be/u1zgFlCw8Aw?t=1", .source(SourceLink(kind:.video,code:"u1zgFlCw8Aw"))),
@@ -46,6 +52,15 @@ import Foundation
         for (text,expected) in entries {
             let parsed = try EntryLink.parse(text)
             precondition(parsed == expected)
+            guard case .success(let detected) = EntryLink.detect(text) else { fatalError(text) }
+            precondition(detected == expected)
+        }
+        for term in ["", "Planet Money", "Dr. Death", "99% Invisible", "AC/DC", "Spotify podcasts"] {
+            precondition(EntryLink.detect(term) == nil)
+        }
+        for text in ["https://open.spotify.com/track/abc","spotify:album:123","https://youtu.be/xyz",
+                     "https://spotify.link/short","https://a.com https://b.com","https://podcasts.apple.com/id123?i=bad"] {
+            guard case .failure = EntryLink.detect(text) else { fatalError(text) }
         }
         for bad in ["javascript:alert(1)","file:///tmp/podcast.xml","https://open.spotify.com/track/abc","https://youtu.be/xyz","ftp://ftp.example.org",""] {
             precondition((try? EntryLink.parse(bad)) == nil)

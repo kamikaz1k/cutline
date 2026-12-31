@@ -111,7 +111,7 @@ struct AppleLabTranscript:View {
     let trace:SpeechTrace
     let window:Range<Int>
     let score:LabResult
-    let cursor:Double
+    let cursor:() -> Double
     let seek:(Double)->Void
     @State private var expanded = false
     @State private var mode = Mode.alerts
@@ -208,7 +208,7 @@ struct AppleLabTranscript:View {
     }
 
     @ViewBuilder private func changes(_ rows:[SpeechUpdate]) -> some View {
-        let playhead = window.lowerBound + Int(cursor*1000)
+        let playhead = window.lowerBound + Int(cursor()*1000)
         let current = rows.lastIndex { $0.received <= playhead }
         let index = revision ?? current
         if let index,rows.indices.contains(index) {

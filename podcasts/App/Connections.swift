@@ -235,7 +235,7 @@ extension Connections: @preconcurrency SPTAppRemoteDelegate, @preconcurrency SPT
         if error != nil && active { message = "Spotify Remote disconnected." }
     }
     func playerStateDidChange(_ playerState:SPTAppRemotePlayerState) {
-        paused = playerState.isPaused
-        remoteTitle = playerState.track.name
+        if paused != playerState.isPaused { paused = playerState.isPaused }
+        if remoteTitle != playerState.track.name { remoteTitle = playerState.track.name }
     }
 }

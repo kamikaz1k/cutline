@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 
 @main struct LibraryChecks {
     @MainActor static func main() async throws {
@@ -15,7 +16,22 @@ import Foundation
         first.toggle(show)
         first.toggle(link)
         first.toggle(item)
+        withObservationTracking {
+            _ = first.follows(show)
+            _ = first.saved(item)
+            _ = first.saved(link)
+            _ = first.latest
+            _ = first.chart
+        } onChange: {
+            preconditionFailure("Playback progress invalidated unrelated library views")
+        }
         first.record(item,at:211.4,duration:5000)
+        first.record(item,at:404.25,duration:5000)
+        withObservationTracking {
+            _ = first.receipt(item)
+        } onChange: {
+            preconditionFailure("Unchanged progress triggered a history refresh")
+        }
         first.record(item,at:404.25,duration:5000)
         first.record(.example,at:4,duration:23)
         precondition(first.saveError == nil)
@@ -34,13 +50,20 @@ import Foundation
         fourth.toggle(link)
         let empty = Library(file:file)
         precondition(empty.following.isEmpty && empty.saved.isEmpty && empty.links.isEmpty)
+        let spotify = SourceLink(kind:.episode,code:"7makk4oTQel546B0PZlDM5",title:"Saved episode")
+        let shared = SourceLink(kind:.episode,code:spotify.code)
+        let podcast = SourceLink(kind:.show,code:"0123456789012345678901")
+        empty.toggle(spotify)
+        precondition(empty.importLinks([shared,podcast,shared]))
+        precondition(Library(file:file).links == [spotify,podcast])
         let broken = Data("malformed library".utf8)
         try broken.write(to:file)
         let unreadable = Library(file:file)
         precondition(unreadable.saveError != nil)
+        precondition(!unreadable.importLinks([shared]))
         unreadable.toggle(show)
         let unchanged = try Data(contentsOf:file)
         precondition(unchanged == broken)
-        print("PASS • Offline follows, duplicate aliases, saved episodes, provider links, resume, history clearing and recovery")
+        print("PASS • Offline follows, duplicate aliases, saved episodes, shared links, resume, history clearing and recovery")
     }
 }

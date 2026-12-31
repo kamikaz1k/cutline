@@ -1,8 +1,8 @@
 import Foundation
-import Combine
+import Observation
 
 @MainActor
-final class Library: ObservableObject {
+@Observable final class Library {
     private struct Shelf: Codable {
         var follows = [Podcast]()
         var saved = [QueueItem]()
@@ -10,19 +10,23 @@ final class Library: ObservableObject {
         var progress = [Receipt]()
     }
 
-    @Published private var shelf = Shelf()
-    @Published private(set) var chart: [Podcast] = []
-    @Published private(set) var trending = false
-    @Published private(set) var popular = false
-    @Published private(set) var refreshError: String?
-    @Published private(set) var latest: [QueueItem] = []
-    @Published private(set) var checkingFeeds = false
-    @Published var saveError: String?
-    private var lastRefresh: Date?
-    private var feeds = [String:(Date,Feed)]()
-    private var pending = [String:Task<Feed,Error>]()
-    private var updates = [String:[QueueItem]]()
-    private var available = true
+    // Persist one snapshot, but observe each collection independently.
+    private(set) var following = [Podcast]()
+    private(set) var saved = [QueueItem]()
+    private(set) var links = [SourceLink]()
+    private(set) var recent = [Receipt]()
+    private(set) var chart: [Podcast] = []
+    private(set) var trending = false
+    private(set) var popular = false
+    private(set) var refreshError: String?
+    private(set) var latest: [QueueItem] = []
+    private(set) var checkingFeeds = false
+    var saveError: String?
+    @ObservationIgnored private var lastRefresh: Date?
+    @ObservationIgnored private var feeds = [String:(Date,Feed)]()
+    @ObservationIgnored private var pending = [String:Task<Feed,Error>]()
+    @ObservationIgnored private var updates = [String:[QueueItem]]()
+    @ObservationIgnored private var available = true
     private let url: URL
 
     init(file: URL? = nil) {
@@ -32,7 +36,11 @@ final class Library: ObservableObject {
             if let data = try? Data(contentsOf:root.appendingPathComponent("Charts-v1.json")),
                let cache = try? JSONDecoder().decode([Podcast].self, from:data) { chart = cache; popular = !chart.isEmpty }
             if FileManager.default.fileExists(atPath:url.path) {
-                shelf = try JSONDecoder().decode(Shelf.self,from:Data(contentsOf:url))
+                let shelf = try JSONDecoder().decode(Shelf.self,from:Data(contentsOf:url))
+                following = shelf.follows
+                saved = shelf.saved
+                links = shelf.links
+                recent = shelf.progress
             }
         } catch {
             available = false
@@ -40,29 +48,30 @@ final class Library: ObservableObject {
         }
     }
 
-    var following:[Podcast] { shelf.follows }
-    var saved:[QueueItem] { shelf.saved }
-    var links:[SourceLink] { shelf.links }
-    var recent:[Receipt] { shelf.progress }
-    func receipt(_ item: QueueItem) -> Receipt? { shelf.progress.first { $0.id == item.id } }
+    func receipt(_ item: QueueItem) -> Receipt? { recent.first { $0.id == item.id } }
     func follows(_ show: Podcast) -> Bool { following.contains { $0.sameShow(as:show) } }
     func saved(_ item: QueueItem) -> Bool { saved.contains { $0.id == item.id } }
     func saved(_ link: SourceLink) -> Bool { links.contains { $0.id == link.id } }
 
-    private func persist() {
-        guard available else { return }
+    @discardableResult private func persist() -> Bool {
+        guard available else { return false }
         do {
             try FileManager.default.createDirectory(at:url.deletingLastPathComponent(),withIntermediateDirectories:true)
+            let shelf = Shelf(follows:following,saved:saved,links:links,progress:recent)
             try JSONEncoder().encode(shelf).write(to:url,options:[.atomic,.completeFileProtectionUntilFirstUserAuthentication])
-        } catch { saveError = "Changes are only in memory. Check available storage and try again." }
+            return true
+        } catch {
+            saveError = "Changes are only in memory. Check available storage and try again."
+            return false
+        }
     }
 
     func toggle(_ show: Podcast) {
         if follows(show) {
             for item in following where item.sameShow(as: show) { updates[item.id] = nil }
-            shelf.follows.removeAll { $0.sameShow(as:show) }
+            following.removeAll { $0.sameShow(as:show) }
         } else {
-            shelf.follows.insert(show,at:0)
+            following.insert(show,at:0)
             if let current = feeds[show.id]?.1 { rememberLatest(current, for:show) }
         }
         assembleLatest()
@@ -71,14 +80,37 @@ final class Library: ObservableObject {
     }
 
     func toggle(_ item:QueueItem) {
-        if saved(item) { shelf.saved.removeAll { $0.id == item.id } }
-        else { shelf.saved.insert(item,at:0) }
+        if saved(item) { saved.removeAll { $0.id == item.id } }
+        else { saved.insert(item,at:0) }
         persist()
     }
 
     func toggle(_ link:SourceLink) {
-        if saved(link) { shelf.links.removeAll { $0.id == link.id } }
-        else { shelf.links.insert(link,at:0) }
+        if saved(link) { links.removeAll { $0.id == link.id } }
+        else { links.insert(link,at:0) }
+        persist()
+    }
+
+    // Acknowledge shared items only after the shelf is safely on disk.
+    func importLinks(_ incoming:[SourceLink]) -> Bool {
+        guard available else { return false }
+        var merged = links
+        for link in incoming {
+            if let i = merged.firstIndex(where:{ $0.id == link.id }) {
+                let existing = merged.remove(at:i)
+                merged.insert(existing,at:0)
+            } else { merged.insert(link,at:0) }
+        }
+        if merged != links { links = merged }
+        return persist()
+    }
+
+    func enrich(_ link:SourceLink) async {
+        guard links.contains(where:{ $0.id == link.id && $0.title.isEmpty }) else { return }
+        let result = await Directory.shared.metadata(link)
+        guard !result.title.isEmpty,
+              let i = links.firstIndex(where:{ $0.id == link.id && $0.title.isEmpty }) else { return }
+        links[i] = result
         persist()
     }
 
@@ -86,13 +118,13 @@ final class Library: ObservableObject {
         guard seconds.isFinite, seconds >= 0, !item.isExample else { return }
         let length = duration.isFinite && duration > 0 ? duration : item.episode.duration ?? 0
         let value = Receipt(item:item,seconds:seconds,duration:length,date:Date(),finished:finished)
-        shelf.progress.removeAll { $0.id == item.id }
-        shelf.progress.insert(value,at:0)
-        if shelf.progress.count > 100 { shelf.progress.removeLast(shelf.progress.count - 100) }
+        if let last = recent.first, last.item == item, last.seconds == seconds,
+           last.duration == length, last.finished == finished { return }
+        recent = [value] + recent.lazy.filter { $0.id != item.id }.prefix(99)
         persist()
     }
 
-    func clearHistory() { shelf.progress.removeAll(); persist() }
+    func clearHistory() { recent.removeAll(); persist() }
 
     func loadCharts(force:Bool = false) async {
         guard !trending else { return }
@@ -101,7 +133,7 @@ final class Library: ObservableObject {
         defer { trending = false }
         do {
             let items = try await Directory.shared.charts()
-            chart = items
+            if chart != items { chart = items }
             popular = true
             chartLoaded = true
             let path = url.deletingLastPathComponent()
@@ -111,7 +143,7 @@ final class Library: ObservableObject {
             if chart.isEmpty { chart = Podcast.starter; popular = false }
         }
     }
-    private var chartLoaded = false
+    @ObservationIgnored private var chartLoaded = false
 
     func cached(_ show:Podcast) -> Feed? { feeds[show.id]?.1 }
 
@@ -127,7 +159,7 @@ final class Library: ObservableObject {
         feeds[feed.show.id] = (Date(),feed)
         if let followed = following.first(where:{ $0.sameShow(as:feed.show) }) {
             rememberLatest(feed,for:followed)
-            assembleLatest()
+            if !checkingFeeds || latest.isEmpty { assembleLatest() }
         }
         return feed
     }
@@ -137,7 +169,7 @@ final class Library: ObservableObject {
         if !force, let lastRefresh, Date().timeIntervalSince(lastRefresh) < 900 { return }
         checkingFeeds = true
         refreshError = nil
-        defer { checkingFeeds = false }
+        defer { assembleLatest(); checkingFeeds = false }
         var failed = 0
         for item in following {
             if Task.isCancelled { return }
@@ -152,8 +184,11 @@ final class Library: ObservableObject {
         updates[show.id] = feed.episodes.prefix(4).map { QueueItem(show:feed.show,episode:$0) }
     }
     private func assembleLatest() {
-        latest = Array(updates.values.flatMap { $0 }.sorted { a,b in
-            (a.episode.date ?? .distantPast) > (b.episode.date ?? .distantPast)
+        let items = Array(updates.values.flatMap { $0 }.sorted { a,b in
+            let left = a.episode.date ?? .distantPast
+            let right = b.episode.date ?? .distantPast
+            return left == right ? a.id < b.id : left > right
         }.prefix(32))
+        if items != latest { latest = items }
     }
 }

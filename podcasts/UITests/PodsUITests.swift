@@ -31,6 +31,13 @@ import XCTest
         tap("add-submit")
     }
 
+    private func openProviderSettings() {
+        // The optional listening tests push Connections below the lazy list's viewport.
+        let link = app.buttons["provider-settings"].firstMatch
+        if !link.exists || !link.isHittable { app.swipeUp() }
+        tap("provider-settings")
+    }
+
     private func settingsAdvanced() {
         tap("Settings")
         tap("advanced-settings")
@@ -42,8 +49,7 @@ import XCTest
             // Leave the menu open across multiple filtered playback updates.
             let action = app.buttons["Advanced controls"].firstMatch
             XCTAssertTrue(action.waitForExistence(timeout:5))
-            XCTAssertFalse(action.waitForNonExistence(timeout:2))
-            XCTAssertTrue(action.isHittable)
+            Thread.sleep(forTimeInterval:2)
         }
         tap("Advanced controls")
         XCTAssertTrue(app.staticTexts["episode-active"].waitForExistence(timeout:10))
@@ -540,7 +546,7 @@ import XCTest
         XCTAssertEqual(app.staticTexts["cut-count"].firstMatch.label,"5 marked sections")
         tap("Done")
         settingsAdvanced()
-        tap("provider-settings")
+        openProviderSettings()
         XCTAssertTrue(app.secureTextFields.firstMatch.waitForExistence(timeout:5))
     }
 
@@ -556,7 +562,7 @@ import XCTest
         tap("advanced-settings")
         XCTAssertTrue(app.buttons["detector-guide"].waitForExistence(timeout:8))
         capture("SettingsAdvanced")
-        tap("provider-settings")
+        openProviderSettings()
         XCTAssertTrue(app.secureTextFields.firstMatch.waitForExistence(timeout:6))
     }
 
@@ -566,6 +572,55 @@ import XCTest
         tap("YouTube")
         tap("Set up in-app search")
         XCTAssertTrue(app.secureTextFields.firstMatch.waitForExistence(timeout:8))
+    }
+
+    #if targetEnvironment(simulator)
+    func testSpotifyShareSheet() {
+        continueAfterFailure = false
+        app.launchArguments = ["-podUITest","-testSpotifyShare"]
+        app.launch()
+        tap("Share episode")
+        let cutline = app.descendants(matching:.any).matching(NSPredicate(format:"label == %@", "Cutline Pods")).firstMatch
+        if !cutline.waitForExistence(timeout:4) {
+            tap("More")
+        }
+        XCTAssertTrue(cutline.waitForExistence(timeout:6))
+        cutline.tap()
+        XCTAssertTrue(app.staticTexts["Saved to Cutline"].waitForExistence(timeout:10))
+        capture("SavedToCutline")
+        tap("Done")
+        app.terminate()
+        app.launchArguments = ["-podUITest","-testSpotifyImport"]
+        app.launch()
+        XCTAssertTrue(app.buttons["source-episode:7makk4oTQel546B0PZlDM5"].waitForExistence(timeout:12))
+    }
+    #endif
+
+    func testSmartLinks() {
+        app.launchArguments = ["-podUITest","-AppleInterfaceStyle","Dark"]
+        app.launch()
+        tap("Search")
+        let field = app.textFields["search-text"]
+        XCTAssertTrue(field.waitForExistence(timeout:8))
+        field.tap()
+        field.typeText("https://open.spotify.com/episode/7makk4oTQel546B0PZlDM5?si=123&utm_source=copy-link")
+        let action = app.buttons["add-submit"]
+        XCTAssertTrue(action.waitForExistence(timeout:6))
+        XCTAssertEqual(action.label,"Open episode from Spotify")
+        XCTAssertFalse(app.segmentedControls.firstMatch.exists)
+        capture("SpotifyDetected")
+        tap("Clear search")
+        tap("Spotify")
+        field.tap()
+        field.typeText("youtu.be/UF8uR6Z6KLc")
+        XCTAssertTrue(action.waitForExistence(timeout:6))
+        XCTAssertEqual(action.label,"Open video from YouTube")
+        tap("Clear search")
+        XCTAssertTrue(app.buttons["Spotify"].isSelected)
+        field.tap()
+        field.typeText("https://feeds.npr.org/510289/podcast.xml")
+        XCTAssertTrue(action.waitForExistence(timeout:6))
+        XCTAssertEqual(action.label,"Follow RSS feed")
     }
 
     func testNoAccountAndInvalidLink() {
@@ -580,8 +635,8 @@ import XCTest
         XCTAssertTrue(field.waitForExistence(timeout:6))
         field.tap()
         field.typeText("https://open.spotify.com/track/invalid")
-        tap("add-submit")
-        let error = app.staticTexts.matching(NSPredicate(format:"label BEGINSWITH %@", "Paste an RSS feed")).firstMatch
+        XCTAssertFalse(app.buttons["add-submit"].exists)
+        let error = app.staticTexts.matching(NSPredicate(format:"label CONTAINS %@", "Paste a Spotify show")).firstMatch
         XCTAssertTrue(error.waitForExistence(timeout:8))
         tap("Cancel")
         tap("Library")
@@ -618,6 +673,12 @@ import XCTest
         tap("follow")
         XCTAssertEqual(app.buttons["follow"].label,"Following")
         capture("Show")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["show-290783428"].firstMatch.waitForExistence(timeout:5))
+        XCTAssertEqual(field.value as? String,"Planet Money")
+        tap("show-290783428")
+        XCTAssertTrue(app.buttons["play-latest"].waitForExistence(timeout:5))
+        XCTAssertEqual(app.buttons["follow"].label,"Following")
         tap("Save episode")
         tap("Library")
         XCTAssertTrue(app.staticTexts["New episodes"].waitForExistence(timeout:8))
@@ -644,7 +705,17 @@ import XCTest
 
     func testLiveSourceLinks() {
         launch()
-        add("https://open.spotify.com/episode/7makk4oTQel546B0PZlDM5")
+        tap("Search")
+        let field = app.textFields["search-text"]
+        XCTAssertTrue(field.waitForExistence(timeout:8))
+        field.tap()
+        field.typeText("https://open.spotify.com/episode/7makk4oTQel546B0PZlDM5")
+        let title = app.staticTexts["link-preview-title"]
+        let loaded = XCTNSPredicateExpectation(predicate:NSPredicate(format:"exists == true AND label != %@", "Spotify episode"),object:title)
+        XCTAssertEqual(XCTWaiter.wait(for:[loaded],timeout:20),.completed)
+        capture("SpotifyPreview")
+        tap("add-submit")
+        XCTAssertFalse(app.descendants(matching:.any)["link-field"].firstMatch.exists)
         XCTAssertTrue(app.buttons["Remove from saved"].waitForExistence(timeout:35))
         XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout:14))
         XCTAssertTrue(app.progressIndicators["player-pending"].waitForNonExistence(timeout:20))

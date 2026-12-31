@@ -2,12 +2,17 @@ import SwiftUI
 
 struct ShowView: View {
     let initial: Podcast
-    @EnvironmentObject private var library: Library
+    @Environment(Library.self) private var library
     @State private var feed: Feed?
     @State private var failure: String?
     @State private var expanded = false
     @State private var query = ""
     @State private var busy = false
+
+    init(initial: Podcast, cached: Feed?) {
+        self.initial = initial
+        _feed = State(initialValue:cached)
+    }
 
     private var show: Podcast { feed?.show ?? initial }
     private var episodes: [Episode] {
@@ -75,10 +80,7 @@ struct ShowView: View {
                     ShareLink(item:url) { Image(systemName:"square.and.arrow.up") }.accessibilityLabel("Share feed")
                 }
             }
-            .task(id:initial.id) {
-                feed = library.cached(initial)
-                await fetch()
-            }
+            .task(id:initial.id) { await fetch() }
             .refreshable { await fetch(force:true) }
     }
 
@@ -87,7 +89,11 @@ struct ShowView: View {
         busy = true
         failure = nil
         defer { busy = false }
-        do { feed = try await library.load(initial,force:force) }
+        do {
+            let updated = try await library.load(initial,force:force)
+            guard !Task.isCancelled, updated != feed else { return }
+            feed = updated
+        }
         catch { if !Task.isCancelled { failure = error.localizedDescription } }
     }
 }
@@ -95,14 +101,14 @@ struct ShowView: View {
 struct EpisodeRow: View {
     let item: QueueItem
     var showName = false
-    @EnvironmentObject private var nav: Navigation
-    @EnvironmentObject private var library: Library
+    @Environment(Navigation.self) private var nav
+    @Environment(Library.self) private var library
 
     var body: some View {
         VStack(alignment:.leading,spacing:8) {
             Button { nav.panel = .episode(item) } label: {
                 HStack(alignment:.top,spacing:12) {
-                    if showName { Cover(url:item.cover,title:item.show.title,size:64,radius:11) }
+                    if showName { Cover(url:item.cover,title:item.show.title,size:64,radius:11,fallbackURL:item.show.cover) }
                     VStack(alignment:.leading,spacing:5) {
                         HStack(spacing:6) {
                             if showName { Text(item.show.title).lineLimit(1).foregroundStyle(Theme.green) }
@@ -137,8 +143,8 @@ private struct StartButton: View {
     let item: QueueItem
     var latest = false
     @EnvironmentObject private var audio: Playback
-    @EnvironmentObject private var library: Library
-    @EnvironmentObject private var nav: Navigation
+    @Environment(Library.self) private var library
+    @Environment(Navigation.self) private var nav
     private var active: Bool { audio.current?.id == item.id && audio.engaged }
     private var text: String {
         if active { return "Pause" }
@@ -168,7 +174,7 @@ private struct StartButton: View {
 
 private struct Bookmark: View {
     let item:QueueItem
-    @EnvironmentObject private var library: Library
+    @Environment(Library.self) private var library
     var body:some View {
         Button { library.toggle(item) } label: {
             Image(systemName:library.saved(item) ? "bookmark.fill":"bookmark")
@@ -179,13 +185,13 @@ private struct Bookmark: View {
 
 struct EpisodeDetail: View {
     let item: QueueItem
-    @EnvironmentObject private var nav: Navigation
+    @Environment(Navigation.self) private var nav
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment:.leading,spacing:17) {
                     HStack(spacing:12) {
-                        Cover(url:item.cover,title:item.show.title,size:58,radius:12)
+                        Cover(url:item.cover,title:item.show.title,size:58,radius:12,fallbackURL:item.show.cover)
                         VStack(alignment:.leading,spacing:5) {
                             Text(item.show.title).font(.headline)
                             if let date = item.episode.date {
@@ -255,8 +261,30 @@ private struct PlayerTimeline: View {
     }
 }
 
+// The open menu depends only on the item and control state. Playback
+// notifications must not rebuild its actions while it is presented.
+private struct PlayerOptions: View {
+    let item: QueueItem
+    let audio: Playback
+    let nav: Navigation
+    @Binding var advanced: Bool
+
+    var body: some View {
+        Menu {
+            Button("Episode details",systemImage:"text.alignleft") { nav.panel = .episode(item) }
+            Button("Start over",systemImage:"backward.end") { audio.seek(0) }
+            Button(advanced ? "Hide advanced controls":"Advanced controls",systemImage:"slider.horizontal.3") {
+                advanced.toggle()
+            }
+            Button("Close player",systemImage:"xmark",role:.destructive) { audio.stop(); nav.panel = nil }
+        } label: {
+            Image(systemName:"ellipsis").font(.title3.bold()).frame(width:50,height:46)
+        }.accessibilityLabel("More options")
+    }
+}
+
 struct PlayerView:View {
-    @EnvironmentObject private var nav:Navigation
+    @Environment(Navigation.self) private var nav
     @EnvironmentObject private var audio:Playback
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var dragging:Double?
@@ -276,7 +304,7 @@ struct PlayerView:View {
                             Bookmark(item:item)
                         }.fontWeight(.semibold)
                         let side = advanced ? 80:min(275,proxy.size.width*0.625,max(112,proxy.size.height*(item.isPodcastMix ? 0.25:0.33)))
-                        RecordSleeve(url:item.cover,title:item.show.title,size:side,reveal:0.30)
+                        RecordSleeve(url:item.cover,title:item.show.title,size:side,reveal:0.30,fallbackURL:item.show.cover)
                             .padding(.top,advanced ? 4:18).padding(.bottom,advanced ? 14:32)
                         VStack(spacing:7) {
                             Text(item.episode.title).font(Theme.display(advanced ? 21:26,relativeTo:.title2))
@@ -304,7 +332,7 @@ struct PlayerView:View {
                             HStack {
                                 Text("Advanced controls").font(Theme.label(16))
                                 Spacer()
-                                Button("Hide") { toggleControls() }.font(Theme.label(15))
+                                Button("Hide") { setAdvanced(false) }.font(Theme.label(15))
                                     .foregroundStyle(Theme.lime).frame(minHeight:44)
                                     .accessibilityIdentifier("hide-advanced")
                             }
@@ -403,22 +431,13 @@ struct PlayerView:View {
                 Image(systemName:"goforward.30").font(.system(size:29,weight:.medium)).frame(width:46,height:50)
             }.accessibilityLabel("Forward 30 seconds")
             Spacer(minLength:1)
-            Menu {
-                Button("Episode details",systemImage:"text.alignleft") { nav.panel = .episode(item) }
-                Button("Start over",systemImage:"backward.end") { audio.seek(0) }
-                Button(advanced ? "Hide advanced controls":"Advanced controls",systemImage:"slider.horizontal.3") {
-                    toggleControls()
-                }
-                Button("Close player",systemImage:"xmark",role:.destructive) { audio.stop(); nav.panel = nil }
-            } label: {
-                Image(systemName:"ellipsis").font(.title3.bold()).frame(width:50,height:46)
-            }.accessibilityLabel("More options")
+            PlayerOptions(item:item,audio:audio,nav:nav,advanced:Binding(get:{ advanced }, set:{ setAdvanced($0) }))
         }
     }
 
-    private func toggleControls() {
-        if advanced { audio.inspectSpeech(false) }
-        withAnimation(reduceMotion ? nil:.easeInOut(duration:0.24)) { advanced.toggle() }
+    private func setAdvanced(_ visible:Bool) {
+        if !visible { audio.inspectSpeech(false) }
+        withAnimation(reduceMotion ? nil:.easeInOut(duration:0.24)) { advanced = visible }
     }
 
     private var comparisonStart: Double {

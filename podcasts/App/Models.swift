@@ -131,7 +131,7 @@ struct QueueItem: Codable, Hashable, Identifiable {
                          audio: URL(string:"cutlinepods://podcast-mix")!,duration:50.97,explicit:true))
 }
 
-struct Feed: Codable, Sendable {
+struct Feed: Codable, Sendable, Equatable {
     var show: Podcast
     var episodes: [Episode]
 }
@@ -195,14 +195,38 @@ enum EntryLink: Equatable {
     case apple(String, String?)
     case source(SourceLink)
 
+    // Plain search text has no link result. Malformed links stay out of catalog searches.
+    static func detect(_ input: String) -> Result<EntryLink,Error>? {
+        let raw = input.trimmed
+        let lower = raw.lowercased()
+        let explicit = lower.contains("://") || lower.hasPrefix("spotify:") || lower.contains(" spotify:")
+        let host = lower.prefix { $0 != "/" && $0 != "?" && $0 != "#" }
+        let bare = !raw.contains(where: \.isWhitespace) && host.contains(".") &&
+            (host.count < raw.count || lower.hasPrefix("www.") || lower.hasSuffix(".spotify.com") ||
+             ["spotify.com","youtu.be","youtube.com","podcasts.apple.com"].contains(lower))
+        guard explicit || bare else { return nil }
+        return Result { try parse(raw) }
+    }
+
     static func parse(_ input: String) throws -> EntryLink {
         let hint = PodError.invalid("Paste an RSS feed, Apple Podcasts link, YouTube video or playlist, or Spotify show or episode.")
+        let spotifyHint = PodError.invalid("Paste a Spotify show or episode link. Music tracks and playlists aren’t supported.")
         var raw = input.trimmed
         guard !raw.isEmpty, raw.count < 4096 else { throw hint }
-        if raw.hasPrefix("spotify:") {
-            let parts = raw.split(separator:":").map(String.init)
-            guard parts.count == 3 else { throw hint }
-            raw = "https://open.spotify.com/" + parts[1] + "/" + parts[2]
+        // Share sheets sometimes include a title alongside the URL.
+        if raw.contains(where: \.isWhitespace) {
+            let links = raw.split(whereSeparator: \.isWhitespace).filter { part in
+                let value = part.lowercased()
+                return value.contains("://") || (value.hasPrefix("spotify:") && value != "spotify:")
+            }
+            guard links.count == 1, let link = links.first else { throw hint }
+            raw = String(link)
+        }
+        if raw.lowercased().hasPrefix("spotify:") {
+            let parts = raw.prefix { $0 != "?" && $0 != "#" }.split(separator:":",omittingEmptySubsequences:false)
+            guard parts.count == 3, let kind = SourceLink.Kind(rawValue:parts[1].lowercased()),
+                  kind == .episode || kind == .show, SourceLink.valid(kind,String(parts[2])) else { throw spotifyHint }
+            return .source(SourceLink(kind:kind,code:String(parts[2])))
         }
         for scheme in ["feed://","podcast://","itpc://"] where raw.lowercased().hasPrefix(scheme) {
             raw = "https://" + raw.dropFirst(scheme.count)
@@ -213,13 +237,18 @@ enum EntryLink: Equatable {
         let path = url.pathComponents.filter { $0 != "/" }
         let query = { (name: String) in c.queryItems?.first(where: { $0.name == name })?.value }
         func source(_ kind: SourceLink.Kind, _ value: String?) throws -> EntryLink {
-            guard let value, SourceLink.valid(kind,value) else { throw hint }
+            guard let value, SourceLink.valid(kind,value) else {
+                if kind == .show || kind == .episode { throw spotifyHint }
+                throw PodError.invalid("Paste a YouTube video or playlist link.")
+            }
             return .source(SourceLink(kind:kind,code:value))
         }
         switch host {
         case "podcasts.apple.com", "itunes.apple.com":
             guard let value = path.last, value.hasPrefix("id"), value.dropFirst(2).allSatisfy(\.isNumber),
-                  value.count > 2 else { throw hint }
+                  value.count > 2, query("i").map({ !$0.isEmpty && $0.allSatisfy(\.isNumber) }) ?? true else {
+                throw PodError.invalid("Paste an Apple Podcasts show or episode link.")
+            }
             return .apple(String(value.dropFirst(2)), query("i"))
         case "youtu.be", "www.youtu.be":
             return try source(.video,path.first)
@@ -231,10 +260,12 @@ enum EntryLink: Equatable {
                 return try source(.video,path[1])
             }
             return try source(.video,query("v"))
-        case "open.spotify.com","play.spotify.com":
+        case "open.spotify.com","play.spotify.com","spotify.com","www.spotify.com":
             guard path.count >= 2, let kind = SourceLink.Kind(rawValue:path[path.count-2]),
-                  kind == .episode || kind == .show else { throw hint }
+                  kind == .episode || kind == .show else { throw spotifyHint }
             return try source(kind,path.last)
+        case "spotify.link","spotify.app.link","spoti.fi":
+            throw PodError.invalid("Open this short link in Spotify, then copy the full show or episode link from open.spotify.com.")
         default: return .feed(url)
         }
     }

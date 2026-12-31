@@ -84,7 +84,7 @@ struct LookaheadSuggestion:View {
 
 struct EpisodeControls:View {
     @EnvironmentObject private var audio:Playback
-    @EnvironmentObject private var nav:Navigation
+    @Environment(Navigation.self) private var nav
     @State private var explaining = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -105,9 +105,7 @@ struct EpisodeControls:View {
                 Text(activeName).font(.subheadline.weight(.semibold)).foregroundStyle(.white).lineLimit(1)
                     .minimumScaleFactor(0.78).accessibilityIdentifier("episode-active")
                 Spacer(minLength:0)
-                Text(readout).font(.caption.monospacedDigit())
-                    .foregroundStyle(audio.switching ? Theme.lime:.white.opacity(0.84))
-                    .lineLimit(1).minimumScaleFactor(0.75).accessibilityIdentifier("filter-status")
+                FilterReadout(enabled:enabled)
             }
             VStack(alignment:.leading,spacing:5) {
                 HStack {
@@ -177,6 +175,17 @@ struct EpisodeControls:View {
         guard let actual = audio.applied ?? audio.selectedFilter else { return "Filter unavailable" }
         if actual.engine == .rapid { return "Tuned · "+actual.lookahead.title+" ahead" }
         return actual.engine.rawValue+" · "+actual.lookahead.title
+    }
+}
+
+private struct FilterReadout: View {
+    let enabled: Bool
+    @EnvironmentObject private var audio: Playback
+
+    var body: some View {
+        Text(readout).font(.caption.monospacedDigit())
+            .foregroundStyle(audio.switching ? Theme.lime:.white.opacity(0.84))
+            .lineLimit(1).minimumScaleFactor(0.75).accessibilityIdentifier("filter-status")
     }
 
     private var readout:String {
