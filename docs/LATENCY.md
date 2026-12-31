@@ -1,6 +1,8 @@
 # How early could Cutline decide?
 
-[Measured 500 ms results](DETECTION_RESULTS.md) · [Streaming detector](DETECTION.md) · [Available context and timing counts](../artifacts/detection/context-profile.json)
+[Measured 500 ms results](DETECTION_RESULTS.md) · [Streaming detector](DETECTION.md) · [Available context and timing counts](#what-the-evidence-can-support)
+
+Numbered notes give [local file paths](LOCAL_DEMOS.md#research-files) for the original research Mac.
 
 ## Three clocks
 
@@ -45,15 +47,15 @@ The two parked training runs illustrate why changing the training objective matt
 
 | Training objective | Best epoch | By 250 ms | By 500 ms |
 | --- | ---: | ---: | ---: |
-| [Original 500 ms](../artifacts/detection/early-head/selection.json) | 10 | 7 | 688 |
-| [Earlier 250 ms](../artifacts/detection/onset-head/selection.json) | 12 | 273 | 416 |
-| [Strictly under 100 ms](../artifacts/detection/prefix-head/selection.json) | 8 | 114 | 114 |
+| Original 500 ms[^file-1] | 10 | 7 | 688 |
+| Earlier 250 ms[^file-2] | 12 | 273 | 416 |
+| Strictly under 100 ms[^file-3] | 8 | 114 | 114 |
 
 The last row managed 31/764 strictly before 100 ms. A training objective that rewards the first sound can move more alerts earlier while sacrificing later detections. These checkpoints are separate from all single-stream 500 ms results.
 
 ## How much could faster computation buy?
 
-The [4-bit replay audit](../artifacts/detection/replay/int4/podcasts/deadline-audit.json) explains every one of the **202** Staged + text misses at 500 ms. There were 61 without a matching signal, 130 that consumed more than 500 ms of speech, and 11 that required the input tick exactly at 500 ms. Even an extremely fast processor still needs some positive amount of time after that tick. No alert from before the deadline missed it because of processing or queueing on this run. This is a result about this detector and these timestamps. A slower device can still make a timely alert late.
+The 4-bit replay audit[^file-4] explains every one of the **202** Staged + text misses at 500 ms. There were 61 without a matching signal, 130 that consumed more than 500 ms of speech, and 11 that required the input tick exactly at 500 ms. Even an extremely fast processor still needs some positive amount of time after that tick. No alert from before the deadline missed it because of processing or queueing on this run. This is a result about this detector and these timestamps. A slower device can still make a timely alert late.
 
 | When the player needs the signal | Available signals on time / 938 | At most this much target audio still editable |
 | --- | ---: | ---: |
@@ -61,19 +63,19 @@ The [4-bit replay audit](../artifacts/detection/replay/int4/podcasts/deadline-au
 | 250 ms | 11 | 57.8% |
 | 500 ms | 736 | 83.9% |
 
-The [last column](../artifacts/detection/replay/int4/podcasts/budgets.json) assumes exact boundaries, perfect editing and the same correct triggers. It counts a partly exposed word by the duration still available. The actual 500 ms window covered 82.5% of marked time. Of the 112 partial words, 97 started playing before the edit reached them and 15 outlasted the window. The distinction matters if the aim is to prevent anyone from hearing the beginning.
+The last column[^file-5] assumes exact boundaries, perfect editing and the same correct triggers. It counts a partly exposed word by the duration still available. The actual 500 ms window covered 82.5% of marked time. Of the 112 partial words, 97 started playing before the edit reached them and 15 outlasted the window. The distinction matters if the aim is to prevent anyone from hearing the beginning.
 
 The 500 ms classifier used 260 ms of input for 154 matches, 340 ms for 477 and 420 ms for 94. A faster processor still cannot make those inputs arrive by 250 ms. The weights were explicitly trained to recognize a word that had already begun several steps earlier. The result is not an upper bound on a model trained for earlier evidence.
 
 Compute can matter a lot when the deadline falls just after a decision tick. At **350 ms**, FP16 and 4-bit Staged + text got 644 and 642 by the input clock, but only 165 and 472 after computation. The 340 ms tick leaves just 10 ms to finish, between the observed 9.48 ms and 12.46 ms median step times. Hundreds of words landed on that same tick. The size of this apparent gain depends heavily on the 80 ms alignment grid. It cannot be generalized to arbitrary word phases or deadlines.
 
-For [already decoded audio](../artifacts/detection/replay/int4/podcasts/read-ahead.json), the warm Mac model processed the first 500 ms in 65.8 ms at median and 75.3 ms at P95. Starting after this initial work and permitting up to a second of read-ahead held the required lead for all but two updates in one clip. This measures a possible player schedule using recorded service times. It omits loading the model, fetching and decoding audio, routing and device latency.
+For already decoded audio[^file-6], the warm Mac model processed the first 500 ms in 65.8 ms at median and 75.3 ms at P95. Starting after this initial work and permitting up to a second of read-ahead held the required lead for all but two updates in one clip. This measures a possible player schedule using recorded service times. It omits loading the model, fetching and decoding audio, routing and device latency.
 
-On the [34 longer call files](../artifacts/detection/replay/int4/calls/read-ahead.json), the 4-bit model stayed loaded but the first step of a new stream took a median **214 ms**. Of 26 steps over 80 ms across 215,072 updates, 19 were the first step of a file. Analyzing the first 500 ms took a median 269 ms and P95 541 ms. Only four starts finished under 100 ms and 16 within 250 ms. [FP16](../artifacts/detection/replay/teacher/calls/read-ahead.json) needed a median 798 ms to prefill and no call started under 100 ms. This contrast is a reason to benchmark start, resume and seek separately. This run did not isolate the cause. Treat the podcast startup measurement as a result for many short clips processed in succession.
+On the 34 longer call files[^file-7], the 4-bit model stayed loaded but the first step of a new stream took a median **214 ms**. Of 26 steps over 80 ms across 215,072 updates, 19 were the first step of a file. Analyzing the first 500 ms took a median 269 ms and P95 541 ms. Only four starts finished under 100 ms and 16 within 250 ms. FP16[^file-8] needed a median 798 ms to prefill and no call started under 100 ms. This contrast is a reason to benchmark start, resume and seek separately. This run did not isolate the cause. Treat the podcast startup measurement as a result for many short clips processed in succession.
 
 ## What the evidence can support
 
-The [podcast audit](../artifacts/detection/context-profile.json) counts 938 timed targets. Their median duration is **320 ms**. Only 13 end within 100 ms and 315 within 250 ms. A model can often recognize a word before it finishes. A phrase like “what the…” still admits a range of completions, including clean speech. The first fricative in an F-word can also belong to “fun” or “fund.” If two continuations have exactly the same available signal and prior conversation, any causal detector has to give them the same decision. It can wait for distinguishing evidence or accept some mistakes.
+The podcast audit[^file-9] counts 938 timed targets. Their median duration is **320 ms**. Only 13 end within 100 ms and 315 within 250 ms. A model can often recognize a word before it finishes. A phrase like “what the…” still admits a range of completions, including clean speech. The first fricative in an F-word can also belong to “fun” or “fund.” If two continuations have exactly the same available signal and prior conversation, any causal detector has to give them the same decision. It can wait for distinguishing evidence or accept some mistakes.
 
 On the original annotations, all 938 onsets are on an 80 ms grid. Possible input delays begin at 20, 100, 180 and 260 ms. With a 40 ms compute allowance, only the 20 ms tick qualifies for **under 100 ms**, and the 180 ms tick is the last one within **250 ms**. Even without a compute allowance, exactly 100 ms fails a strict under-100 test. Real words can start anywhere between updates. A faster decision clock can reduce the wait to sample evidence. It cannot supply a sound that has yet to occur.
 
@@ -94,11 +96,11 @@ I checked all **41,910 annotated parts** of the 244 recordings represented in de
 
 Each cell counts target **occurrences**. The second numeric column looks for ambiguity retrospectively. The last two use the fixed 8,268 training targets for lookup. Longer exact phrases collide less often and become scarce. For example, a two-word dictionary that prepared an edit whenever the phrase had preceded any training target would have prepared 408 at target positions and **104,385 at other positions**. A four-word dictionary would have prepared 34 and 1,867 respectively.
 
-The [phrase audit](../artifacts/detection/phrase-audit.json) uses perfect access to the supplied transcript up to the preceding word, including words the live decoder may still be working on. No text is joined across part boundaries. The transcript can contain errors, and the recordings were selected by the project. These counts describe this sample only. They are neither calibrated live probabilities nor limits on a learned language model. No transcript text was copied to the dashboard.
+The phrase audit[^file-10] uses perfect access to the supplied transcript up to the preceding word, including words the live decoder may still be working on. No text is joined across part boundaries. The transcript can contain errors, and the recordings were selected by the project. These counts describe this sample only. They are neither calibrated live probabilities nor limits on a learned language model. No transcript text was copied to the dashboard.
 
 ### Were the last words visible in time?
 
-I [replayed the streaming decoder](../artifacts/detection/prior-text-dev.json) on CPU using the existing 8-bit development feature cache from layer 24. For each of the **764** timed target occurrences, I stopped reading its emitted text at the last input tick through onset, including any partially spelled word. I then compared the visible suffix with the preceding words of the same annotated part. Only 553 of the 764 had any visible text yet.
+I replayed the streaming decoder[^file-11] on CPU using the existing 8-bit development feature cache from layer 24. For each of the **764** timed target occurrences, I stopped reading its emitted text at the last input tick through onset, including any partially spelled word. I then compared the visible suffix with the preceding words of the same annotated part. Only 553 of the 764 had any visible text yet.
 
 | Length of phrase | Targets with this much preceding text in the reference | Exact suffix visible by onset | Exact suffix visible 80 ms earlier |
 | --- | ---: | ---: | ---: |
@@ -130,4 +132,16 @@ In the current 4-bit Staged + text replay, 75/117 targets with less than half a 
 - [Unified speculation, detection, and verification keyword spotting](https://www.amazon.science/publications/unified-speculation-detection-and-verification-keyword-spotting) describes early, provisional and later decisions sharing a model. In a player an early guess can prepare an edit while later evidence determines whether to apply it.
 - [Latency control for keyword spotting](https://www.isca-archive.org/interspeech_2022/jose22_interspeech.pdf) changes training to manage the speed and accuracy tradeoff. The paper times decisions relative to keyword **end**. Hiding the beginning of a word requires an onset clock.
 - [Contextual-utterance training for automatic speech recognition](https://arxiv.org/abs/2210.16238) studies using earlier utterances and a training-only teacher with more context. It motivates an experiment with a strictly past-only deployed model. Its recognition results cannot establish early detection rates here.
-- [Multimodal prediction of profanity based on speech analysis](https://www.sciencedirect.com/science/article/pii/S1877050923019981) proposes combining speech and language. The reported English three-class score comes from predicting a color. It does not validate early identification of the six target forms in continuous speech.
+- [Multimodal prediction of profanity based on speech analysis](https://doi.org/10.1016/j.procs.2023.12.008) proposes combining speech and language. The reported English three-class score comes from predicting a color. It does not validate early identification of the six target forms in continuous speech.
+
+[^file-1]: Research Mac · `artifacts/detection/early-head/selection.json`
+[^file-2]: Research Mac · `artifacts/detection/onset-head/selection.json`
+[^file-3]: Research Mac · `artifacts/detection/prefix-head/selection.json`
+[^file-4]: Research Mac · `artifacts/detection/replay/int4/podcasts/deadline-audit.json`
+[^file-5]: Research Mac · `artifacts/detection/replay/int4/podcasts/budgets.json`
+[^file-6]: Research Mac · `artifacts/detection/replay/int4/podcasts/read-ahead.json`
+[^file-7]: Research Mac · `artifacts/detection/replay/int4/calls/read-ahead.json`
+[^file-8]: Research Mac · `artifacts/detection/replay/teacher/calls/read-ahead.json`
+[^file-9]: Research Mac · `artifacts/detection/context-profile.json`
+[^file-10]: Research Mac · `artifacts/detection/phrase-audit.json`
+[^file-11]: Research Mac · `artifacts/detection/prior-text-dev.json`

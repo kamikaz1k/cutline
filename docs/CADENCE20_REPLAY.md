@@ -24,7 +24,7 @@ Use 16 kHz mono signed 16-bit PCM. This example creates a new file and refuses t
 
 Choose 100, 250 or 500 for playback delay, 10 or 20 for the mute grid, and primary, strict or matched for the validation setting. The 20 ms input cadence and 20 ms safety reserve are fixed. These tools simulate an audio queue. They do not read or change device audio settings.
 
-The 250 ms verification run kept all 815,520 samples. The output either preserved the original value or replaced it with silence. In 10 separate synthetic future substitutions, 1,122 prefix score vectors, 1,122 corresponding input frames and 285 deep context entries were bit-identical to their references. The [check receipt](../artifacts/detection/cadence20/step8-pcm-check.json) identifies the development lock and the exact cutoffs.
+The 250 ms verification run kept all 815,520 samples. The output either preserved the original value or replaced it with silence. In 10 separate synthetic future substitutions, 1,122 prefix score vectors, 1,122 corresponding input frames and 285 deep context entries were bit-identical to their references. The local check receipt `artifacts/detection/cadence20/step8-pcm-check.json` identifies the development lock and the exact cutoffs.
 
 ## Recompute from retained files
 
@@ -66,15 +66,15 @@ The [launcher](../scripts/cadence20.command) uses the same Tailscale owner and i
 ./scripts/cadence20.command
 ```
 
-The [private page](LOCAL_DEMOS.md#cadence) and [offline copy](../artifacts/detection/cadence20/story.html) contain explicit speech. The 51-second montage is the retained player recording. The other eight excerpts are selected from the separate clip replay. The selection skips the montage, takes a two-second window around a single target or control edit and prefers different linked groups. It chooses one win and one loss at each delay and two ordinary control disagreements at 250 ms. It uses hash order within eligible groups. The 100 ms gain is restricted to the five-case timing illustration. A sample check verifies every original window and edit against the saved files.
+The [private page](LOCAL_DEMOS.md#cadence) and its offline copy at `artifacts/detection/cadence20/story.html` contain explicit speech. The 51-second montage is the retained player recording. The other eight excerpts are selected from the separate clip replay. The selection skips the montage, takes a two-second window around a single target or control edit and prefers different linked groups. It chooses one win and one loss at each delay and two ordinary control disagreements at 250 ms. It uses hash order within eligible groups. The 100 ms gain is restricted to the five-case timing illustration. A sample check verifies every original window and edit against the saved files.
 
-The public candidate uses a different build path. `release` rebuilds the private page but includes only seven approved public files in the [review archive](../output/cutline-huggingface.zip). It runs entirely locally. `metric_check` checks the standard-library [scorer](../detection/cadence/metric.py) against every target, extra alert and negative category at both grid sizes. The scorer consumes detector-supplied timestamps and mute end times.
+The public candidate uses a different build path. `release` rebuilds the private page but packages only the seven [public files](../output/cutline-huggingface/) in `output/cutline-huggingface.zip`. It runs entirely locally. `metric_check` checks the standard-library [scorer](../detection/cadence/metric.py) against every target, extra alert and negative category at both grid sizes. The scorer consumes detector-supplied timestamps and mute end times.
 
 With the final private server running, enable the dashboard link and show the completed numbers using `"$T" -B -m detection.cadence.dashboard --finished --story`. The dashboard contains aggregate numbers. The independent listening page serves a single in-memory response with no upload endpoint.
 
 Start the [dashboard](LOCAL_DEMOS.md#dashboard) with [monitor_podcast.command](../scripts/monitor_podcast.command). The newest results use the finer grid by default. For a historical comparison open **Archive**. It always uses the original 20 ms cuts, the primary rapid detector and a fixed set of nine rows. The first Earlybird row uses one rule across delays. Its ordinary count is recovered from the recorded rate and exact duration, subject to an integer check. The archive checks that all five counts for the chosen historical leader match the corresponding source study. The two tuned rows are sensitivity choices for a single earlier model.
 
-To save a private [offline dashboard](../artifacts/detection/cadence20/dashboard.html), run `"$T" -B -m scripts.nv_dashboard --snapshot "$R/dashboard.html"` after the page build. Keep it beside `story.html` so that **Story** and **Listen** work without either server. The buttons never start playback automatically. Links to standalone older experiments still use their original Tailscale services.
+To save a private offline dashboard, run `"$T" -B -m scripts.nv_dashboard --snapshot "$R/dashboard.html"` after the page build. Keep it beside `story.html` so that **Story** and **Listen** work without either server. The buttons never start playback automatically. Links to standalone older experiments still use their original Tailscale services.
 
 
 ## How the experiment was built

@@ -1,6 +1,6 @@
 # Twenty millisecond decisions · measurement appendix
 
-[Findings](CADENCE20.md) · [Plan](CADENCE20_PROTOCOL.md) · [Timing supplement](CADENCE20_SHIFT_CHECK.md) · [Aggregate CSV](../artifacts/detection/cadence20/results/aggregate.csv)
+[Findings](CADENCE20.md) · [Plan](CADENCE20_PROTOCOL.md) · [Timing supplement](CADENCE20_SHIFT_CHECK.md) · [Aggregate CSV](../output/cutline-huggingface/space/aggregate.csv)
 
 All delays and grids are milliseconds. The test has 10,610 clips, 938 timed targets, 10.357 hours of ordinary speech and 1.875 hours of clean soundalikes. Exclude 13 untimed target clips from the two negative sets. We used paired 95% intervals from 5,000 resamples of linked groups. These are descriptive intervals on a repeatedly used benchmark. The words, settings and offsets are not independent trials.
 

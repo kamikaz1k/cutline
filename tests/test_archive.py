@@ -123,6 +123,14 @@ def test_dry_run_restore_and_resume_are_separate(tmp_path, monkeypatch):
     assert not list(root.glob(".cutline-restore-*"))
 
 
+def test_split_audit_allows_only_the_reviewed_aggregate():
+    path = check_release_privacy.SPLIT_SUMMARY
+    data = (restore.ROOT / path).read_bytes()
+    assert not issues(path, data)
+    assert issues(path, data + b" ")
+    assert issues(path.replace("overlap.json", "selection.json"), data)
+
+
 def test_personal_settings_and_media_are_flagged_without_echoing_values():
     home = b"/Users/" + b"example/project"
     team = b"DEVELOPMENT_TEAM = " + b"X" * 10

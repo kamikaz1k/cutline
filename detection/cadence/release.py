@@ -200,6 +200,13 @@ def archive(files, dest):
         vet(reopened)
 
 
+def space_card():
+    # The source links to the checked-in exports. On the Hub all files are siblings.
+    return (SOURCE / "space.md").read_text().replace(
+        "](../../output/cutline-huggingface/space/", "]("
+    )
+
+
 def main():
     from .reader import draft
 
@@ -212,7 +219,7 @@ def main():
     story = draft()
     files = {
         "article.md": story,
-        "space/README.md": (SOURCE / "space.md").read_text(),
+        "space/README.md": space_card(),
         "space/METHODS.md": (SOURCE / "methods.md").read_text(),
         "space/index.html": PUBLIC.read_text(),
         "space/metric.py": (SOURCE / "metric.py").read_text(),

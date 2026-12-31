@@ -2,6 +2,8 @@
 
 **The first feature I would test for a faster detector is an intermediate Nemotron layer coupled to an explicit first-sound deadline.** Preserve the fast Earlybird path for now. In a new experiment, give the student a target for what a larger model can already hear at that instant, and a separate training target for how that sound eventually resolves. The student must make its decision using the current audio prefix alone.
 
+Numbered notes give [local file paths](LOCAL_DEMOS.md#research-files) for the original research Mac.
+
 ## What we actually trained
 
 [NVIDIA’s streaming model](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b) is a cache-aware FastConformer recognizer with an RNN transducer. In the [Nemotron runs](DETECTION_RESULTS.md), we froze its speech model and learned separate classifiers using states from layers 16 and 24. The larger staged reference also uses decoder text to catch some words later. The early head, quantized streaming implementation and spelling fallback have different failure modes. In the [Earlybird pilot](EARLYBIRD_LOCAL.md), we adapted the last two encoder blocks and the detector head. The Modal runs here updated classifier weights only.
@@ -37,16 +39,16 @@ In a [19-minute continuous check](EARLYBIRD_RECOVERY.md#what-happens-without-res
 
 ## Real clean continuations for the next training round
 
-I [ranked](../detection/recovery/hard_negatives.py) the two clocks of excluded-fold predictions on all 23,115 training controls. At each available tick, compare the average of heads 0 and 6 with the average of heads 1 and 7. Take the largest early or middle score over time and both clocks, excluding artificial end padding. Keep 16 clips per training fold, control group and predicted class, with a maximum of two clips per recording in each cell. This procedure uses no test scores as examples. It produced a [private review queue](../artifacts/detection/earlybird-recovery/training-review.json) of **480 clips from 372 recordings**, equally split between ordinary and extra similar-sounding speech. The two clocks agreed on class and peak position within 160 ms in 431 cases. These are the strongest relative confusions in each cell, not 480 confirmed production false alarms.
+I [ranked](../detection/recovery/hard_negatives.py) the two clocks of excluded-fold predictions on all 23,115 training controls. At each available tick, compare the average of heads 0 and 6 with the average of heads 1 and 7. Take the largest early or middle score over time and both clocks, excluding artificial end padding. Keep 16 clips per training fold, control group and predicted class, with a maximum of two clips per recording in each cell. This procedure uses no test scores as examples. It produced a private review queue[^file-1] of **480 clips from 372 recordings**, equally split between ordinary and extra similar-sounding speech. The two clocks agreed on class and peak position within 160 ms in 431 cases. These are the strongest relative confusions in each cell, not 480 confirmed production false alarms.
 
-The [training annotations](../artifacts/detection/earlybird-recovery/training-cues.json) give some specific contrasts. Each cell contains 48 selected clips. “Should” occurred in 10 ordinary SH candidates, compared with 158 of 17,954 ordinary controls. In the extra near-sound pool, “bit” occurred in 29 of the 48 B candidates, and “focus” and “folks” each occurred in 10 of the 48 F candidates. Word presence anywhere in a clip is insufficient to identify the cause of a score.
+The training annotations[^file-2] give some specific contrasts. Each cell contains 48 selected clips. “Should” occurred in 10 ordinary SH candidates, compared with 158 of 17,954 ordinary controls. In the extra near-sound pool, “bit” occurred in 29 of the 48 B candidates, and “focus” and “folks” each occurred in 10 of the 48 F candidates. Word presence anywhere in a clip is insufficient to identify the cause of a score.
 
 For a timing check, [PocketSphinx](../detection/recovery/cue_timing.py) aligned full training transcripts for clips containing candidate words. Count a coincidence when the predicted peak fell 60–320 ms after the clean word started. Check the word under zero or 160 ms of offline padding. Require a full alignment of the supplied tokens and discard any clips with unknown vocabulary.
 
 | Offline alignment | Aligned clips / eligible | Peak near candidate word / usable word-clip pairs | Expected coincidences from a uniformly random available tick |
 | --- | ---: | ---: | ---: |
-| [No padding](../artifacts/detection/earlybird-recovery/training-cue-times.json) | 58 / 165 | 49 / 60 | 5.3 |
-| [160 ms padding](../artifacts/detection/earlybird-recovery/training-cue-times-padded.json) | 71 / 165 | 62 / 72 | 5.8 |
+| No padding[^file-3] | 58 / 165 | 49 / 60 | 5.3 |
+| 160 ms padding[^file-4] | 71 / 165 | 62 / 72 | 5.8 |
 
 Both passes aligned 38 of the same word-clip pairs. Of those, 31 met the timing criterion twice. This descriptive check selects clips for review. The small and nonrandom aligned subset, hand-picked contrasts and imperfect transcripts make it unsuitable for estimating a population false-alarm rate. No examples were relabeled. A listener should check for missing profanity, crosstalk and bad boundaries before making training changes.
 
@@ -60,3 +62,8 @@ This was the order for the feature study. See the [current experiment priorities
 4. **Use disagreement as a confidence signal.** Compare the margin of the best and second-best clean continuations, the 20–80 ms change in score and a teacher's intermediate-to-final disagreement. [Cross-layer keyword spotting](https://arxiv.org/abs/2412.12635) studied a CTC decoder. We would test the analogous signal on frozen states and remove the final layers at inference only if a small student reproduces the improvement.
 
 Choose the primary setting once on development. Test it on unseen shows with manually checked word and first-phoneme boundaries, codec changes, music beds, speaker overlap and multiple clock offsets. Report paired changes by show, class and deadline, including both clean control groups, extra positive-clip edits, residual speech duration and actual processing cost. Predeclare a tolerance and sample-size target before claiming statistical equivalence of false-alert rates. For prerecorded podcasts, measure a separate lookahead mode with permission to inspect future audio.
+
+[^file-1]: Research Mac · `artifacts/detection/earlybird-recovery/training-review.json`
+[^file-2]: Research Mac · `artifacts/detection/earlybird-recovery/training-cues.json`
+[^file-3]: Research Mac · `artifacts/detection/earlybird-recovery/training-cue-times.json`
+[^file-4]: Research Mac · `artifacts/detection/earlybird-recovery/training-cue-times-padded.json`

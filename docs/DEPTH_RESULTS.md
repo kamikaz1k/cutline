@@ -93,7 +93,7 @@ Removing layers left the width at 1,024. Six layers still have **157.7 million p
 
 All students here use pass eight. The [separate pass-twelve speed](DEPTH_TABLES.md#warm-streaming-speed-on-this-mac) for the eight-layer pick at 100 ms was 5.37×. Each measurement used 2,700 successive 20 ms chunks in one warmed stream, including the audio front end, encoder, classifier and three alert checks. Results describe active processing time for one short run. Tiny speed differences could be noise. The smallest file processed about twice as much audio per second as full Tuned. The earlier 500 ms leader, Original, has a different runtime and a **398.7 MB** phone file. Shrinking that file to 98.4 MB saves 75.3% in storage.
 
-**Try the same example.** On the [private player](LOCAL_DEMOS.md#depth-comparison) or the [offline copy](../artifacts/detection/depth/listen.html), leave 500 ms and Primary selected. Loop [excerpt 4](LOCAL_DEMOS.md#depth-comparison) and switch from Original to 12 layers. Original covers the target and the 12-layer detector misses it. [Excerpt 5](LOCAL_DEMOS.md#depth-comparison) is a clean soundalike. Original removes 710 ms while the 12-layer detector leaves it intact. The sample contains explicit speech. It uses the uniform 8 ms clock, and its eight targets illustrate the edits only.
+**Try the same example.** On the [private player](LOCAL_DEMOS.md#depth-comparison) or the [offline player described in the replay guide](DEPTH_REPLAY.md#hear-the-differences), leave 500 ms and Primary selected. Loop [excerpt 4](LOCAL_DEMOS.md#depth-comparison) and switch from Original to 12 layers. Original covers the target and the 12-layer detector misses it. [Excerpt 5](LOCAL_DEMOS.md#depth-comparison) is a clean soundalike. Original removes 710 ms while the 12-layer detector leaves it intact. The sample contains explicit speech. It uses the uniform 8 ms clock, and its eight targets illustrate the edits only.
 
 ### Did that speed advantage hold on the longer playlist?
 
@@ -125,6 +125,6 @@ The students learned from 30,768 clips, 8,268 timed targets and two teachers. Tu
 
 ## Compute and reproducibility
 
-The single A100 run took 45 minutes 22 seconds for 26,448 batches across 48 passes. Modal recorded [**$2.18 of compute**](../artifacts/detection/depth/billing.json), including CPU and memory. The private volume contained training-only numerical data and public starting weights. Raw recordings and the evaluation data stayed local. The 340 files were verified locally before deleting the temporary volume. The temporary CLI profile was removed.
+The single A100 run took 45 minutes 22 seconds for 26,448 batches across 48 passes. Modal recorded **$2.18 of compute** in the local receipt `artifacts/detection/depth/billing.json`, including CPU and memory. The private volume contained training-only numerical data and public starting weights. Raw recordings and the evaluation data stayed local. The 340 files were verified locally before deleting the temporary volume. The temporary CLI profile was removed.
 
 The [replay guide](DEPTH_REPLAY.md) covers saved model files, hashes, full score tables and offline commands. The phone app was left unchanged. File sizes are decimal MB for the detector weights. They exclude code and working memory, and the compact classifier expands to FP32 in memory. Speed measurements use the Mac.

@@ -2,9 +2,11 @@
 
 This experiment keeps the [first player](../apple/README.md) intact and adds a second small detector. The player consumes audio from a file or a cooperating PCM source. The research question is whether transfer learning on recorded podcast speech improves the chance of hiding the entire word within a half-second playback buffer.
 
+Numbered notes give [local file paths](LOCAL_DEMOS.md#research-files) for the original research Mac.
+
 [Results and limits](PODCAST_RESULTS.md) · [Evaluation protocol](PODCAST_PROTOCOL.md) · [Recording overlap audit](PODCAST_SPLIT_AUDIT.md) · [Base model and initial datasets](MATCHBOX.md)
 
-For listening, unzip [Cutline Lab](../artifacts/matchbox/Cutline-Podcasts.zip) and open the enclosed Xcode project. Its bundle ID differs from the original player's. The [synthetic example](../artifacts/matchbox/Cutline-Podcasts/Assets/Example.wav) and [filtered output](../artifacts/matchbox/naturalvoices/native/Filtered.wav) both contain explicit speech. The project has a prerecorded file player, a streaming implementation for a cooperating PCM source and a Core ML model. It does not provide a system-wide iOS filter.
+On the original research Mac, unzip `artifacts/matchbox/Cutline-Podcasts.zip` and open the enclosed Xcode project. Its bundle ID differs from the original player's. The [two local examples](PODCAST_RESULTS.md#listen-to-the-example) contain explicit speech. For a player that builds from public files, see [Cutline Pods](../podcasts/README.md#build-and-install). The original Cutline Lab project has a prerecorded file player, a streaming implementation for a cooperating PCM source and a Core ML model. It does not provide a system-wide iOS filter.
 
 ## Reuse the local data
 
@@ -16,7 +18,7 @@ Run commands from the `realtime-audio-censor-poc` project root. This Mac already
 
 Use a different final label on each run. This command refuses to replace a checkpoint. The example creates `models/matchbox/nv-full-repeat-1.pt`, its epoch history in the adjacent JSON file, and live batch progress in `artifacts/matchbox/naturalvoices/progress/`. The recipe named `full` starts at the published NVIDIA encoder. To continue from the original Cutline detector instead, use `warm`. These labels are training recipes, independent of which candidate was selected for the player.
 
-**Optional acceleration for another Matchbox run.** The [29 December cleanup](../artifacts/matchbox/cache-cleanup-20261229.json) removed 5.91 GB of reproducible files. They comprised the optional 3.84 GB training cache, 1.71 GB of validation scores and 0.37 GB of Xcode products and caches. The source audio, time labels, original split manifests, model checkpoints, result tables, grids and offline snapshots were kept. The directory name `artifacts/matchbox` predates the other models. It also holds the shared NaturalVoices data and live dashboard records.
+**Optional acceleration for another Matchbox run.** The 29 December cleanup[^file-1] removed 5.91 GB of reproducible files. They comprised the optional 3.84 GB training cache, 1.71 GB of validation scores and 0.37 GB of Xcode products and caches. The source audio, time labels, original split manifests, model checkpoints, result tables, grids and offline snapshots were kept. The directory name `artifacts/matchbox` predates the other models. It also holds the shared NaturalVoices data and live dashboard records.
 
 Basic commands above work without the feature cache. A validation run recomputes any missing scores. To accelerate multiple runs, recreate the optional feature cache below before setting `PREPARED_FEATURES`. The same preparation works for `full`, `warm`, `refine` and `timing`.
 
@@ -37,9 +39,9 @@ The first command prepares data on CPU and exits before training. This can run a
 
 ### What is retained
 
-The working WAVs live in [naturalvoices/raw](../artifacts/matchbox/naturalvoices/raw). [The source index](../artifacts/matchbox/naturalvoices/selection.json) includes the six-word target transcripts and recording offsets. The original [annotation archive](../artifacts/matchbox/public/naturalvoices/annotations.tar.gz) includes the control transcripts too. The [split manifests](../artifacts/matchbox/podcast) refer to the working audio by relative path. Those manifests are the authoritative inputs for model fitting and evaluation.
+The working WAVs live in `artifacts/matchbox/naturalvoices/raw`. The source index[^file-2] includes the six-word target transcripts and recording offsets. The original annotation archive[^file-3] includes the control transcripts too. The split manifests[^file-4] refer to the working audio by relative path. Those manifests are the authoritative inputs for model fitting and evaluation.
 
-A separate [local cache](../data-cache/cutline-v1) contains independent file copies and SHA-256 inventories. The folder is excluded from version control. APFS clones initially share disk blocks and diverge on modification. A local clone can recover an accidentally deleted working file. Physical disk failure would affect both copies.
+A separate local cache at `data-cache/cutline-v1` contains independent file copies and SHA-256 inventories. The folder is excluded from version control. APFS clones initially share disk blocks and diverge on modification. A local clone can recover an accidentally deleted working file. Physical disk failure would affect both copies.
 
 An offline restore into a separate directory verified all 85,963 files in the first three snapshots (18,178,604,788 bytes before shared storage). I checked all 40,292 base training paths, opened the 38,190 character targets and ran one CPU optimization step there. This checks that the training inputs can be used after a restore. A full repeat run may yield different floating-point results. No speech or model weights were uploaded.
 
@@ -60,7 +62,7 @@ py=.trainenv/bin/python
 
 `status` reports manifest sizes, available source ranges and full archive digest checks. `verify` hashes both the cached and active copies of the first three groups. `cached` checks just the independent copies. `restore` verifies the cached bytes and restores missing working files. It refuses to overwrite a changed file. Append one or more group names to limit work, for example `restore podcasts labels` or `verify archives`. No cache command contacts a remote service.
 
-For a clean replay after later edits, [training-code.zip](../artifacts/matchbox/naturalvoices/training-code.zip) preserves the Python and Swift sources, launcher scripts, original reference player, protocol, tests and the training environment's package versions. The speech stays in the separate cache. These optional commands start in the original project root on the same Mac. They create a new directory and restore only the three groups needed for fitting. APFS can share storage blocks when both locations are on the same volume.
+For a clean replay after later edits, the local file `artifacts/matchbox/naturalvoices/training-code.zip` preserves the Python and Swift sources, launcher scripts, original reference player, protocol, tests and the training environment's package versions. The speech stays in the separate cache. These optional commands start in the original project root on the same Mac. They create a new directory and restore only the three groups needed for fitting. APFS can share storage blocks when both locations are on the same volume.
 
 ```sh
 original=$PWD
@@ -71,7 +73,7 @@ ln -s "$original/.trainenv" .trainenv
 ./scripts/train_podcast.sh full repeat-1
 ```
 
-**Scope of retention.** The complete NaturalVoices release consists of seven compressed files totaling 83,850,664,805 bytes. All seven passed their source checksums during import. Before the request to keep source files, the initial importer had been discarding processed byte ranges to stay within the Mac's free space. The [initial offline snapshot](../artifacts/matchbox/naturalvoices/retention-20261227.json) preserves 10,580,859,553 bytes of complete ranges, including archive 1 and the end of archive 2. We later fetched archives 3 and 6 for the separate phone validation. The 29 December inventory verified all three complete archives and counted 36,221,953,670 bytes of usable ranges in total. The cache snapshot and the working directory can share physical blocks. Four earlier interrupted ranges are preserved separately and excluded from that total. The [retention inventory](../artifacts/matchbox/naturalvoices/retention.json) distinguishes complete archives, partial ranges and extracted data. Repeating this experiment uses the retained inputs. Adding new clips outside that set may require fetching part of the original release again.
+**Scope of retention.** The complete NaturalVoices release consists of seven compressed files totaling 83,850,664,805 bytes. All seven passed their source checksums during import. Before the request to keep source files, the initial importer had been discarding processed byte ranges to stay within the Mac's free space. The initial offline snapshot[^file-5] preserves 10,580,859,553 bytes of complete ranges, including archive 1 and the end of archive 2. We later fetched archives 3 and 6 for the separate phone validation. The 29 December inventory verified all three complete archives and counted 36,221,953,670 bytes of usable ranges in total. The cache snapshot and the working directory can share physical blocks. Four earlier interrupted ranges are preserved separately and excluded from that total. The retention inventory[^file-6] distinguishes complete archives, partial ranges and extracted data. Repeating this experiment uses the retained inputs. Adding new clips outside that set may require fetching part of the original release again.
 
 The downloader keeps new completed ranges. If all originals are needed, set `CUTLINE_NV_ARCHIVES` to a folder with sufficient free space before using `python -m scripts.nv_transfer PART`. Each compressed part is checked against its pinned hash. Completed ranges already in that folder are reused. An import of a previously selected part verifies its existing WAV files first, so restoring an existing selection does not pull the original archive again.
 
@@ -87,7 +89,7 @@ For the phone, use the Mac's Tailscale IPv4 address as the host instead of loopb
 
 The dashboard now opens on the [word detection study](DETECTION.md). Expand **Earlier work** for the Matchbox training and audio coverage comparison. Higher full-word coverage means fewer missed or partly audible words at a 500 ms delay. Lower false bleeps per clean hour mean fewer interruptions. Before selection the comparison uses 764 development words. The final test uses 938 different words. The results card switches to the chosen model's test measurement, then to its native Mac measurement. The development table keeps the same 764 words so the six runs stay comparable.
 
-Open **What got through?** for targets left completely untouched, partly replaced or masked by an unrelated trigger. **Would a longer delay help?** varies playback buffering while keeping the predictions fixed. These two sections use the reference model's timings. The [saved dashboard](../artifacts/matchbox/Cutline-progress.html) has the same controls and requires no connection.
+Open **What got through?** for targets left completely untouched, partly replaced or masked by an unrelated trigger. **Would a longer delay help?** varies playback buffering while keeping the predictions fixed. These two sections use the reference model's timings. The local snapshot `artifacts/matchbox/Cutline-progress.html` has the same controls and requires no connection.
 
 The six segments show which runs have trained and been scored. A run can train on the GPU while its predecessor is scored on the CPU. Calibration evaluates 85 sensitivity settings on each of five development sets. The first two partial-data pilots do not count toward the six. Open **Run details** to inspect a particular run. Loss is a training diagnostic within one run. Changing the training recipe can change the loss scale. Use **Compare all six runs** for the outcome comparison.
 
@@ -139,7 +141,7 @@ The pilot and first-archive runs proved that model fitting can overlap the ongoi
 
 These are transfer runs from real pretrained encoders. The NVIDIA recipes reinitialize the small output layer. The warm start retains the original head. Each checkpoint uses the epoch with the highest development frame F1. The separate policy search scores complete words with realistic playout deadlines. The control can start once the word manifests are complete, even while the character teacher is still running.
 
-The timing experiment adapts ideas from [Jose et al. on controlling keyword latency](https://arxiv.org/abs/2206.07261), [Park et al. on smoothed pooling](https://arxiv.org/abs/2001.09246), and [negative sample mining for keyword spotting](https://ieeexplore.ieee.org/abstract/document/9053009). These papers concern keyword detection. Full audio replacement has an additional deadline. Our [training term](../matchbox/early_loss.py) looks for the best five-frame run within each labeled word that can begin early enough for the 500 ms queue. It separately penalizes the worst five-frame run in the background of each crop, ignoring 80 ms on either side of target labels. The ordinary frame loss remains active on all valid frames. Training uses a coefficient of 0.10. Inference remains the same 74,118-parameter detector. Compare timing to refine to isolate this change with the same initialization, crop sampler, augmentations and learning rate. Each run uses one seed.
+The timing experiment adapts ideas from [Jose et al. on controlling keyword latency](https://arxiv.org/abs/2206.07261), [Park et al. on smoothed pooling](https://arxiv.org/abs/2001.09246), and [negative sample mining for keyword spotting (PDF)](https://www.microsoft.com/en-us/research/wp-content/uploads/2020/04/ICASSP2020_Max_pooling_KWS.pdf). These papers concern keyword detection. Full audio replacement has an additional deadline. Our [training term](../matchbox/early_loss.py) looks for the best five-frame run within each labeled word that can begin early enough for the 500 ms queue. It separately penalizes the worst five-frame run in the background of each crop, ignoring 80 ms on either side of target labels. The ordinary frame loss remains active on all valid frames. Training uses a coefficient of 0.10. Inference remains the same 74,118-parameter detector. Compare timing to refine to isolate this change with the same initialization, crop sampler, augmentations and learning rate. Each run uses one seed.
 
 ```sh
 py=.trainenv/bin/python
@@ -193,3 +195,10 @@ The [delay diagnostic](../matchbox/podcast_diagnostics.py) reuses the exact even
 The Mac command-line filters and the project share the same Swift implementation. A 16 kHz Float32 PCM source can pipe into `artifacts/matchbox/censor-stream artifacts/matchbox/Cutline-Podcasts/Assets beep 500`. A serial worker must keep inference outside a real-time render callback. The built-in player analyzes a file before playback and simulates the same deadline. A native phone build still needs real-device profiling before making claims about execution, power or sustained latency.
 
 Keep the checkpoint for local noncommercial research. The [original training sources and restrictions](../apple/README.md) continue to apply. No human podcast recordings, speaker tables, transcripts, or training-only models are included in the player archive.
+
+[^file-1]: Research Mac · `artifacts/matchbox/cache-cleanup-20261229.json`
+[^file-2]: Research Mac · `artifacts/matchbox/naturalvoices/selection.json`
+[^file-3]: Research Mac · `artifacts/matchbox/public/naturalvoices/annotations.tar.gz`
+[^file-4]: Research Mac · `artifacts/matchbox/podcast`
+[^file-5]: Research Mac · `artifacts/matchbox/naturalvoices/retention-20261227.json`
+[^file-6]: Research Mac · `artifacts/matchbox/naturalvoices/retention.json`

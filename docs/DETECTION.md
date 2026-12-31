@@ -1,10 +1,10 @@
 # Cutline · local word detection
 
-[Measurements and limits](DETECTION_RESULTS.md) · [Latency and predictive context](LATENCY.md) · [Frozen protocol](DETECTION_PROTOCOL.md) · [Saved dashboard](../artifacts/matchbox/Cutline-progress.html) · [Prior small model](PODCAST_RESULTS.md)
+[Measurements and limits](DETECTION_RESULTS.md) · [Latency and predictive context](LATENCY.md) · [Frozen protocol](DETECTION_PROTOCOL.md) · [Dashboard setup](#follow-the-measurements) · [Prior small model](PODCAST_RESULTS.md)
 
 ## Try a recording
 
-Run these commands at the project root on the Mac. The example is synthetic and includes explicit words. Nothing is played aloud. The file is decoded locally. A line of JSON arrives for every target alert. There is no continuous transcript.
+These commands use the [local research setup](#environments-and-local-copies). Run them from the project root. The original synthetic example contains explicit words and stays on the research Mac. Substitute a WAV you have permission to use. Nothing is played aloud. The file is decoded locally. A line of JSON arrives for every target alert. There is no continuous transcript.
 
 ```sh
 ./scripts/detect.sh balanced apple/Assets/Example.wav
@@ -40,7 +40,7 @@ All budgets are calibration targets. Actual false-alert rates change with the au
 
 ## Check a 500 ms edit
 
-[Original example](../apple/Assets/Example.wav) · [4-bit Staged](../artifacts/detection/Example-500-staged.wav) · [4-bit Staged + text](../artifacts/detection/Example-500-stagedtext.wav) · [Verification](../artifacts/detection/demo-500-verified.json). All versions may contain explicit words. Use `.trainenv/bin/python -m detection.verify_demo` to recheck the sample counts, timings and unchanged audio against the saved renders.
+The research Mac keeps the input in `apple/Assets/Example.wav`. The two renders in `artifacts/detection/` are `Example-500-staged.wav` and `Example-500-stagedtext.wav`. All versions may contain explicit words. With the original files, run `.trainenv/bin/python -m detection.verify_demo` to check counts, timings and unchanged audio. The local report is `artifacts/detection/demo-500-verified.json`.
 
 For the new detector, the bounded rendering example reads 20 ms PCM blocks and simulates a 500 ms delayed player. The saved WAV omits the initial wait so its samples line up with the source. The editor charges measured step times, any queue buildup, callback rounding and a 20 ms scheduling margin. No reference timings enter the render. This example runs as fast as the file can be processed. It does not play or capture sound.
 
@@ -59,13 +59,13 @@ Use a fresh WAV name. The JSON file beside it contains class numbers, signal tim
 
 The top percentage applies to the current set. **Both sizes combined** counts completed 80 ms updates across the two precisions and five sets, weighted by the number of updates. Open **Replay breakdown** to see which recordings are finished or pending for each model. Some calls take several minutes between counts. The elapsed time and estimate move every few seconds while a call is running. A count advances only when the replay confirms completed work. **Audio check** tracks a separate pass in batches of 24 clips. It compares an independent recognizer before and after applying the 4-bit edits.
 
-Select **4-bit** or **FP16** above the podcast results to change the detailed counts, the breakdown of delays and the comparison with other recordings. The side-by-side table keeps both rows visible. The monitor serves aggregate numbers only. If the Mac restarts, [launch the monitor](../scripts/monitor_podcast.command) again or use the local [standalone snapshot](../artifacts/matchbox/Cutline-progress.html). No cloud service is needed.
+Select **4-bit** or **FP16** above the podcast results to change the detailed counts, the breakdown of delays and the comparison with other recordings. The side-by-side table keeps both rows visible. The monitor serves aggregate numbers only. If the Mac restarts, [launch the monitor](../scripts/monitor_podcast.command) again or use the local snapshot at `artifacts/matchbox/Cutline-progress.html`. No cloud service is needed.
 
 **What if the first sound can pass?** compares the strict edit with one that allows only the opening phone. The speech after it, including the ending, must all be covered. The 99, 100 and 250 ms rows simulate shorter playback queues with the same decisions. With 4-bit Staged + text selected, the 250 ms audio check below the table uses only newly passing single-target, single-beep clips. See the [phoneme scoring method and uncertainty](DETECTION_FIRST_SOUND.md).
 
 ## Environments and local copies
 
-The existing `.trainenv` uses Python 3.11, PyTorch MPS and [the training requirements](../matchbox/requirements.txt). The MLX path uses the separate existing Python 3.12 environment at `../lfm-audio-inference-lab/.venv` on this Mac. The code only reads that environment. Set `CUTLINE_MLX_PYTHON` or `CUTLINE_CPU_PYTHON` to select another interpreter for the launcher. For a separate MLX installation use the [version pins](../detection/mlx-requirements.txt) with Python 3.12 on Apple silicon. The [small detector package](../artifacts/detection/Cutline-small.zip) needs only NumPy, SciPy and Python 3.11 for inference.
+The existing `.trainenv` uses Python 3.11, PyTorch MPS and [the training requirements](../matchbox/requirements.txt). The MLX path uses the separate existing Python 3.12 environment at `../lfm-audio-inference-lab/.venv` on this Mac. The code only reads that environment. Set `CUTLINE_MLX_PYTHON` or `CUTLINE_CPU_PYTHON` to select another interpreter for the launcher. For a separate MLX installation use the [version pins](../detection/mlx-requirements.txt) with Python 3.12 on Apple silicon. The local package `artifacts/detection/Cutline-small.zip` needs only NumPy, SciPy and Python 3.11 for inference.
 
 The [cache guide](PODCAST.md) covers the source recordings and labels. The extra `streaming` snapshot pins the [model revision](https://huggingface.co/mlx-community/nemotron-3.5-asr-streaming-0.6b/tree/e550040c0478027ed679b2b6b0d055502c103663). The `features` group contains the exact model inputs, 80 ms representations, activation scales, reference decoder events, student spectrograms and training-only distillation targets. The `detection` group preserves detector checkpoints, deployment weights, scores and replay evidence. These local snapshots share disk blocks on APFS. A cache restore will refuse to overwrite a modified file.
 
@@ -78,7 +78,7 @@ These files include research data and derived model artifacts. Keep them local. 
 
 ## Repeat the study
 
-The [frozen rules](DETECTION_PROTOCOL.md) distinguish the original test, secondary checks, and follow-ups after test results were visible. To inspect a result, use the saved scores or the CLI above. Use a separate empty experiment directory to rerun training. The reference weights, locks and cached inputs are deliberately protected. The code archive, including the tests and example, is [training-code.zip](../artifacts/matchbox/naturalvoices/training-code.zip).
+The [frozen rules](DETECTION_PROTOCOL.md) distinguish the original test, secondary checks, and follow-ups after test results were visible. To inspect a result, use the saved scores or the CLI above. Use a separate empty experiment directory to rerun training. The reference weights, locks and cached inputs are deliberately protected. The code archive, including the tests and example, is stored locally at `artifacts/matchbox/naturalvoices/training-code.zip`.
 
 ### Replay the existing models without retraining
 
@@ -213,7 +213,7 @@ echo "8cd1ae6f236c2d1941643d87b9136317f628878892fbcb873ab2795f715144d3  $wheel" 
 uv pip install --python "$P" --no-index --no-deps --target .phonemeenv "$wheel"
 ```
 
-The alignment pass checks the PCM hash, word order and dictionary pronunciation. The saved `phone-anchors.json` contains numeric offsets in reference order. Keep that order when reproducing the alignment. Reordering clips with shared decoder instances changed some automatic boundaries. The code refuses to overwrite different saved times. The [follow-up results](../artifacts/detection/first-sound.json) aggregate the accuracy calculation and sensitivity checks. Omit `--opening-probe` on both commands if skipping the first-sound study. That option selects the single-word, single-alert edits that qualify for additional credit at 99 and 250 ms for a separate before/after check. Neither the detector nor the playback decisions depend on these annotations.
+The alignment pass checks the PCM hash, word order and dictionary pronunciation. The saved `phone-anchors.json` contains numeric offsets in reference order. Keep that order when reproducing the alignment. Reordering clips with shared decoder instances changed some automatic boundaries. The code refuses to overwrite different saved times. The [follow-up results](DETECTION_FIRST_SOUND.md) aggregate the accuracy calculation and sensitivity checks. Omit `--opening-probe` on both commands if skipping the first-sound study. That option selects the single-word, single-alert edits that qualify for additional credit at 99 and 250 ms for a separate before/after check. Neither the detector nor the playback decisions depend on these annotations.
 
 ### Trace an answer
 

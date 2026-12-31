@@ -18,7 +18,7 @@ On 3.08 hours of ordinary controls, Earlybird issued 17 alerts (5.5 per hour) an
 
 At 250 ms, 105 words passed with both, 71 with Earlybird alone and 70 with Nemotron alone. The paired 95% interval for the first-sound advantage was −6.4 to +8.3 percentage points. At 500 ms the gap was −8.8 points (−15.7 to −1.2). These clips reset between recordings. The isolated onset grid and the processing time distribution differ from the continuous replay.
 
-[Snapshot report](../artifacts/detection/replay/earlybird/podcasts/prefix-3240/report.json) · [Paired words](../artifacts/detection/replay/earlybird/podcasts/prefix-3240/pairs.csv) · [Snapshot scorer](../detection/earlybird_snapshot.py)
+The snapshot report and word pairs are local files named `report.json` and `pairs.csv` in `artifacts/detection/replay/earlybird/podcasts/prefix-3240/`.
 
 ## Continuous replay from the app
 
@@ -43,15 +43,17 @@ At 250 ms each engine touched 9 of the 120 control clips. Earlybird touched two 
 
 ### Listen to all the disagreements
 
+These tracks contain private speech. The WAV files, time index and credits are stored on the research Mac under `artifacts/podcasts/earlybird/listen/`.
+
 Each six-second pair plays **Earlybird first and Nemotron three seconds later**. The marked word starts 1.2 seconds into each side. The tracks include every word on which the matching first-sound scores differed. Both use the actual merged playback cuts. The samples are selected for listening and do not represent ordinary podcast listening. Explicit speech remains.
 
 | Listen locally | Duration | Only Earlybird passed | Only Nemotron passed |
 | --- | ---: | ---: | ---: |
-| [100 ms](../artifacts/podcasts/earlybird/listen/100ms.wav) | 0:18 | 3 | 0 |
-| [250 ms](../artifacts/podcasts/earlybird/listen/250ms.wav) | 2:42 | 19 | 8 |
-| [500 ms](../artifacts/podcasts/earlybird/listen/500ms.wav) | 4:06 | 14 | 27 |
+| `100ms.wav` | 0:18 | 3 | 0 |
+| `250ms.wav` | 2:42 | 19 | 8 |
+| `500ms.wav` | 4:06 | 14 | 27 |
 
-The [time index](../artifacts/podcasts/earlybird/listen/index.csv) lists the source, target word, estimated opening duration, alignment agreement and each outcome. The [credits](../artifacts/podcasts/earlybird/listen/Source.txt) document the speech sources and modifications. I checked all 792,320 target samples against the recorded decisions.
+The time index `index.csv` lists the source, target word, estimated opening duration, alignment agreement and each outcome. The credits in `Source.txt` document the speech sources and modifications. I checked all 792,320 target samples against the recorded decisions.
 
 ### Why the published app score is one higher
 
@@ -90,7 +92,7 @@ Moving each estimated first transition 40 ms earlier or later changes the 250 ms
 
 At 250 ms the two F-word forms accounted for 14 of Earlybird's passes and 12 of Nemotron's, out of 45 such targets. The Earlybird advantage also appeared on other sounds. Requiring a minimum confidence of 0.50 reduced Earlybird's overall 250 ms passes from 33 to 19 and control time removed from 2.08 s to 1.52 s. At 0.90 the corresponding values were four and 1.24 s. Neither threshold was selected on the test.
 
-[Per-word pairs](../artifacts/podcasts/earlybird/test-earlybird.pairs.csv) · [Full report](../artifacts/podcasts/earlybird/test-earlybird.report.json) · [Recorded decisions](../artifacts/podcasts/earlybird/test-earlybird.json) · [Original Nemotron trace](../artifacts/podcasts/paired/test-nemotron.json)
+Under `artifacts/podcasts/earlybird/`, the local files `test-earlybird.pairs.csv`, `test-earlybird.report.json` and `test-earlybird.json` hold the word pairs, full report and recorded decisions. The original trace is `artifacts/podcasts/paired/test-nemotron.json`.
 
 ## Do next-word guesses help?
 
@@ -106,4 +108,4 @@ Counts include the first phoneme allowance, out of the same 116 words. **No exac
 
 The second run's median update took 46.9 ms, with maximum input lag of 32.87 s. Machine load also varied between passes. The difference between 33 passes on the original run and 26 with the same words on this pass cannot be attributed solely to enabling guesses. Holding processing time at a hypothetical 20 ms per update, the 250 ms counts were 56 for the spoken hypothesis, 57 for also accepting confident guesses, and 56 with all guesses.
 
-[Prediction report](../artifacts/podcasts/earlybird/test-guesses.report.json) · [Paired observations](../artifacts/podcasts/earlybird/test-guesses.pairs.csv)
+The local prediction report and paired observations are `test-guesses.report.json` and `test-guesses.pairs.csv` in `artifacts/podcasts/earlybird/`.

@@ -6,14 +6,14 @@ Start with a checkout of the [research code](https://github.com/kamikaz1k/cutlin
 
 | Group | Contents | Files | Size, decimal GB | Source |
 | --- | --- | ---: | ---: | --- |
-| `model` | Trained checkpoints, phone exports, configurations and research records | 474 | 18.51 | [Hugging Face model](https://huggingface.co/kamikaz1k/cutline) |
-| `predictions` | 584 historical score arrays and 614 provenance and checksum files | 1,198 | 21.53 | [Hugging Face dataset](https://huggingface.co/datasets/kamikaz1k/cutline-predictions) |
+| `model` | Trained checkpoints, phone exports, configurations and research records | 474 | 18.51 | [Model inventory](model.json) · Private Hub model `kamikaz1k/cutline` |
+| `predictions` | 584 historical score arrays and 614 provenance and checksum files | 1,198 | 21.53 | [Prediction inventory](dataset.json) · Private Hub dataset `kamikaz1k/cutline-predictions` |
 | `packed` | Two training views and the training layers for the probe | 1,001 | 11.13 | Retained Zstandard packs on the original Mac |
 | `probe` | Development and test layers for the probe | 2 | 2.59 | Retained feature shards and normalization on the original Mac |
 | `front` | Earlybird training features before the speech layers | 121 | 10.28 | Original recordings, alignment, weights and prefix records on the Mac |
 | `stock` | Frozen Nemotron development representations | 36 | 4.54 | Frozen encoder and the retained development prefixes on the Mac |
 
-The [model index](model.json) and [prediction index](dataset.json) give the exact project-relative path, size and SHA-256 of each archived file. The [verification record](remotes.json) identifies the reviewed commits. The [cleanup inventory](cleanup-20261230.json) covers a different set. It lists the 584 score arrays plus 1,160 local cache files. The prediction sidecars and active scores remain local. The model files are outside the cleanup set.
+Both inventories are public. They list the project-relative path, size and SHA-256 of each archived file. Only accounts with access can open the private repositories on Hugging Face. The [verification record](remotes.json) identifies the reviewed commits. The [cleanup inventory](cleanup-20261230.json) covers a different set. It lists the 584 score arrays plus 1,160 local cache files. The prediction sidecars and active scores remain local. The model files are outside the cleanup set.
 
 On 30 December 2026, fresh downloads of all 1,682 project files matched the originals by size and SHA-256. That count includes two archive cards, two manifests and the six files in the Space. The history review covered 18 model commits, 26 prediction commits and two Space commits. Anonymous access failed for all three private repositories. A separate restore test recovered a Nemotron score array and an Earlybird weight file, then verified that a second restore left both files untouched.
 
@@ -27,7 +27,7 @@ Recordings, transcripts, timing annotations, speaker lists, intermediate speech 
 
 For the iPhone app, follow [Cutline Pods setup](../podcasts/README.md#prepare-a-mac). Run `podcasts/Scripts/prepare-models.sh --restore` to download and verify both Metal detectors from the [public model release](https://huggingface.co/kamikaz1k/cutline-pods) without signing in. The installed app bundles them. The remaining instructions cover the separate private archives for research and recovery.
 
-Use an environment with `huggingface_hub` and sign in with the official `hf auth login` command if necessary. No token belongs in the checkout. The following commands show how to restore individual folders or a specific comparison.
+For research recovery, use an environment with `huggingface_hub` and sign in with `hf auth login` using an account that has access to the repository listed [above](#what-is-stored-where). No token belongs in the checkout. The following commands show how to restore individual folders or a specific comparison.
 
 ```sh
 python3 scripts/restore_cutline.py model
@@ -70,6 +70,8 @@ The last two commands verify the inputs without starting inference. Actual recon
 Set `CUTLINE_MLX_PYTHON` to the interpreter used for the original MLX runs. The restore tool fixes the batch budget at 3,072 frames for Earlybird and 1,344 for frozen Nemotron. The 2,048-frame setting used in other Nemotron runs produced slightly different float16 values in partial batches. Changes to the numerical stack or encoder may also affect the output. The tool checks each file against the original SHA-256 before installing it. Use a new run directory for a new result.
 
 ## Before sharing
+
+Run `uv run scripts/check_doc_links.py --staged` from the repository root to check relative links, images and Markdown headings in the proposed Git tree. Omit `--staged` to check the latest commit. A file on the research Mac counts only if it is present in that tree, with the same capitalization. Open external links separately while signed out.
 
 Run `node tests/space_comparison.cjs` from the checkout. This offline test exercises all 72 combinations of delay, cut precision, threshold and comparison model in the Space against its aggregate CSV. It needs no private research inputs.
 

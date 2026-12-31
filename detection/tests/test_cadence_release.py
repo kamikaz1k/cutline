@@ -11,9 +11,13 @@ from detection.cadence.examples import LENGTH, clip_edits
 from detection.cadence.metric import Alert, Word, cut_start, queued_waits, score
 from detection.cadence.provenance import tags
 from detection.cadence.reader import render
-from detection.cadence.release import validate_csv, vet
+from detection.cadence.release import DRAFT, space_card, validate_csv, vet
 from detection.cadence.score import queued
 from detection.cadence.story import check_public, inline
+
+
+def test_space_card_links_remain_relative_to_the_published_files():
+    assert space_card() == (DRAFT / "space" / "README.md").read_text()
 
 
 def test_worked_example_holds_back_first_vowel():

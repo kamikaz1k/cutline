@@ -68,7 +68,7 @@ The report also checks the [effect of preceding speech](../detection/student/his
 
 ## Listen without model names
 
-Build after the independent and soundalike replays. The page is self-contained, including the original mono audio, the exact cut ranges and the model names for the reveal. It checks each clip against the saved grade and PCM hashes. Use the [offline copy](../artifacts/detection/student/phone-listening.html) directly or serve it privately. A URL ending in `#100`, `#250` or `#500` selects the initial delay. Returning to the page after a reload clears votes and reshuffles letters.
+Build after the independent and soundalike replays. The page is self-contained, including the original mono audio, the exact cut ranges and the model names for the reveal. It checks each clip against the saved grade and PCM hashes. Use the local file `artifacts/detection/student/phone-listening.html` directly or serve it privately. A URL ending in `#100`, `#250` or `#500` selects the initial delay. Returning to the page after a reload clears votes and reshuffles letters.
 
 ```sh
 $cpu -B -m detection.student.listen build --student
@@ -91,7 +91,7 @@ $cpu -B -m detection.student.cutoff_score
 $cpu -B -m detection.student.cutoff dev
 ```
 
-The [control-only settings](../artifacts/detection/student/cutoff/control-only.json) and [scores](../artifacts/detection/student/cutoff/old.json) live separately from the E02 run. The report includes the results only after checking both files against the program, protocol, original scores and per-clip records.
+The control-only settings and scores in `artifacts/detection/student/cutoff/control-only.json` and `artifacts/detection/student/cutoff/old.json` live separately from the E02 run. The report includes the results only after checking both files against the program, protocol, original scores and per-clip records.
 
 ## Replay on the Mac
 
@@ -142,7 +142,7 @@ Compare E02 speed only from `fresh/serial-<checkpoint>-<preview>.json`. Those fi
 
 ### Check differences between batch and single-stream playback
 
-The separate [streaming check](../scripts/student_stream_check.py) reruns only sets where the saved timing run found a changed alert or edit. For each disagreement it evaluates both gate implementations on the exact same scores, compares times and score margins, and reconciles the totals with the original timing run. It writes a [local diagnostic](../artifacts/detection/student/results/stream-audit.json). This check never overwrites the original timings, decisions or thresholds.
+The separate [streaming check](../scripts/student_stream_check.py) reruns only sets where the saved timing run found a changed alert or edit. For each disagreement it evaluates both gate implementations on the exact same scores, compares times and score margins, and reconciles the totals with the original timing run. It writes a local diagnostic (`artifacts/detection/student/results/stream-audit.json`). This check never overwrites the original timings, decisions or thresholds.
 
 ```sh
 nice -n 15 $mlx -B -u -m scripts.student_stream_check
@@ -200,13 +200,13 @@ $cpu -B -m scripts.student_groups --check
 
 The paired comparison reads all 30 saved test decisions and checks the selection and per-file hashes. It compares each of four teacher variants to labels alone, then isolates the additional feature targets by comparing the last two variants. Speaker groups stay together during resampling. The primary comparisons and the stricter development settings stay separate.
 
-The diagnostic in [student_misses.py](../scripts/student_misses.py) replays the gate for every target clip against the selected alerts. It partitions unmatched words by the original matching window, verifies the reference audio, gate and weights for each 500 ms teacher route, and produces [anonymous counts](../artifacts/detection/student/results/miss-audit.json). It never changes a rule or uses a later score to decide an earlier alert.
+The diagnostic in [student_misses.py](../scripts/student_misses.py) replays the gate for every target clip against the selected alerts. It partitions unmatched words by the original matching window, verifies the reference audio, gate and weights for each 500 ms teacher route, and produces anonymous counts (`artifacts/detection/student/results/miss-audit.json`). It never changes a rule or uses a later score to decide an earlier alert.
 
 The [class review](../scripts/student_groups.py) groups the 500 ms outcomes by the six marked spellings and counts alerts by the five detector classes. It uses the three largest groups by number of marked examples for each word. It also pairs the old and new compact detectors on the research clock. The review is descriptive and has no role in model selection.
 
 The compact export materializes each distinct development pick under `models/detection/earlybird-e02`. The byte count is for its complete speech weights and classifier. Shared input layers are included in each standalone model. Teacher projections, optimizer state, speech and calibration clips stay out. The small configuration file maps each preview to its selected model and rules. The bundle check verifies scores and alert times on the first eight development clips in each of the three categories. A separate iPhone implementation is needed to measure its sustained device speed.
 
-The [three-profile archive](../models/detection/earlybird-e02/profiles.zip) stores shared arrays once. Read a single setting with `config, rule, speech, head = load_profile(path, 500)` from [compact_profiles.py](../scripts/compact_profiles.py). The verifier compares reconstructed weight files byte for byte against the standalone exports and checks the rules and class map. The archive is for local research. Using it in the iPhone player still requires a runtime for Earlybird.
+The local archive `models/detection/earlybird-e02/profiles.zip` stores shared arrays once. Read a single setting with `config, rule, speech, head = load_profile(path, 500)` from [compact_profiles.py](../scripts/compact_profiles.py). The verifier compares reconstructed weight files byte for byte against the standalone exports and checks the rules and class map. The archive is for local research. Using it in the iPhone player still requires a runtime for Earlybird.
 
 For individual commands, the equivalent evaluation steps are below. The initial development and selection commands must succeed before any test replay.
 

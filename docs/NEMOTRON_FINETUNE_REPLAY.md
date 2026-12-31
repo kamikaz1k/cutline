@@ -25,11 +25,11 @@ PYTHONPATH=.phonemeenv "$T" -B -m detection.bird_player --tuned
 "$T" -B -m listening.serve --tuned
 ```
 
-Only the host’s Tailscale address and same-owner iOS peers can request this page. The server serves one immutable, self-contained comparison. It cannot upload a file or launch the model. The [local HTML](../artifacts/detection/nemotron-finetune/continuous/listen.html) embeds the audio. Keep this file private.
+Only the host’s Tailscale address and same-owner iOS peers can request this page. The server serves one immutable, self-contained comparison. It cannot upload a file or launch the model. The local file `artifacts/detection/nemotron-finetune/continuous/listen.html` embeds the audio. Keep this file private.
 
 ## Inspect selected disagreements locally
 
-The private [47.58-second review](../artifacts/detection/nemotron-finetune/review/index.html) is a separate offline file on this Mac. At a fixed 250 ms delay, compare Original, Prior, 20 ms and 10 ms. The last two buttons use exactly the same matched Nemotron detections. Only the mute start grid changes.
+The private 47.58-second review is stored offline at `artifacts/detection/nemotron-finetune/review/index.html` on the research Mac. At a fixed 250 ms delay, compare Original, Prior, 20 ms and 10 ms. The last two buttons use exactly the same matched Nemotron detections. Only the mute start grid changes.
 
 The [selection script](../detection/nemotune/review.py) uses a stable hash order and favors different speaker groups. The 12 excerpts cover two timing-only gains, two wins for each system, and three newly triggered and three avoided false alerts. The labels reflect the automatic annotations. These examples deliberately overrepresent disagreements. Each source clip was scored separately before the excerpts were joined. No raw audio from this review is served by the Tailscale player.
 
@@ -59,7 +59,7 @@ The optional [prefix check](../detection/nemotune/prefix.py) changes the future 
 
 ## Rescore the exact experiment
 
-The [selection](../artifacts/detection/nemotron-finetune/selection.json) fixes the four checkpoints, development rules, run receipt and hashes of the scoring code. Its [checksum](../artifacts/detection/nemotron-finetune/selection.sha256) protects against accidental changes. The local archive contains all inputs, per-clip predictions, both tuned checkpoints and both frozen heads. Existing predictions and continuous traces are reused by hash. No further GPU rental or training is needed.
+The local file `artifacts/detection/nemotron-finetune/selection.json` fixes the four checkpoints, development rules, run receipt and hashes of the scoring code. Its checksum in `selection.sha256` protects against accidental changes. The local archive contains all inputs, per-clip predictions, both tuned checkpoints and both frozen heads. Existing predictions and continuous traces are reused by hash. No further GPU rental or training is needed.
 
 ```sh
 PYTHONPATH=.phonemeenv "$T" -B -m detection.nemotune.evaluate
@@ -95,13 +95,15 @@ The [preparation step](../detection/nemotune/prepare.py) cached the frozen causa
 
 The [worker](../detection/nemotune/fit.py) used PyTorch 2.8.0 and NumPy 2.2.6 under Python 3.11 with mixed BF16 compute. It started from the local [NVIDIA Nemotron 3.5 streaming model](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b) conversion. Every epoch used 427 length-bucketed batches with a deterministic shuffle. Seed 12406. The checkpoint at epoch five supplied identical classifier and optimizer state to the two continuations.
 
-- [Worker receipt](../artifacts/detection/nemotron-finetune/run-cb394b86a45819/worker.json) includes per-epoch loss, runtime, changes in all 24 attention query matrices and the exported weight hashes.
-- [Batch log](../artifacts/detection/nemotron-finetune/run-cb394b86a45819/progress.jsonl) records both training branches. The tuned phase restarts its displayed epoch count at one. Its seven epochs correspond to total epochs 6 through 12.
-- [Billing](../artifacts/detection/nemotron-finetune/billing.json) covers just this app. [Transfer receipt](../artifacts/detection/nemotron-finetune/transfer.json) covers the staged input files.
-- [Detailed results](../artifacts/detection/nemotron-finetune/results/comparison.json) include the baselines, all presets and paired changes. Adjacent files record each word, alert and edit.
-- [Audit](../artifacts/detection/nemotron-finetune/results/audit.json) records partition checks, false-alert changes by clip, fixed-cost sensitivity and the same-word subset.
-- [Continuous replay](../artifacts/detection/nemotron-finetune/continuous/test-scores.json) keeps timing, queue and edit checks. The [short mix](../artifacts/detection/nemotron-finetune/continuous/mix-scores.json) has the same format.
-- [Finer mute starts](../artifacts/detection/nemotron-finetune/results/edit-precision.json) and the [25 historical systems](../artifacts/detection/nemotron-finetune/results/prior-grid.json) cover the exploratory comparison. The [10 ms playback verification](../artifacts/detection/nemotron-finetune/continuous/test-grid.json) checks the same control and target excerpts.
-- [Processing sensitivity](../artifacts/detection/nemotron-finetune/results/timing-250.json) applies each of 14,499 six-step timing windows from the Mac to each 250 ms matched alert on the original clips. The [calculation](../detection/nemotune/timing.py) accounts for the initial mute and each opportunity to extend it. These simulated averages assume speech and compute load are independent. The original run with detector-specific timings remains the primary comparison.
+The following local paths are relative to `artifacts/detection/nemotron-finetune/` on the research Mac.
+
+- Worker receipt (`run-cb394b86a45819/worker.json`) includes per-epoch loss, runtime, changes in all 24 attention query matrices and the exported weight hashes.
+- Batch log (`run-cb394b86a45819/progress.jsonl`) records both training branches. The tuned phase restarts its displayed epoch count at one. Its seven epochs correspond to total epochs 6 through 12.
+- Billing (`billing.json`) covers just this app. Transfer receipt (`transfer.json`) covers the staged input files.
+- Detailed results (`results/comparison.json`) include the baselines, all presets and paired changes. Adjacent files record each word, alert and edit.
+- Audit (`results/audit.json`) records partition checks, false-alert changes by clip, fixed-cost sensitivity and the same-word subset.
+- Continuous replay (`continuous/test-scores.json`) keeps timing, queue and edit checks. The short mix (`continuous/mix-scores.json`) has the same format.
+- Finer mute starts (`results/edit-precision.json`) and the 25 historical systems (`results/prior-grid.json`) cover the exploratory comparison. The 10 ms playback verification (`continuous/test-grid.json`) checks the same control and target excerpts.
+- Processing sensitivity (`results/timing-250.json`) applies each of 14,499 six-step timing windows from the Mac to each 250 ms matched alert on the original clips. The [calculation](../detection/nemotune/timing.py) accounts for the initial mute and each opportunity to extend it. These simulated averages assume speech and compute load are independent. The original run with detector-specific timings remains the primary comparison.
 
 The model and data remain local. The remote staging volume and temporary CLI profile were removed. The original deployment and earlier listening pages remain available independently.

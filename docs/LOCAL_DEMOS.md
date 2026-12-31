@@ -1,8 +1,14 @@
 # Local demos
 
-For a comparison that works from a clean checkout, open the [offline timing study](../output/cutline-huggingface/space/index.html) in a browser. You can also use the [Hugging Face Space](https://huggingface.co/spaces/kamikaz1k/cutline) if you have access.
+Open the [public timing comparison](https://huggingface.co/spaces/kamikaz1k/cutline) to explore results without an account. To use it offline, download the checkout and open [index.html](../output/cutline-huggingface/space/index.html) in a browser. GitHub displays the source. For the standalone iPhone player, use [Cutline Pods](../podcasts/README.md#build-and-install).
 
 The players below use locally prepared speech and contain explicit language. The launchers print the address for the current machine. Connect the Mac and iPhone to Tailscale and open the printed address on the phone. Use the path shown below after the port. The published source contains no listening recordings or device addresses.
+
+## Research files
+
+Research reports give local paths relative to the checkout root. In reports with numbered file notes, follow the number to see the exact path. The [model and prediction inventories](../backups/README.md#what-is-stored-where) list the subset available to authorized researchers. See [restore instructions](../backups/README.md#restore-from-hugging-face) for those files.
+
+Recordings, rendered audio, private listening pages and many intermediate logs stay on the research Mac. A fresh checkout cannot start these demos by itself. The launcher links below open the source code on GitHub. Run them from a checkout that has the required data.
 
 ## Dashboard
 

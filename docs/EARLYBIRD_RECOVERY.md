@@ -70,7 +70,7 @@ See the [research review](EARLYBIRD_FEATURES.md) and [cost scenarios](EARLYBIRD_
 
 ## What happens without resets
 
-We joined 116 clips with one target each, 60 ordinary clips and 60 soundalike clips into a 19.29-minute stream. These are **the same words and boundaries** in both columns of the [matched replay](../artifacts/detection/earlybird-recovery/continuous/test-audit.json). Each cell gives on-time hits / fully audible words / full mutes out of 116. This is a subset of the original benchmark. The uninterrupted run changes the available history, clock alignment and processing times together.
+We joined 116 clips with one target each, 60 ordinary clips and 60 soundalike clips into a 19.29-minute stream. These are **the same words and boundaries** in both columns of the [matched replay](EARLYBIRD_RECOVERY_TABLES.md#uninterrupted-replay). Each cell gives on-time hits / fully audible words / full mutes out of 116. This is a subset of the original benchmark. The uninterrupted run changes the available history, clock alignment and processing times together.
 
 | System at 250 ms | Separate clips | Continuous | Clean audio muted in stream |
 | --- | ---: | ---: | ---: |

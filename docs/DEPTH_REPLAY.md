@@ -67,7 +67,7 @@ The test runner locks 72 choices from 4,320 development settings before any stud
 
 ## Hear the differences
 
-The [local player](../artifacts/detection/depth/listen.html) works offline on the Mac. It contains explicit speech. The [restart script](../scripts/depth_listen.command) opens the same page on the private Tailscale address at port 8774. It allows the Mac and the same account’s iOS peers. The server sends one static page. No audio capture or training is involved.
+Open `artifacts/detection/depth/listen.html` on the research Mac for offline playback. It contains explicit speech. The [restart script](../scripts/depth_listen.command) opens the same page on the private Tailscale address at port 8774. It allows the Mac and the same account’s iOS peers. The server sends one static page. No audio capture or training is involved.
 
 Each student processes the 51-second recording once in 20 ms updates with the same inputs used for speed measurement. Select a delay, a model and one of the three alert settings. The six-layer option also has a smaller classifier file. All use the same 8 ms processing charge, 20 ms reserve and 10 ms edit grid for listening. The reference keeps its primary rule. The half-second reference reuses Original’s saved stream of decisions. Other delays use the Tuned 20 ms stream. The player keeps the current time on model changes and can loop one of twelve excerpts. Eight marked words and four clean excerpts illustrate the cuts. The displayed main benchmark uses the full 938 words and the historical processing costs.
 

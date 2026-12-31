@@ -1,0 +1,29 @@
+{
+  "plan_sha256": "423ebd1eb20dd3e4e8a6ea0beed9ad59fadfb46c1b16c21c8d0eb49720ed5929",
+  "selected_clips": 51405,
+  "unique_pcm": 51319,
+  "unique_documents": 1663,
+  "repeated_pcm": 86,
+  "max_multiplicity": 2,
+  "cross_split_pcm": 21,
+  "cross_split_rows": {
+    "train": 21,
+    "dev": 21
+  },
+  "cross_split_targets": {
+    "train": 2,
+    "dev": 2
+  },
+  "before_groups": 883,
+  "joined_groups": 879,
+  "withheld_dev_groups": 2,
+  "withheld_dev_unique_rows": {
+    "ordinary": 150,
+    "confusable": 24
+  },
+  "shared_pcm_document_sets": 9,
+  "sets_with_three_matching_long_rows": 9,
+  "additional_text_links": 0,
+  "acoustic_links_without_text_support": 0,
+  "exact_annotation_matches": 5
+}

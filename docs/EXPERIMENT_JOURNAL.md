@@ -351,9 +351,9 @@ Started [E01](PHONE_VALIDATION.md) with the existing contenders and locked input
 
 **Outcome.** One [Modal comparison](EARLYBIRD_DISTILL.md) completed all five independent runs and 50,370 batches. Initializing and fitting took 1,118 seconds on one H200. All 15 weight files were verified on the Mac before removing temporary cloud staging and the CLI profile. A classifier-only checkpoint and a checkpoint with joint speech-layer updates were retained for every run.
 
-**Selection.** We evaluated 3,600 combinations on 9,196 development clips and froze 30 decisions before test inference. At 100, 250 and 500 ms respectively, the choices were labels alone at epoch four, Tuned as teacher at epoch six and Original as teacher at epoch four. Each complete model occupies 26.3 MB. The [three-profile archive](../models/detection/earlybird-e02/profiles.zip) occupies 48.4 MB.
+**Selection.** We evaluated 3,600 combinations on 9,196 development clips and froze 30 decisions before test inference. At 100, 250 and 500 ms respectively, the choices were labels alone at epoch four, Tuned as teacher at epoch six and Original as teacher at epoch four. Each complete model occupies 26.3 MB. The [three-profile archive](PHONE_REPLAY.md#e02-stages) occupies 48.4 MB.
 
-**Decision.** None passed the joint target. On the original clock allowing the first sound, the three picks caught 123, 546 and 648 of 938 words against floors of 149, 572 and 704. The first two exceeded the soundalike ceilings by five and two. At 500 ms, 274 words never crossed the correct-class threshold. On 155 words only Original caught in time, 147 came from its first acoustic check and eight from the second. The spelling fallback explained none of the 155. Keep the phone models. Run E01 on the three chosen students and retain the [paired results](../artifacts/detection/student/results). E11 tests two preferences with the faster phone model. E12 considers class-specific calibration on development data.
+**Decision.** None passed the joint target. On the original clock allowing the first sound, the three picks caught 123, 546 and 648 of 938 words against floors of 149, 572 and 704. The first two exceeded the soundalike ceilings by five and two. At 500 ms, 274 words never crossed the correct-class threshold. On 155 words only Original caught in time, 147 came from its first acoustic check and eight from the second. The spelling fallback explained none of the 155. Keep the phone models. Run E01 on the three chosen students and retain the [paired results](PHONE_VALIDATION.md#comparing-the-chosen-compact-models-with-the-previous-leaders). E11 tests two preferences with the faster phone model. E12 considers class-specific calibration on development data.
 
 ## 2026-12-29 — E01 validation and the phone decision
 
@@ -365,7 +365,7 @@ Started [E01](PHONE_VALIDATION.md) with the existing contenders and locked input
 
 **Recommendation.** Keep the existing 500 ms choices and describe them as “Catch more words” and “Fewer interruptions.” Tuned at 250 ms is the shorter option. The 100 ms models miss too much. The next product question is E11, whether a quieter rule can provide both modes with Original. E12 checks class-specific cutoffs for the compact model. Neither follow-up has started.
 
-**Retained evidence.** [Report](PHONE_VALIDATION.md) · [One-page comparison](../output/pdf/cutline-listening-choices.pdf) · [Private playlist](../artifacts/detection/student/phone-listening.html) · [Paired counts](../artifacts/detection/student/phone.json) · [Checks and replay](PHONE_REPLAY.md)
+**Retained evidence.** [Report](PHONE_VALIDATION.md) · [One-page comparison](../output/pdf/cutline-listening-choices.pdf) · [Private playlist setup](PHONE_REPLAY.md#listen-without-model-names) · [Paired counts](PHONE_VALIDATION.md#original-versus-tuned-on-the-earlier-938-words) · [Checks and replay](PHONE_REPLAY.md)
 
 ## 2026-12-29 — E13 Nemotron depth and precision
 
@@ -377,7 +377,7 @@ Started [E01](PHONE_VALIDATION.md) with the existing contenders and locked input
 
 **Decision.** Leave the app as it is. Prioritize E11 for listening options and E12 for class-specific calibration. E14 tracks a narrower architecture. This run cannot isolate the teachers’ contribution without a labels-only control.
 
-**Retained evidence.** [Findings](DEPTH_RESULTS.md) · [Tables](DEPTH_TABLES.md) · [Replay](DEPTH_REPLAY.md) · [Weights](../models/detection/nemotron-depth/) · [Local listening comparison](../artifacts/detection/depth/listen.html)
+**Retained evidence.** [Findings](DEPTH_RESULTS.md) · [Tables](DEPTH_TABLES.md) · [Replay](DEPTH_REPLAY.md) · [Weight locations](DEPTH_REPLAY.md#what-is-saved) · [Local listening setup](DEPTH_REPLAY.md#hear-the-differences)
 
 ## Entry template
 

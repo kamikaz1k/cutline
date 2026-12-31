@@ -30,7 +30,7 @@ With **250 ms of added playback delay**, allowing only the opening sound changed
 | 250 ms | 10 | 377 | 387 | 41.3% | 212 / 509 | 502 |
 | 500 ms | 721 | 18 | 739 | 78.8% | 428 / 509 | 764 |
 
-¹ The last column counts correct alerts arriving by playback of the second sound, using the onset if the boundary is unknown. It assumes perfect timing, an immediate edit and perfect coverage through the end. It includes the measured cost of the detector. This is a limit for these recorded alerts only. See the [full breakdown](../artifacts/detection/first-sound.json).
+¹ The last column counts correct alerts arriving by playback of the second sound, using the onset if the boundary is unknown. It assumes perfect timing, an immediate edit and perfect coverage through the end. It includes the measured cost of the detector. This is a limit for these recorded alerts only. The local breakdown is `artifacts/detection/first-sound.json`. See [reproduction steps](DETECTION.md#reproduce-the-opening-sound-check).
 
 At 250 ms the detector signaled 11 words by the **start** deadline. Ten edits covered the entire word. The new rule allows extra time for the first sound to play. Among all 938 words, 387 passed, 347 edits exposed more than the first sound, 185 had no overlap with a matching edit, 15 exposed the ending and 4 partial edits lacked an alignment. The clean speech rate remains **26 alerts in 10.36 hours (2.51/h)**. Rescoring changes no alerts. Shortening the buffer can change their audible length.
 
@@ -66,7 +66,7 @@ A repeat from a fresh process in the original order reproduced all saved timings
 
 ## What a second recognizer could still pick out
 
-I replayed the tones locally and fed the recordings to [Parakeet TDT](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) before and after editing. The recognizer was separate from the live detector. It could use the full surrounding clip. The [retained aggregates](../artifacts/detection/playback-check.json) cover every one of the 881 timed positive clips at 500 ms plus the selected shorter-delay edits. Target class counts on the unedited clips matched the earlier offline run on all 881. The Mac GPU completed this check in 37 batches. The short-delay runs did not change the playback decisions that were being evaluated.
+I replayed the tones locally and fed the recordings to [Parakeet TDT](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) before and after editing. The recognizer was separate from the live detector. It could use the full surrounding clip. The local aggregates in `artifacts/detection/playback-check.json` cover every one of the 881 timed positive clips at 500 ms plus the selected shorter-delay edits. Target class counts on the unedited clips matched the earlier offline run on all 881. The Mac GPU completed this check in 37 batches. The short-delay runs did not change the playback decisions that were being evaluated.
 
 Of the 377 **additional** passes at 250 ms, 333 had exactly one target and one matching beep. Parakeet picked up 328 of those targets in the source and still found 57 after the edit. The other 44 additional passes were outside this single-target, single-alert check. The table counts recoveries of the same target class. Both /f/ words share a class.
 

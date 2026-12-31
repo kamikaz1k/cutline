@@ -49,7 +49,7 @@ The student had only 664 correct-class matches, including late ones. Perfect edi
 
 The `s***` class explains 76 of the 93 net losses. The three largest groups for this word contribute 168 of its 295 instances and 53 of the 76 net losses. The remaining 21 groups still account for a 23-word gap. On this class, Original raised 16 ordinary and eight soundalike alerts. E02 raised four and two. The apparent reduction in unwanted alerts comes largely from the same class where the compact detector misses words. This suggests a future test of class-specific calibration on separate speech. We left this test set and the thresholds unchanged.
 
-Against the **previous 24.3 MB Earlybird** the new detector gained 47 and lost 62, with seven fewer ordinary and four fewer soundalike alerts. The paired 95% interval for the difference in coverage runs from −6.3 to +2.0 points. Neither compact model has established a clear advantage. The [class review](../artifacts/detection/student/results/class-review.json) contains the per-word counts and uncertainty.
+Against the **previous 24.3 MB Earlybird** the new detector gained 47 and lost 62, with seven fewer ordinary and four fewer soundalike alerts. The paired 95% interval for the difference in coverage runs from −6.3 to +2.0 points. Neither compact model has established a clear advantage. The class review (`artifacts/detection/student/results/class-review.json`) contains the per-word counts and uncertainty.
 
 ## What happened on new speech?
 
@@ -99,7 +99,7 @@ A timely mute can allow the first phoneme through. A matched edit must then cove
 
 ## Which settings entered the test?
 
-The [selection](../artifacts/detection/student/selection.json) was locked before test inference. These are **development** numbers, with 764 target words. The two alert columns come from different groups of clean clips. Each row uses the highest-ranked rule at that preview.
+The local selection file `artifacts/detection/student/selection.json` was locked before test inference. These are **development** numbers, with 764 target words. The two alert columns come from different groups of clean clips. Each row uses the highest-ranked rule at that preview.
 
 | Preview | Teacher | Speech layers | In time | Untouched | Ordinary | Similar |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
@@ -116,7 +116,7 @@ The 100 ms choice came from the labels-only control. The 250 and 500 ms choices 
 | One standalone setting | 26.3 MB | A complete speech network and classifier |
 | Three independent exports | 78.9 MB | Three copies of the input layers and two copies of the frozen speech network |
 | Shared weights | 55.8 MB | One set of inputs, two speech networks and three classifiers |
-| [Compressed local package](../models/detection/earlybird-e02/profiles.zip) | 48.4 MB | The shared arrays, all rules and the class map, compressed losslessly |
+| [Local package and reader](PHONE_REPLAY.md#e02-stages) | 48.4 MB | The shared arrays, all rules and the class map, compressed losslessly |
 
 The [three standalone settings](../models/detection/earlybird-e02/detector.json) reproduce the saved score and decision paths on 24 development examples with 4,272 model updates each. The [archive reader](../scripts/compact_profiles.py) reconstructs the weight files byte for byte. The two frozen settings can reuse their entire speech encoder. The 250 ms setting requires a second encoder if users can switch among all three. Only the selected model runs during playback. No Nemotron model is needed at inference.
 
@@ -147,4 +147,6 @@ The worker checked 121 training shards and verified that changing later inputs l
 
 The private upload contained training features, timing and class arrays, teacher outputs, model weights and the worker code. Features can retain speech information. All original audio, transcripts, development and test recordings stayed on the Mac. The temporary volume was removed after matching all 383 staged files to local inputs and outputs. The temporary CLI profile was removed as well. Downloaded recordings, training caches, checkpoints, receipts and results remain local.
 
-[Verified model files](../artifacts/detection/student/run.json) · [Training record](../artifacts/detection/student/run-436dc08869164c/worker.json) · [Classifier checks](../artifacts/detection/student/head-checks/checks.json) · [Code for the worker](../detection/student/fit.py) · [Scoring code](../detection/student/evaluate.py)
+[Code for the worker](../detection/student/fit.py) · [Scoring code](../detection/student/evaluate.py) · [Verification steps](PHONE_REPLAY.md#e02-stages)
+
+The research Mac keeps the model receipt, training record and classifier checks under `artifacts/detection/student/` in `run.json`, `run-436dc08869164c/worker.json` and `head-checks/checks.json`.

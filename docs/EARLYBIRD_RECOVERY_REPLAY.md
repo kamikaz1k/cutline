@@ -24,7 +24,7 @@ The [streaming runner](../detection/recovery/stream.py) shares the 80 ms speech 
 
 Use `--delay-ms 100`, `250` or `500`. The default tier is `matched`. The optional `--tier guarded`, `adaptive_limit` and `preserve` settings correspond to the other development choices. The live check verifies temporal agreement on the 51-second mix, then stores fresh service times. It does not replace the separate archived timing data used by the main tables.
 
-The [release manifest](../models/detection/earlybird-recovery/detector.json) pins the original Earlybird run 5 and five small verifier files. The [additional manifest](../models/detection/earlybird-recovery/alternatives.json) provides `--tier direct` and `--tier wait` with the adaptive development limits. Only a single additional file is loaded per configuration. The two stages use about 24.29 MB of stored weights together. The original app and original detector remain available.
+The local manifest `models/detection/earlybird-recovery/detector.json` pins the original Earlybird run 5 and five small verifier files. A second manifest in the same directory, `alternatives.json`, provides `--tier direct` and `--tier wait` with the adaptive development limits. Only a single additional file is loaded per configuration. The two stages use about 24.29 MB of stored weights together. The original app and original detector remain available.
 
 ## Repeat the evaluation with retained data
 
@@ -88,7 +88,7 @@ PYTHONPATH=.phonemeenv "$T" -B -m detection.recovery.stream_audit
 
 This last command serves only the rendered player at `http://127.0.0.1:8770/`. Omitting `--local` uses the existing restricted Tailscale setup. The page contains explicit speech and the edited versions. It never runs the models on the phone. The [shortcut](../scripts/earlybird_recovery.command) reuses the saved comparisons. The `budget` command replays the layer heads with the historical service traces. The `layers_live` commands instead feed one closed PCM block at a time to the full-precision streaming encoder and the frozen two-layer head, preserving history. The optional pause occurs outside the service timer. All three gates share the same features.
 
-The `stream_audit` command uses the completed `budget` results, verifies the clip identities and absolute word and first-sound boundaries, then compares those exact 116 targets with and without detector resets. It also checks how the recorded computation times change the same alerts when a queue is present. [The output](../artifacts/detection/earlybird-recovery/continuous/test-audit.json) contains aggregate counts. Run `report` again after the continuous checks to include the supplementary rows in the tables.
+The `stream_audit` command uses the completed `budget` results, verifies the clip identities and absolute word and first-sound boundaries, then compares those exact 116 targets with and without detector resets. It also checks how the recorded computation times change the same alerts when a queue is present. The local output `artifacts/detection/earlybird-recovery/continuous/test-audit.json` contains aggregate counts. Run `report` again after the continuous checks to include the supplementary rows in the tables.
 
 ### Training-only confusion review
 
@@ -102,7 +102,7 @@ These optional diagnostics use the original training-only excluded-fold predicti
 
 ## Cloud training recipe
 
-Training was completed and all copies were verified. The previous temporary profile and volume are gone. The following describes a fresh, billable run, not a dependency of local playback. Start in an isolated copy with the two retained feature packs, the original check archive, an authenticated Modal client (1.7.1 in this run), and the matching selection inputs. Reuse the archived source files if reproducing the original recipes. The [launcher](../scripts/recovery_modal.py) checks the exact training indexes, the preflight archive and the project root before submitting a worker. The [first training archive](../artifacts/detection/earlybird-recovery/work-ebd8ef878c6d/worker.zip) and [probe archive](../artifacts/detection/earlybird-recovery/probe/probe-84dffa1eed9e/worker.zip) are retained locally.
+Training was completed and all copies were verified. The previous temporary profile and volume are gone. The following describes a fresh, billable run, not a dependency of local playback. Start in an isolated copy with the two retained feature packs, the original check archive, an authenticated Modal client (1.7.1 in this run), and the matching selection inputs. Reuse the archived source files if reproducing the original recipes. The [launcher](../scripts/recovery_modal.py) checks the exact training indexes, the preflight archive and the project root before submitting a worker. The first training archive (`artifacts/detection/earlybird-recovery/work-ebd8ef878c6d/worker.zip`) and probe archive (`artifacts/detection/earlybird-recovery/probe/probe-84dffa1eed9e/worker.zip`) are retained locally.
 
 ```sh
 C="$R/client/bin/python"

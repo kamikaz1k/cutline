@@ -2,15 +2,19 @@
 
 [Run this experiment](PODCAST.md) · [Original measurements](MATCHBOX_RESULTS.md) · [Fixed protocol](PODCAST_PROTOCOL.md) · [Recording overlap check](PODCAST_SPLIT_AUDIT.md)
 
+Numbered notes give [local file paths](LOCAL_DEMOS.md#research-files) for the original research Mac.
+
 **Verdict.** Fine-tuning on real recordings improved complete coverage from 4.1% to 28.7% on previously unseen podcast clips. At 500 ms the new detector identified and covered 269 of 938 words. False cuts fell from 3.19 to 1.55 per clean hour. **The filter still leaves much of the profanity audible.** A 750 ms buffer gained no extra words in the main preset. The main constraint is missed detections.
 
-[Compare the six runs](../artifacts/matchbox/Cutline-progress.html) · [Open the Xcode project](../artifacts/matchbox/Cutline-Podcasts/Cutline.xcodeproj) · [Player ZIP](../artifacts/matchbox/Cutline-Podcasts.zip) · [Listen to the filtered synthetic example](../artifacts/matchbox/naturalvoices/native/Filtered.wav). Both versions of the example contain explicit language.
+[Compare the six runs locally](PODCAST.md#follow-a-run) · [Build the research player](PODCAST.md#export-and-verify-the-iphone-build) · [Locate the listening files](#listen-to-the-example)
+
+The original project and ZIP stay on the research Mac as `artifacts/matchbox/Cutline-Podcasts/Cutline.xcodeproj` and `artifacts/matchbox/Cutline-Podcasts.zip`. Both versions of the example contain explicit language.
 
 The model is for local noncommercial research. The Mac can process streamed PCM and the included iPhone project processes audio files the user opens. System-wide interception and physical iPhone performance are outside these measurements.
 
 ## Unseen podcast test
 
-The [frozen comparison](../artifacts/matchbox/naturalvoices/evaluation/results.json) covers 938 marked words in 881 clips and 8,314 randomly selected clean clips totaling 10.345 hours. The table uses the same samples, sensitivity choices locked on development data, and a 500 ms playback delay. “Match” means a correct acoustic class and timing overlap. “Full” also requires covering the entire word before playback. The final column is the time removed from clean clips.
+The frozen comparison[^file-1] covers 938 marked words in 881 clips and 8,314 randomly selected clean clips totaling 10.345 hours. The table uses the same samples, sensitivity choices locked on development data, and a 500 ms playback delay. “Match” means a correct acoustic class and timing overlap. “Full” also requires covering the entire word before playback. The final column is the time removed from clean clips.
 
 | Detector and mode | Match | Full | Full rate | False cuts | False/h | Clean audio cut |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -57,7 +61,7 @@ The detector saw the same stream in every row. More delay changes which samples 
 | 600 ms | 49 | 60 | 269 | 28.7% | 38.0% | 108 |
 | 750 ms | 49 | 60 | 269 | 28.7% | 38.0% | 108 |
 
-The first decision on a correctly matched word arrived a median of 440 ms after its labeled onset, with the 95th percentile at 580 ms. The [timing analysis](../artifacts/matchbox/naturalvoices/evaluation/timing-breakdown.json) replays every trigger with unlimited buffering. Of 938 words, 605 had no matching detection. Another 64 were detected but the proposed intervals themselves left gaps. All 269 remaining words passed. Of the 197.17 seconds exposed, 192.03 seconds came from unmatched words. With these same preview predictions and mask sizing, increasing the queue alone could recover zero extra words. The quieter preset behaves differently. Eighteen matched words could be recovered with more delay, and 600 ms recovered all 18.
+The first decision on a correctly matched word arrived a median of 440 ms after its labeled onset, with the 95th percentile at 580 ms. The timing analysis[^file-2] replays every trigger with unlimited buffering. Of 938 words, 605 had no matching detection. Another 64 were detected but the proposed intervals themselves left gaps. All 269 remaining words passed. Of the 197.17 seconds exposed, 192.03 seconds came from unmatched words. With these same preview predictions and mask sizing, increasing the queue alone could recover zero extra words. The quieter preset behaves differently. Eighteen matched words could be recovered with more delay, and 600 ms recovered all 18.
 
 ### Differences between words and recordings
 
@@ -103,8 +107,8 @@ I measured two versions of the training loop on the same crops. The faster one p
 
 | GPU scheduling probe | Sequential batches/s | Overlapped batches/s | Change |
 | --- | ---: | ---: | ---: |
-| [Refined](../artifacts/matchbox/naturalvoices/warm-speed-refine.json) | 20.08 | 25.26 | +25.8% |
-| [Timing](../artifacts/matchbox/naturalvoices/warm-speed-timing.json) | 19.84 | 20.97 | +5.7% |
+| Refined[^file-3] | 20.08 | 25.26 | +25.8% |
+| Timing[^file-4] | 19.84 | 20.97 | +5.7% |
 
 Run 4 was also active during the probes. These short measurements include contention and cache effects. The extra timing loss adds work, and the smaller difference is within the range of run-to-run variation. A separate CPU check on 264 development clips across all five sources took 4.88–5.02 seconds with one worker, 1.75 with three and 1.38 with four. Their frame probabilities were bit-identical. The accelerated evaluation path preserves clip order, processes independent clips concurrently, and keeps long calls serial.
 
@@ -119,7 +123,7 @@ Run 4 was also active during the probes. These short measurements include conten
 | 5 · Refined | 12 | 10,632 | 6m 05s | 29.6s | 9 | 0.71282 | 2,138.3 | 595.3 |
 | 6 · Timing | 12 | 10,632 | 6m 27s | 31.5s | 9 | 0.71441 | 2,140.5 | 710.8 |
 
-Across the [six logs](../artifacts/matchbox/naturalvoices/progress) the trainer recorded 108 epochs, 89,928 optimizer steps and 4,860 validation batches. Run times include loading and validation. They exclude the initial data preparation and the separate sensitivity search. The combined trainer time was 78m 58s. Run 2 loaded 56,644 training examples in 155.9 seconds. Runs 5 and 6 reused those features in 8.47 and 8.01 seconds. Wall time also varied with other processes and CPU work. The Mac reported nominal thermal status during checks. Driver allocation and process RSS are separate peaks with overlapping unified memory.
+Across the six logs[^file-5] the trainer recorded 108 epochs, 89,928 optimizer steps and 4,860 validation batches. Run times include loading and validation. They exclude the initial data preparation and the separate sensitivity search. The combined trainer time was 78m 58s. Run 2 loaded 56,644 training examples in 155.9 seconds. Runs 5 and 6 reused those features in 8.47 and 8.01 seconds. Wall time also varied with other processes and CPU work. The Mac reported nominal thermal status during checks. Driver allocation and process RSS are separate peaks with overlapping unified memory.
 
 Frame F1 measures whether the model finds positive frames on a 2,878-clip development subset. It treats the target classes as a single category. It can increase even when a full word is missed. Training loss also changes scale with the auxiliary tasks. The decision about which model to use comes from the comparison of whole words below.
 
@@ -129,7 +133,7 @@ A transcript search of the [NaturalVoices speech release](https://huggingface.co
 
 A separate [Parakeet recognizer](https://huggingface.co/mlx-community/parakeet-tdt-0.6b-v2) agreed on the full target spelling sequence for 9,267 of 9,772 positive clips (94.8%). The comparison used the words in order, including repetitions. Training retains only confirmed positives with plausible [Qwen3 alignment](https://huggingface.co/mlx-community/Qwen3-ForcedAligner-0.6B-8bit) times. Development and test keep disputed positives when a valid alignment is available. Test includes 44 such words. Control clips with contradictory, missing or related predictions were dropped.
 
-An [independent overlap check](../artifacts/matchbox/naturalvoices/overlap.json) found 86 exact PCM duplicates. All 21 duplicate pairs spanning splits affected training and development. Both copies were removed from the manifests, along with 174 additional control clips in linked development groups. No selected podcast audio matched the PCM from the earlier 9,524 training entries. The [complete audit](../artifacts/matchbox/podcast/audit.json) gives the exclusions and manifests. All original selections remain in the offline cache.
+An [independent overlap check](PODCAST_SPLIT_AUDIT.md) found 86 exact PCM duplicates. All 21 duplicate pairs spanning splits affected training and development. Both copies were removed from the manifests, along with 174 additional control clips in linked development groups. No selected podcast audio matched the PCM from the earlier 9,524 training entries. The complete audit[^file-6] gives the exclusions and manifests. All original selections remain in the offline cache.
 
 | Retained podcast data | Train | Development | Test |
 | --- | ---: | ---: | ---: |
@@ -150,7 +154,7 @@ Known groups do not cross splits. [SPARC](https://huggingface.co/datasets/timtsa
 
 The test deliberately contains many positive clips. Random controls include clean passages from the same sources and from sources with no transcript hits. The separate near-miss sample overrepresents similar sounds. Its false-alarm rate is reported separately. None of these samples can estimate how often a particular show actually contains profanity.
 
-The [decoded audio audit](../artifacts/matchbox/podcast/quality.json) checked all 50,504 clips against their PCM hashes, lengths, channel count and 16 kHz sample rate. All were distinct. No clip was silent. A total of 965 clips reached the digital peak on at least one sample, including 107 in test. They stayed in the experiment. A single peak alone cannot establish audible distortion.
+The decoded audio audit[^file-7] checked all 50,504 clips against their PCM hashes, lengths, channel count and 16 kHz sample rate. All were distinct. No clip was silent. A total of 965 clips reached the digital peak on at least one sample, including 107 in test. They stayed in the experiment. A single peak alone cannot establish audible distortion.
 
 Two aligners placed the same 938 test words independently. Their median absolute difference was 40 ms at both edges. At the 90th percentile it was 100 ms. They disagreed by more than 200 ms on 21 starts and 15 ends. Qwen3's median signed offset was −20 ms at each edge relative to the CTC alignment. These differences matter when a few milliseconds of uncovered audio can turn a success into a miss. The second alignment is used to check how sensitive the result is to the chosen clock.
 
@@ -185,13 +189,13 @@ Runs 1 and 2 each matched 290 words. Run 1 covered 32 more of them in full, desp
 
 Run 5 added 47 complete podcast words over run 3. Run 6 covered nine more than run 5 with four fewer false cuts on ordinary podcasts. That final difference is small and includes a change in the best trigger settings. The result comes from one seed per recipe. Establishing a reliable advantage for the extra training term would require repeated runs on independent data.
 
-I froze [the full selection record](../artifacts/matchbox/naturalvoices/validation/selection.json) before evaluating any detector on the podcast test recordings. The winner was epoch 9 of `nv-timing.pt`. The Quiet setting had to be at least as strict on both threshold and hit count, and meet one false cut per clean hour on each development pool. The [selected checkpoint](../models/matchbox/podcast-detector.pt) stores both policies. Both use a 240 ms acoustic lookahead. A 25 ms analysis window and block rounding put the first pair of predictions at 280 ms. Five sustained frames allow a first trigger at 320 ms. With a 10 ms processing reserve, a 500 ms buffer leaves at most 170 ms for covering audio before that first qualifying frame.
+I froze the full selection record[^file-8] before evaluating any detector on the podcast test recordings. The winner was epoch 9 of `nv-timing.pt`. The Quiet setting had to be at least as strict on both threshold and hit count, and meet one false cut per clean hour on each development pool. The selected checkpoint[^file-9] stores both policies. Both use a 240 ms acoustic lookahead. A 25 ms analysis window and block rounding put the first pair of predictions at 280 ms. Five sustained frames allow a first trigger at 320 ms. With a 10 ms processing reserve, a 500 ms buffer leaves at most 170 ms for covering audio before that first qualifying frame.
 
 The source checkpoint SHA-256 is `58471091a4c660be4bde14dd846ffcefc1fb296212647d3f8363e5125d5d0c86`. The selection record SHA-256 is `09534e88d14bac9bf88f3e460c62921b5cce383c7126bff031ec65b01b6c1849`.
 
 ## Transfer to other voices and formats
 
-These [older tests](../artifacts/matchbox/naturalvoices/legacy-test/results.json) use the same clips as the [first evaluation](../artifacts/matchbox/frozen/results.json). All use a 500 ms delay. Some synthetic and read examples were seen in earlier exploratory evaluation, so these are secondary checks. The two false-cut columns are counts on the clean clips in each set. No hourly rate should be inferred from a minute or two of synthetic controls.
+These older tests[^file-10] use the same clips as the first evaluation[^file-11]. All use a 500 ms delay. Some synthetic and read examples were seen in earlier exploratory evaluation, so these are secondary checks. The two false-cut columns are counts on the clean clips in each set. No hourly rate should be inferred from a minute or two of synthetic controls.
 
 | Source | Targets | Original full | Podcast full | Quiet full | Clean hours | Original false | Podcast false | Quiet false |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -209,40 +213,64 @@ The DC sample contains five recordings, with 109 of 172 words in one of them. On
 
 ### Continuous audio
 
-The [Swift stream](../artifacts/matchbox/Cutline-Podcasts/Shared/Detector.swift) ran without interruption within each call. A sample-by-sample comparison covered all 274,851,505 input samples (4.77 hours). The new player made four cuts totaling 2.06 seconds. Two fell on the 22 entirely clean calls (3.355 hours, 0.60 per hour). **No cut overlapped any of the 7.198 seconds labeled as target speech.** The original changed 3.10 seconds over seven cuts and also failed on every marked word. This test preserves long stretches of background sound, level changes and conversations that isolated clips do not capture.
+The Swift stream[^file-12] ran without interruption within each call. A sample-by-sample comparison covered all 274,851,505 input samples (4.77 hours). The new player made four cuts totaling 2.06 seconds. Two fell on the 22 entirely clean calls (3.355 hours, 0.60 per hour). **No cut overlapped any of the 7.198 seconds labeled as target speech.** The original changed 3.10 seconds over seven cuts and also failed on every marked word. This test preserves long stretches of background sound, level changes and conversations that isolated clips do not capture.
 
-[Original native counts](../artifacts/matchbox/native/live-calls.json) · [New native counts](../artifacts/matchbox/naturalvoices/native/live-calls.json)
+Original native counts[^file-13] · New native counts[^file-14]
 
 ## Core ML and iPhone checks
 
-The [player](../artifacts/matchbox/Cutline-Podcasts/README.md) includes a Swift frontend, the Core ML detector and the synthetic example. The first player remains separate. The new bundle ID is `local.research.CutlinePodcasts`. The packaged training checkpoint SHA-256 is `c76339c4878a665949464d997666dd7e1a2251b953c682cc61831de4d316b0ba`. Its metadata includes the two frozen trigger rules.
+The player[^file-15] includes a Swift frontend, the Core ML detector and the synthetic example. The first player remains separate. The new bundle ID is `local.research.CutlinePodcasts`. The packaged training checkpoint SHA-256 is `c76339c4878a665949464d997666dd7e1a2251b953c682cc61831de4d316b0ba`. Its metadata includes the two frozen trigger rules.
 
 | Check | Evidence |
 | --- | --- |
 | Size before compilation | 185,183 bytes for the Core ML package including 148,672 bytes of weights. The frontend matrices use 412,736 bytes. Together they take 597,919 bytes, excluding the app, demo and runtime memory. |
 | Model conversion | Core ML Tools warned that this version was tested through PyTorch 2.7.0. The training environment used 2.8.0. On the example, all 2,356 frame winners matched the reference on both Mac compute settings. Maximum absolute score differences were 0.00448 with the Neural Engine permitted and 0.00424 with CPU only. |
-| Compute plan | [The Mac plan](../artifacts/matchbox/naturalvoices/native/ane-plan.json) preferred the Neural Engine for 49 operations and CPU for two. CPU-only selected CPU for all 51. [Preferred placement](https://developer.apple.com/documentation/coreml/mlcomputeplandeviceusage) does not prove actual execution. |
-| Buffered output | The stream returned audio before the end of input. All 376,880 mono samples agreed with the expected masks at 150, 250, 500 and 750 ms for mute, and at 500 ms for a beep. For 48 kHz stereo, 66,240 frames were muted on both channels and 1,064,400 were unchanged. [Verification record](../artifacts/matchbox/naturalvoices/native/verification.json) |
-| iOS | Release builds for the simulator and unsigned iPhone target succeeded. The [iPhone 17 Pro simulator](../artifacts/matchbox/naturalvoices/native/simulator.png) running iOS 26.5 opened the app and showed 1,178 steps of 20 ms and two cuts at the default 500 ms setting. The simulator used CPU. No physical iPhone was profiled. |
+| Compute plan | The Mac plan[^file-16] preferred the Neural Engine for 49 operations and CPU for two. CPU-only selected CPU for all 51. [Preferred placement](https://developer.apple.com/documentation/coreml/mlcomputeplandeviceusage) does not prove actual execution. |
+| Buffered output | The stream returned audio before the end of input. All 376,880 mono samples agreed with the expected masks at 150, 250, 500 and 750 ms for mute, and at 500 ms for a beep. For 48 kHz stereo, 66,240 frames were muted on both channels and 1,064,400 were unchanged. Verification record[^file-17] |
+| iOS | Release builds for the simulator and unsigned iPhone target succeeded. The iPhone 17 Pro simulator[^file-18] running iOS 26.5 opened the app and showed 1,178 steps of 20 ms and two cuts at the default 500 ms setting. The simulator used CPU. No physical iPhone was profiled. |
 
 ### Paired Mac replay
 
-The [native replay](../artifacts/matchbox/naturalvoices/native/podcasts.json) processed all 10,583 clips in the earlier coverage study. Its 9,195 primary outputs paired with the reference. The masks were identical on 9,190. Five changed slightly, with no gain or loss of a matched word or a fully covered word. Both implementations matched 333 of 938 and covered 269 completely. Core ML made 16 false cuts on ordinary controls and 10 on the separate 1,388 similar-sounding controls. Of 2,419,183 updates, 418 exceeded the 10 ms compute reserve. This was a replay on the Mac.
+The native replay[^file-19] processed all 10,583 clips in the earlier coverage study. Its 9,195 primary outputs paired with the reference. The masks were identical on 9,190. Five changed slightly, with no gain or loss of a matched word or a fully covered word. Both implementations matched 333 of 938 and covered 269 completely. Core ML made 16 false cuts on ordinary controls and 10 on the separate 1,388 similar-sounding controls. Of 2,419,183 updates, 418 exceeded the 10 ms compute reserve. This was a replay on the Mac.
 
-The [additional 1,868 recordings](../artifacts/matchbox/naturalvoices/native/previous-sets.json) returned the same full counts as the earlier Podcast reference in all five sets, including 41 of 172 interview targets and 39 of 137 read targets. This check ran while a different model was being trained. It verifies output agreement and does not isolate throughput.
+The additional 1,868 recordings[^file-20] returned the same full counts as the earlier Podcast reference in all five sets, including 41 of 172 interview targets and 39 of 137 read targets. This check ran while a different model was being trained. It verifies output agreement and does not isolate throughput.
 
 The subsequent [detection comparison](DETECTION_RESULTS.md) restored clips with disputed transcripts and invalid timing. It counts whether the detector found the word, independently of mask coverage. Its headline numbers use different denominators.
 
 ### Listen to the example
 
-[Original synthetic speech](../artifacts/matchbox/Cutline-Podcasts/Assets/Example.wav) · [Native beep at 500 ms](../artifacts/matchbox/naturalvoices/native/Filtered.wav) · [Exact intervals](../artifacts/matchbox/naturalvoices/native/Filtered.json)
+Both WAVs and the edit intervals stay on the research Mac under `artifacts/matchbox/`. The original is `Cutline-Podcasts/Assets/Example.wav`. The filtered audio and exact intervals are `naturalvoices/native/Filtered.wav` and `naturalvoices/native/Filtered.json`.
 
 **Both tracks contain explicit language.** The 23.555-second example reuses eight prompts from the two synthetic tests. The default player cuts at 8.52–9.33 s and 18.13–18.72 s. Three other marked words starting around 1.28, 5.66 and 15.64 s are missed. At 250 ms, the first cut starts about 150 ms into the word. At 500 ms it covers the entire reference. Switching from 500 to 750 ms leaves the same two masks. A correct timing calculation cannot fix the other three misses.
 
 ### What the offline recognizer still heard
 
-I ran Parakeet on the original 881 timed positive clips and the same clips after the Swift beep filter, using both the initial weights and the podcast fine-tune. The recognizer found **905 of 938** reference sound classes before filtering. After the initial filter it still found 826. After the fine-tune it found **573**. That means the initial filter removed 79 originally recognized occurrences and the fine-tune removed 332. The [paired check](../artifacts/matchbox/naturalvoices/native/listen.json) compares class counts within clips. The [synthetic example](../artifacts/matchbox/naturalvoices/native/demo-listen.json) went from five recognized to three with the fine-tune. A missing transcription does not establish what a person would understand.
+I ran Parakeet on the original 881 timed positive clips and the same clips after the Swift beep filter, using both the initial weights and the podcast fine-tune. The recognizer found **905 of 938** reference sound classes before filtering. After the initial filter it still found 826. After the fine-tune it found **573**. That means the initial filter removed 79 originally recognized occurrences and the fine-tune removed 332. The paired check[^file-21] compares class counts within clips. The synthetic example[^file-22] went from five recognized to three with the fine-tune. A missing transcription does not establish what a person would understand.
 
 ### Playback scheduling
 
-In a [one-minute paced Mac check](../artifacts/matchbox/naturalvoices/native/paced.json), the fine-tuned native filter returned all 3,000 output blocks plus its 8,000-sample tail. Startup and priming took 294 ms. Round trips took 2.20 ms at median, 4.95 ms at P95, 6.64 ms at P99 and 13.48 ms at worst. Three exceeded the 10 ms processing reserve. None exceeded the 20 ms period once sent, but one exceeded 20 ms from its scheduled send time. This measured a local process pipe. A physical phone's audio route and scheduling remain untested.
+In a one-minute paced Mac check[^file-23], the fine-tuned native filter returned all 3,000 output blocks plus its 8,000-sample tail. Startup and priming took 294 ms. Round trips took 2.20 ms at median, 4.95 ms at P95, 6.64 ms at P99 and 13.48 ms at worst. Three exceeded the 10 ms processing reserve. None exceeded the 20 ms period once sent, but one exceeded 20 ms from its scheduled send time. This measured a local process pipe. A physical phone's audio route and scheduling remain untested.
+
+[^file-1]: Research Mac · `artifacts/matchbox/naturalvoices/evaluation/results.json`
+[^file-2]: Research Mac · `artifacts/matchbox/naturalvoices/evaluation/timing-breakdown.json`
+[^file-3]: Research Mac · `artifacts/matchbox/naturalvoices/warm-speed-refine.json`
+[^file-4]: Research Mac · `artifacts/matchbox/naturalvoices/warm-speed-timing.json`
+[^file-5]: Research Mac · `artifacts/matchbox/naturalvoices/progress`
+[^file-6]: Research Mac · `artifacts/matchbox/podcast/audit.json`
+[^file-7]: Research Mac · `artifacts/matchbox/podcast/quality.json`
+[^file-8]: Research Mac · `artifacts/matchbox/naturalvoices/validation/selection.json`
+[^file-9]: Research Mac · `models/matchbox/podcast-detector.pt`
+[^file-10]: Research Mac · `artifacts/matchbox/naturalvoices/legacy-test/results.json`
+[^file-11]: Research Mac · `artifacts/matchbox/frozen/results.json`
+[^file-12]: Research Mac · `artifacts/matchbox/Cutline-Podcasts/Shared/Detector.swift`
+[^file-13]: Research Mac · `artifacts/matchbox/native/live-calls.json`
+[^file-14]: Research Mac · `artifacts/matchbox/naturalvoices/native/live-calls.json`
+[^file-15]: Research Mac · `artifacts/matchbox/Cutline-Podcasts/README.md`
+[^file-16]: Research Mac · `artifacts/matchbox/naturalvoices/native/ane-plan.json`
+[^file-17]: Research Mac · `artifacts/matchbox/naturalvoices/native/verification.json`
+[^file-18]: Research Mac · `artifacts/matchbox/naturalvoices/native/simulator.png`
+[^file-19]: Research Mac · `artifacts/matchbox/naturalvoices/native/podcasts.json`
+[^file-20]: Research Mac · `artifacts/matchbox/naturalvoices/native/previous-sets.json`
+[^file-21]: Research Mac · `artifacts/matchbox/naturalvoices/native/listen.json`
+[^file-22]: Research Mac · `artifacts/matchbox/naturalvoices/native/demo-listen.json`
+[^file-23]: Research Mac · `artifacts/matchbox/naturalvoices/native/paced.json`

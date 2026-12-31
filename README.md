@@ -6,9 +6,9 @@ Cutline tests how much audio a speech detector needs before it can mute a word d
 
 To explore the first timing study offline, open [index.html](output/cutline-huggingface/space/index.html) from a checkout. Run `python3 output/cutline-huggingface/space/metric.py` for a worked example. Both use aggregate results and need no recordings or model downloads.
 
-The private [research model archive](https://huggingface.co/kamikaz1k/cutline) and [historical predictions](https://huggingface.co/datasets/kamikaz1k/cutline-predictions) require separate access. The [local demo guide](docs/LOCAL_DEMOS.md) covers private playback and research dashboards. Paths under `artifacts/` and `models/` generally refer to files generated on the research machine. Recordings, signing credentials and private listening pages are excluded from Git.
+**Research files.** You can browse the [model inventory](backups/model.json) and [historical prediction inventory](backups/dataset.json) without signing in. Restoring the files requires access to the private archives. The [local demo guide](docs/LOCAL_DEMOS.md) explains which players and dashboards need recordings from the research Mac.
 
-[Restore private research files](backups/README.md) · [Check for private data before sharing](backups/README.md#before-sharing)
+[Restore private research files](backups/README.md#restore-from-hugging-face) · [Check for private data before sharing](backups/README.md#before-sharing)
 
 ## Cutline Pods for iPhone
 
@@ -28,11 +28,11 @@ The model helper downloads about 1.58 GB without a Hugging Face login. It checks
 
 ## Results
 
-**[Phone choices](docs/PHONE_VALIDATION.md)** · [Listening tradeoffs](docs/LOCAL_DEMOS.md#dashboard) · [One-page PDF](output/pdf/cutline-listening-choices.pdf) · [Compare on your phone](docs/LOCAL_DEMOS.md#dashboard) · [Listen blind](docs/LOCAL_DEMOS.md#blind-listening) · [Replay the validation](docs/PHONE_REPLAY.md) · [Earlybird distillation](docs/EARLYBIRD_DISTILL.md) · [Protocol](docs/EARLYBIRD_DISTILL_PROTOCOL.md)
+**[Phone choices](docs/PHONE_VALIDATION.md)** · [Listening tradeoffs](docs/PHONE_VALIDATION.md#catch-more-words-or-have-fewer-interruptions) · [One-page PDF](output/pdf/cutline-listening-choices.pdf) · [Compare on your phone](podcasts/README.md#choosing-a-setting) · [Blind listening setup](docs/PHONE_REPLAY.md#listen-without-model-names) · [Replay the validation](docs/PHONE_REPLAY.md) · [Earlybird distillation](docs/EARLYBIRD_DISTILL.md) · [Protocol](docs/EARLYBIRD_DISTILL_PROTOCOL.md)
 
 For prerecorded podcasts, start with **Nemotron at 500 ms** for coverage and speed. Try **Tuned 20 ms at 500 ms** if extra mutes are distracting, or **Tuned 20 ms at 250 ms** for a shorter preview. Under [podcast playback rules](docs/PHONE_VALIDATION.md#the-phone-and-the-research-clocks), Original and Tuned muted 755 and 702 of 938 marked words in time at 500 ms, allowing the opening sound. On 8.92 hours of separate conversation they made 54 and 30 distinct cuts entirely outside the marked words. Some labels may be missing. Both detectors are in build 6. The “Safe” and “Accurate” buttons are proposals.
 
-**[How much of Nemotron can we keep?](docs/DEPTH_RESULTS.md)** We distilled both teachers into 16, 12, 8 and 6 speech layers on Modal. The smallest export reached 98.4 MB. At 500 ms it caught 531 words in time within both alert limits, against 741 for Original. Neither 4-bit nor FP16 students retained 95% of the leading count while keeping both alert limits. [All tables](docs/DEPTH_TABLES.md) · [4-bit CSV](artifacts/detection/depth/w4/comparison.csv) · [FP16 CSV](artifacts/detection/depth/w16/comparison.csv) · [See the chart](docs/depth-comparison.svg) · [Compare the four sizes](docs/LOCAL_DEMOS.md#dashboard) · [Hear the edits](docs/LOCAL_DEMOS.md#depth-comparison) · [Replay without training](docs/DEPTH_REPLAY.md)
+**[How much of Nemotron can we keep?](docs/DEPTH_RESULTS.md)** We distilled both teachers into 16, 12, 8 and 6 speech layers on Modal. The smallest export reached 98.4 MB. At 500 ms it caught 531 words in time within both alert limits, against 741 for Original. Neither 4-bit nor FP16 students retained 95% of the leading count while keeping both alert limits. [All tables](docs/DEPTH_TABLES.md) · [4-bit CSV](artifacts/detection/depth/w4/comparison.csv) · [FP16 CSV](artifacts/detection/depth/w16/comparison.csv) · [See the chart](docs/depth-comparison.svg) · [Compare the four sizes](docs/DEPTH_TABLES.md#primary-4-bit-results) · [Listening setup](docs/DEPTH_REPLAY.md#hear-the-differences) · [Replay without training](docs/DEPTH_REPLAY.md)
 
 **[Distilling into Earlybird](docs/EARLYBIRD_DISTILL.md)** Five runs on one Modal GPU produced three [26.3 MB Earlybird settings](models/detection/earlybird-e02/detector.json). Training with Original’s scores added 48 timely catches over the labels-only control at 500 ms. The best development pick still fell 56 short of the 704-word goal under the original research timing. The previous 24.3 MB Earlybird remains a useful comparison. Neither compact model has a measured iPhone speed.
 
@@ -42,19 +42,19 @@ For prerecorded podcasts, start with **Nemotron at 500 ms** for coverage and spe
 
 The entries below preserve the clocks, comparisons and recommendations from each run. Use [Phone choices](docs/PHONE_VALIDATION.md) for the current recommendations.
 
-**[Can we catch a word in time?](docs/CUTLINE_STORY.md)** · [20 ms experiment](docs/CADENCE20.md) · [Read on the phone](docs/LOCAL_DEMOS.md#cadence) · [Listen privately](docs/LOCAL_DEMOS.md#cadence) · [Tables](docs/CADENCE20_TABLES.md) · [Repeat the test](docs/CADENCE20_REPLAY.md) · [Hugging Face draft](docs/HUGGING_FACE.md)
+**[Can we catch a word in time?](docs/CUTLINE_STORY.md)** · [20 ms experiment](docs/CADENCE20.md) · [Interactive results](https://huggingface.co/spaces/kamikaz1k/cutline) · [Private listening setup](docs/LOCAL_DEMOS.md#cadence) · [Tables](docs/CADENCE20_TABLES.md) · [Repeat the test](docs/CADENCE20_REPLAY.md) · [Release notes](docs/HUGGING_FACE.md)
 
 With the first sound allowed and 10 ms mute precision, checking every 20 ms reached **156, 602 and 700** of 938 targets at 100, 250 and 500 ms of playback delay. The previous leaders reached 102, 597 and 741. Both false-alert counts fell on the original clips. Only the 100 ms gain also held within both limits on the uninterrupted subset. That leaves 782 failures at 100 ms. Keep the current player defaults.
 
-On your phone, open the [Cutline dashboard](docs/LOCAL_DEMOS.md#dashboard) with Tailscale. Pick a delay and tap a group below the dots to highlight gains or losses. **Settings** changes the comparison, alert limits and cut precision.
+The research dashboard requires private files on the Mac. Follow the [dashboard setup](docs/LOCAL_DEMOS.md#dashboard), then open the address it prints on your phone over Tailscale. Pick a delay and tap a group below the dots to highlight gains or losses. **Settings** changes the comparison, alert limits and cut precision.
 
-- [Playback](docs/LOCAL_DEMOS.md#dashboard) shows the continuous recording and shifted clips.
-- [Training](docs/LOCAL_DEMOS.md#dashboard) compares the four smaller Nemotrons at three delays and three alert settings. The [private mix](docs/LOCAL_DEMOS.md#depth-comparison) switches models at the same time in the recording. It contains explicit language. [Restart listening](scripts/depth_listen.command) or open `artifacts/detection/depth/listen.html` on the research Mac. The dashboard also retains all five Earlybird runs and the earlier 24-layer training charts.
-- [Archive](docs/LOCAL_DEMOS.md#dashboard) compares nine detector settings at the original 20 ms cut precision. Switch between on-time mutes, full mutes and fully audible words. The six earlier studies appear below the chart.
-- [Ideas](docs/LOCAL_DEMOS.md#dashboard) lists proposed experiments in priority order. Open an entry for the test and decision rule.
+- **Playback** shows the continuous recording and shifted clips.
+- **Training** compares the four smaller Nemotrons at three delays and three alert settings. The [private mix](docs/LOCAL_DEMOS.md#depth-comparison) switches models at the same time in the recording. It contains explicit language. [Restart listening](scripts/depth_listen.command) or open `artifacts/detection/depth/listen.html` on the research Mac. The dashboard also retains all five Earlybird runs and the earlier 24-layer training charts.
+- **Archive** compares nine detector settings at the original 20 ms cut precision. Switch between on-time mutes, full mutes and fully audible words. The six earlier studies appear below the chart.
+- **Ideas** lists proposed experiments in priority order. Open an entry for the test and decision rule.
 - The local snapshot is at `artifacts/detection/cadence20/dashboard.html` on the research Mac. [Restart the dashboard](scripts/monitor_podcast.command) to make the latest version available on your phone.
 
-Tap **Listen** for a [private comparison](docs/LOCAL_DEMOS.md#cadence) at the selected delay, precision and alert setting. The audio reference is always the prior leader. The 51-second player and eight blind A/B excerpts contain explicit speech. The Mac [launcher](scripts/cadence20.command) restarts the private page. An [audio-free comparison](output/cutline-huggingface/space/index.html) is available separately.
+Tap **Listen** for a [private comparison](docs/LOCAL_DEMOS.md#cadence) at the selected delay, precision and alert setting. The audio reference is always the prior leader. The 51-second player and eight blind A/B excerpts contain explicit speech. The Mac [launcher](scripts/cadence20.command) restarts the private page. The [public comparison](https://huggingface.co/spaces/kamikaz1k/cutline) works without audio or a local server.
 
 **[Fine-tuning Nemotron on Modal](docs/NEMOTRON_FINETUNE.md)** · [Phone comparison](docs/LOCAL_DEMOS.md#tuned-nemotron) · [Dashboard](docs/LOCAL_DEMOS.md#dashboard) · [Tables](docs/NEMOTRON_FINETUNE_TABLES.md) · [Replay a WAV](docs/NEMOTRON_FINETUNE_REPLAY.md)
 
@@ -72,7 +72,7 @@ The Earlybird experiment runs independently of the iPhone app. In the local podc
 
 See the [iPhone model guide](podcasts/Tuned.md) for the listening tradeoffs and the [research dashboard](docs/LOCAL_DEMOS.md#dashboard) for earlier tests.
 
-**[Listen on your phone](docs/LOCAL_DEMOS.md#listening-room)** · [Restart and listening guide](listening/README.md) · [Full results dashboard](docs/LOCAL_DEMOS.md#dashboard)
+**[Private listening setup](docs/LOCAL_DEMOS.md#listening-room)** · [Restart and listening guide](listening/README.md) · [Full results dashboard](docs/LOCAL_DEMOS.md#dashboard)
 
 Connect Tailscale and try Podcast 01 in Safari. Tap A for a 250 ms buffer, B for 500 ms and Original for the unedited speech. Use **A/B presets → First sound vs whole word** to hear the distinction independently of detector timing. The player simulates playback decisions made on the Mac. It contains explicit speech.
 
@@ -84,7 +84,7 @@ On 10,610 podcast clips, a 4-bit Nemotron streaming encoder and a small classifi
 
 The 500 ms figure is an alert deadline from word onset and, in the edit simulation, an actual playback buffer. Past context is separate. On the same 4-bit alerts, 11 arrived by 250 ms and the shorter playback queue could cover 10 words fully. When the first sound may pass and everything after it must be hidden, the [estimated count](docs/DETECTION_FIRST_SOUND.md) rises to **387/938 at 250 ms**. Results depend strongly on automatic phoneme times. In the newly passing single-target clips with one beep, an offline recognizer still identified 6 of 173 previously recognized /f/ words and 51 of 155 other words. Human listening remains untested. A player with decoded recordings can work ahead. Live speech cannot supply those future samples.
 
-[Try a recording](docs/DETECTION.md) · [Live monitor over Tailscale](docs/LOCAL_DEMOS.md#dashboard) · [Saved results](docs/DETECTION_RESULTS.md) · [Protocol](docs/DETECTION_PROTOCOL.md) · [Local detector setup](docs/DETECTION.md#environments-and-local-copies)
+[Try a recording](docs/DETECTION.md) · [Tailscale monitor setup](docs/LOCAL_DEMOS.md#dashboard) · [Saved results](docs/DETECTION_RESULTS.md) · [Protocol](docs/DETECTION_PROTOCOL.md) · [Local detector setup](docs/DETECTION.md#environments-and-local-copies)
 
 These commands use the research environment and a local audio fixture. Supply a WAV you have permission to use if the fixture is absent.
 

@@ -8,7 +8,7 @@ The current experiment covers spoken English and the six words in [the original 
 
 ## Listen and test
 
-The [results and limitations](MATCHBOX_RESULTS.md) describe the specific bundled checkpoint. Compare the [original](../apple/Assets/Example.wav) with the [native filtered example](../artifacts/matchbox/Filtered.wav). This listening clip combines eight prompts from two synthetic speech generators, recorded before choosing the deployment settings. It is separate from the real-speech evidence.
+The [results and limitations](MATCHBOX_RESULTS.md) describe the specific bundled checkpoint. The research Mac stores the original at `apple/Assets/Example.wav` and the filtered example at `artifacts/matchbox/Filtered.wav`. These files stay local. This listening clip combines eight prompts from two synthetic speech generators, recorded before choosing the deployment settings. It is separate from the real-speech evidence.
 
 1. Open [Cutline.xcodeproj](../apple/Cutline.xcodeproj) in Xcode. The Core ML package, signal-processing constants, and example are already in the project. No Python environment or training data is required to use the player.
 2. Choose the Cutline scheme. Use a simulator for the UI. For the iPhone 17 Pro choose a signing team and a unique bundle identifier if Xcode requests one, then run a Release build on the phone.

@@ -17,10 +17,10 @@ Open `index.html` offline or use the Space. Choose **100 ms**, **Primary** and *
 
 ## Files
 
-- [aggregate.csv](aggregate.csv) contains 66 rows from the locked clip comparison.
-- [checks.csv](checks.csv) contains 166 aggregate rows for the uninterrupted replay and the four recording offsets.
+- [aggregate.csv](../../output/cutline-huggingface/space/aggregate.csv) contains 66 rows from the locked clip comparison.
+- [checks.csv](../../output/cutline-huggingface/space/checks.csv) contains 166 aggregate rows for the uninterrupted replay and the four recording offsets.
 - [metric.py](metric.py) scores a list of timestamped words and alert decisions with Python 3.10 or later. It uses only the standard library.
-- [Methods and data dictionary](METHODS.md) describes labels, controls, timing assumptions, limits and the difference between a matched alert and a successful edit.
+- [Methods and data dictionary](../../output/cutline-huggingface/space/METHODS.md) describes labels, controls, timing assumptions, limits and the difference between a matched alert and a successful edit.
 
 These files contain aggregate results, a worked numerical example and scoring code. Audio, individual annotations, model tensors and training inputs are excluded. This is a research comparison of a limited English vocabulary. It cannot certify that a recording is free of profanity.
 

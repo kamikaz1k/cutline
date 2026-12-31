@@ -51,7 +51,7 @@ The player uses the same 20 ms playback blocks, 20 ms scheduling margin, 500 ms 
 
 ## Starting and stopping the Mac services
 
-- The [Earlybird comparison](../docs/LOCAL_DEMOS.md#earlybird) is a separate 51-second mix of 12 clips. It includes explicit speech. Switch methods without moving playback, or loop a single clip. It needs no uploads or inference. Open [earlybird_compare.command](../scripts/earlybird_compare.command) on the Mac to restart it over Tailscale. The [local HTML](../artifacts/detection/earlybird-pilot/listen/index.html) works offline.
+- The [Earlybird comparison](../docs/LOCAL_DEMOS.md#earlybird) is a separate 51-second mix of 12 clips. It includes explicit speech. Switch methods without moving playback, or loop a single clip. It needs no uploads or inference. Open [earlybird_compare.command](../scripts/earlybird_compare.command) on the Mac to restart it over Tailscale. The [replay instructions](../docs/EARLYBIRD_LOCAL_REPLAY.md#compare-on-test-speech) explain how to build `artifacts/detection/earlybird-pilot/listen/index.html` for offline listening. The page contains private audio.
 - Open [listen.command](../scripts/listen.command) in Terminal to start the player. It prints the current URL. Keep its window open. Press Control-C in that window to stop it.
 - The separate read-only study dashboard can be restarted with [monitor_podcast.command](../scripts/monitor_podcast.command). Its bookmarked address uses port 8767. The listening app uses 8768.
 - The demo binds only to the Mac’s Tailscale IPv4 address. It accepts the Mac and same-owner iOS addresses reported by Tailscale at startup. Restart it after adding a new phone. No router settings, login items or sharing rules are required.

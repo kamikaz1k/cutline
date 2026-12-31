@@ -44,6 +44,10 @@ GENERATED = {
         "README.md", "METHODS.md", "index.html", "metric.py", "aggregate.csv", "checks.csv"
     )),
 }
+# This report is linked by an immutable, checksummed experiment protocol.
+# Only the reviewed aggregate counts and plan checksum may be shared.
+SPLIT_SUMMARY = "artifacts/matchbox/naturalvoices/overlap.json"
+SPLIT_SUMMARY_SHA256 = "7bb2db0da6feb47f306753c80dcdcb3cd98f2540f0a97964a07b2b1f9a09273b"
 ICONS = {
     "apple/Assets.xcassets/AppIcon.appiconset/Cutline.png",
     "podcasts/App/Assets.xcassets/AppIcon.appiconset/Cutline.png",
@@ -52,8 +56,13 @@ ICONS = {
 
 def issues(name: str, contents: bytes) -> list[str]:
     result = []
+    reviewed_summary = (
+        name == SPLIT_SUMMARY
+        and hashlib.sha256(contents).hexdigest() == SPLIT_SUMMARY_SHA256
+    )
     if RESTRICTED.search(name) or (
-        name.startswith(("artifacts/", "models/", "output/")) and name not in GENERATED
+        name.startswith(("artifacts/", "models/", "output/"))
+        and name not in GENERATED and not reviewed_summary
     ):
         result.append("private or unreviewed generated file")
     if re.search(r"(?:^|/)(?:Comparison[^/]*|TunedReplay|PodcastMix\.labels|Example)\.json$", name):

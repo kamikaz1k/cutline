@@ -1,6 +1,10 @@
 # Cutline · what the first local build can do
 
-**Research build, December 26, 2026 on a Mac with M1 Max and 32 GB memory.** [Run the player or replay a file](MATCHBOX.md) · [View the simulator screen](../artifacts/matchbox/studio-preview.png) · [Listen to the original](../apple/Assets/Example.wav) · [Listen to the filtered version](../artifacts/matchbox/Filtered.wav)
+**Research build, December 26, 2026 on a Mac with M1 Max and 32 GB memory.** [Run the player or replay a file](MATCHBOX.md) · [Locate the original and filtered examples](MATCHBOX.md#listen-and-test)
+
+Numbered notes give [local file paths](LOCAL_DEMOS.md#research-files) for the original research Mac.
+
+The simulator screen capture is local to the research Mac at `artifacts/matchbox/studio-preview.png`.
 
 **Both versions contain explicit speech.** At the default half-second delay the filter fully covered only 15 of 172 labeled words in five held-out interviews. It made eight cuts in interview segments labeled clean. Faster hardware would leave most misses untouched. The model usually failed to recognize the word at all.
 
@@ -19,9 +23,9 @@ The first table uses the fixed PyTorch checkpoint and its preview preset. “Det
 | CORAAL, Washington DC interviews | 172 | 22 | 0 | 15 (8.7%) | 18 |
 | DataHive, 34 complete conversations | 16 | 0 | 0 | 0 | 0 |
 
-The final Swift / Core ML replay at 500 ms produced the same detection, full-coverage and clean-cut counts as PyTorch on the first five rows. This comparison includes all 1,868 clips in those sets. [Native replay totals](../artifacts/matchbox/native/all-sets.json) and [Python results for all delays and both presets](../artifacts/matchbox/frozen/results.json) include denominators. The original model, threshold and hit count stayed fixed during the conversion check.
+The final Swift / Core ML replay at 500 ms produced the same detection, full-coverage and clean-cut counts as PyTorch on the first five rows. This comparison includes all 1,868 clips in those sets. Native replay totals[^file-1] and Python results for all delays and both presets[^file-2] include denominators. The original model, threshold and hit count stayed fixed during the conversion check.
 
-**Uninterrupted calls.** A second test sent 4.77 hours of calls through the Swift PCM pipe in 20 ms blocks, with one model session per call. It ran faster than real time. The [comparison of actual waveforms](../artifacts/matchbox/native/live-calls.json) accounted for all 274,851,505 samples. The filter changed 3.10 seconds across seven intervals. None overlapped the 7.198 seconds labeled as targets. The 16 labels agree with the supplier’s transcripts and are within the corresponding turns. Label quality still needs listener review.
+**Uninterrupted calls.** A second test sent 4.77 hours of calls through the Swift PCM pipe in 20 ms blocks, with one model session per call. It ran faster than real time. The comparison of actual waveforms[^file-3] accounted for all 274,851,505 samples. The filter changed 3.10 seconds across seven intervals. None overlapped the 7.198 seconds labeled as targets. The 16 labels agree with the supplier’s transcripts and are within the corresponding turns. Label quality still needs listener review.
 
 **Why more delay helps only sometimes.** Of the 22 matched DC words, 7 were recognized too late to replace the beginning at 500 ms. The median budget needed for the matched words was 471 ms and the 95th percentile was 549 ms, including the 10 ms compute reserve. Extending playback to 750 ms recovered three full words. The other 150 targets were never matched. Across all 172 targets, 40.9 of 47.8 labeled seconds remained audible at 500 ms. The masks also removed 10.2 seconds outside labeled intervals, including lead-in, tail and false alarms.
 
@@ -55,7 +59,7 @@ The stricter preset covered **1 of 172** DC words and **21 of 137** read words. 
 
 The paced measurement includes interprocess transport. With Python scheduling included, 28 completions arrived more than one period past their scheduled start. All expected samples were returned, including the 8,000-sample tail. Startup plus unpaced priming took about 299 ms. These are separate from the algorithmic 500 ms queue. A real audio route requires an output queue, stall testing, energy measurements and synchronized video. Never run the detector directly in the audio callback.
 
-[Core ML plan](../artifacts/matchbox/native/ane-plan.json) · [Mac CPU run](../artifacts/matchbox/native/cpu.json) · [Mac Neural Engine allowed](../artifacts/matchbox/native/ane.json) · [Paced stream](../artifacts/matchbox/native/paced.json) · [Waveform checks](../artifacts/matchbox/native/verification.json)
+Core ML plan[^file-4] · Mac CPU run[^file-5] · Mac Neural Engine allowed[^file-6] · Paced stream[^file-7] · Waveform checks[^file-8]
 
 ### A conversion issue worth keeping in the regression suite
 
@@ -78,7 +82,7 @@ Development scoring used an equal grid of 40 threshold and hit-count pairs per m
 
 After examining development scores, I treated differences within one read-speech item (0.25 / 24) as a tie and preferred the candidate covering more spontaneous interview words. That choice favored 24 interview words over 5. The shorter-lookahead candidate covered 0 of 152 DC targets and 2 of 24 read targets at 250 ms under its selected settings. The bundled model uses 24 right-context frames, with its first output at 280 ms. Both presets need 8 consecutive frames. Thresholds are 0.995 and 0.999, with 170 ms before and 160 ms after the active region and a 10 ms scheduling reserve.
 
-[Selection evidence](../artifacts/matchbox/validation/selection.json) · [Training log](../models/matchbox/phonetic.json) · [Packaged checkpoint](../models/matchbox/detector.pt) · [Apple model](../apple/Assets/Redactor.mlpackage)
+Selection evidence[^file-9] · Training log[^file-10] · Packaged checkpoint[^file-11] · Apple model[^file-12]
 
 ### Follow-up with confusing clean speech
 
@@ -86,7 +90,7 @@ After freezing the player, I trained another copy of Matchbox on 1,458 extra 2.4
 
 At the six-cut development ceiling the new model scored 0.372. It fully covered 134 synthetic, 12 read and 26 interview targets at 5.74 clean cuts per hour. At a ceiling matching the original 4.30 cuts per hour, its best eligible setting covered 121 synthetic, 11 read and 21 interview targets at 3.44 cuts per hour. The original covered 24 interview targets. The new weights remain a separate experiment. The test interviews and calls were not reused to choose a new threshold or replace the player.
 
-[Training-only clip counts](../artifacts/matchbox/mined/counts.json) · [Follow-up training](../models/matchbox/mined.json) · [Development grid](../artifacts/matchbox/validation/mined-x6/grid.json)
+Training-only clip counts[^file-13] · Follow-up training[^file-14] · Development grid[^file-15]
 
 ## How much to trust these numbers
 
@@ -102,3 +106,19 @@ At the six-cut development ceiling the new model scored 0.372. It fully covered 
 Prioritize speaker-diverse, permissioned conversations with independently checked start and end times. Include nearby clean sounds and clips where speakers run words together. Hold out complete speakers and recording sessions. Measure every version at the same clean-cut budget before paying for more synthesis or GPUs. Use the [local import and evaluation instructions](MATCHBOX.md#reviewed-speech) to add this evidence.
 
 This is a **local, noncommercial research checkpoint**. The [CORAAL license](https://oraal.github.io/coraal) is CC BY-NC-SA 4.0. Review the rights to all data, particularly third-party crops, before any distribution or commercial work. See the [source inventory](MATCHBOX.md#sources-and-usage-boundaries).
+
+[^file-1]: Research Mac · `artifacts/matchbox/native/all-sets.json`
+[^file-2]: Research Mac · `artifacts/matchbox/frozen/results.json`
+[^file-3]: Research Mac · `artifacts/matchbox/native/live-calls.json`
+[^file-4]: Research Mac · `artifacts/matchbox/native/ane-plan.json`
+[^file-5]: Research Mac · `artifacts/matchbox/native/cpu.json`
+[^file-6]: Research Mac · `artifacts/matchbox/native/ane.json`
+[^file-7]: Research Mac · `artifacts/matchbox/native/paced.json`
+[^file-8]: Research Mac · `artifacts/matchbox/native/verification.json`
+[^file-9]: Research Mac · `artifacts/matchbox/validation/selection.json`
+[^file-10]: Research Mac · `models/matchbox/phonetic.json`
+[^file-11]: Research Mac · `models/matchbox/detector.pt`
+[^file-12]: Research Mac · `apple/Assets/Redactor.mlpackage`
+[^file-13]: Research Mac · `artifacts/matchbox/mined/counts.json`
+[^file-14]: Research Mac · `models/matchbox/mined.json`
+[^file-15]: Research Mac · `artifacts/matchbox/validation/mined-x6/grid.json`
