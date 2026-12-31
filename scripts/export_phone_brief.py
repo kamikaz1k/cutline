@@ -158,7 +158,7 @@ def render(data):
     )
     text(1008, 1376, "READ REPORT", 17, green, True, "end")
     page.linkURL(
-        "https://github.com/kamikaz1k/cutline/blob/main/docs/PHONE_VALIDATION.md",
+        "https://github.com/kamikaz1k/cutline/blob/master/docs/PHONE_VALIDATION.md",
         (831, height - 1388, 1008, height - 1355),
         relative=1,
         thickness=0,
