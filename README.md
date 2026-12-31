@@ -1,36 +1,54 @@
-# Cutline · real-time word detection
+# Cutline · On-device podcast filtering
 
-Cutline tests how much audio a speech detector needs before it can mute a word during podcast playback. The experiments compare timely edits with unnecessary interruptions at 100, 250 and 500 ms of added delay. The vocabulary is limited and the examples include explicit language.
+Cutline Pods bleeps or mutes selected English words as you listen to a podcast on iPhone. **Start with Telegram TinyASR, 3 seconds of lookahead and Bleep.** The phone reads ahead in the recording, estimates where each word starts and ends and edits the original audio locally. The three seconds describe episode audio the player can inspect. You can start listening while it works.
 
-**Try the comparison** · [Hugging Face Space](https://huggingface.co/spaces/kamikaz1k/cutline) · [Read the study](docs/CUTLINE_STORY.md) · [Scoring method](output/cutline-huggingface/space/METHODS.md)
+**[Build the app](podcasts/README.md#build-and-install)** · [Compare the results](https://huggingface.co/spaces/kamikaz1k/cutline) · [Listening guide PDF](output/pdf/cutline-listening-choices.pdf) · [How we got here](docs/CUTLINE_STORY.md)
 
-To explore the first timing study offline, open [index.html](output/cutline-huggingface/space/index.html) from a checkout. Run `python3 output/cutline-huggingface/space/metric.py` for a worked example. Both use aggregate results and need no recordings or model downloads.
+## Why TinyASR
+
+We played the same 19-minute mix of podcast excerpts through three settings on a Mac. A word counts if the player covers everything after its first sound. A clean clip counts even when a cut just grazes it.
+
+| Detector | Words covered out of 116 | Clean clips touched out of 120 | Audio removed from clean clips |
+| --- | ---: | ---: | ---: |
+| **TinyASR · 3 s** | **105** | **4** | **0.50 s** |
+| Nemotron · 500 ms | 89 | 9 | 3.42 s |
+| Nemotron · 3 s | 108 | 37 | 42.96 s |
+
+TinyASR covered **16 more words** than our previous 500 ms default and touched **five fewer clean clips**. At the same three-second preview, Nemotron covered three more words than TinyASR, but its longer cuts removed over four extra minutes of audio. TinyASR covered 102 of 116 words completely.
+
+On an **iPhone 17 Pro**, TinyASR covered all eight words and left all four clean excerpts intact in a separate 51-second sample. Both tests reused recordings from development. The vocabulary is limited. Words can slip through, and the filter can remove clean speech.
+
+[Playback results and limits](docs/PODCAST_PLAYBACK.md) · [Aggregate CSV](docs/podcast-playback.csv) · [On-device checks](podcasts/README.md#build-12-with-tinyasr)
+
+## Cutline Pods for iPhone
+
+Use an Apple silicon Mac with Xcode 26, Git, curl, Python 3.9 or later and stable Rust managed by [rustup](https://rustup.rs/). From the project root, run the following.
+
+```sh
+rustup target add aarch64-apple-ios --toolchain stable
+podcasts/Scripts/prepare-pods.sh
+open podcasts/CutlinePods.xcodeproj
+```
+
+The helper downloads the [Telegram pack and Silero VAD](https://huggingface.co/TelegramMessenger/TinyASR) (40.46 MB unpacked), builds the [native decoder](https://github.com/dkaraush/tinyasr), verifies the two [Cutline Nemotron exports](https://huggingface.co/kamikaz1k/cutline-pods) (1.58 GB) and prepares the Spotify SDK. No Hugging Face login is needed. Git contains the source and checksums. The built app bundles the models.
+
+Follow [the signing steps](podcasts/README.md#run-on-an-iphone) to install it. On an existing installation, open **Settings → Advanced** and select **TinyASR · 3 s**. A [build without TinyASR](podcasts/README.md#prepare-a-mac) starts with **Nemotron · 500 ms**. **Tuned 20 ms** starts at 250 ms. Try the [optional podcast sample](podcasts/README.md#try-the-podcast-sample) in Advanced. The filter works on direct RSS audio. YouTube and Spotify play unfiltered.
+
+## Results
+
+**Podcasts and live audio have different deadlines.** For prerecorded episodes, use the [player comparison](docs/PODCAST_PLAYBACK.md). For live audio, TinyASR exceeded the false-alert limits at 100, 250 and 500 ms. In the [original 938-word timing study](docs/CADENCE20.md), Tuned 20 ms led at 100 and 250 ms, and staged Nemotron led at 500 ms. These are simulations with processing deadlines and a word-class check.
+
+[TinyASR research results](docs/TINYASR.md) · [Protocol](docs/TINYASR_PROTOCOL.md) · [Aggregate trials](docs/tinyasr-comparison.csv)
+
+Open [the interactive comparison](output/cutline-huggingface/space/index.html) offline or use the [Hugging Face Space](https://huggingface.co/spaces/kamikaz1k/cutline). The [methods](output/cutline-huggingface/space/METHODS.md) explain both tests. Run `python3 output/cutline-huggingface/space/metric.py` for a worked live example.
 
 **Research files.** You can browse the [model inventory](backups/model.json) and [historical prediction inventory](backups/dataset.json) without signing in. Restoring the files requires access to the private archives. The [local demo guide](docs/LOCAL_DEMOS.md) explains which players and dashboards need recordings from the research Mac.
 
 [Restore private research files](backups/README.md#restore-from-hugging-face) · [Check for private data before sharing](backups/README.md#before-sharing)
 
-## Cutline Pods for iPhone
-
-**[Build and install](podcasts/README.md#build-and-install)** · [Public iPhone models](https://huggingface.co/kamikaz1k/cutline-pods) · [Detector guide](podcasts/Tuned.md)
-
-Cutline Pods filters full RSS episodes on the phone. Fresh installations use **Nemotron · 500 ms · Bleep**. Open **Settings → Advanced** to change detectors or lookahead. **Tuned 20 ms** starts at 250 ms. Apple Speech can take over in the background on supported devices. YouTube and Spotify use their own unfiltered players.
-
-On a Mac with Xcode 26 and Python 3.9 or later, run these commands from the repository root.
-
-```sh
-podcasts/Scripts/prepare-models.sh --restore
-podcasts/Scripts/prepare-sdk.sh
-open podcasts/CutlinePods.xcodeproj
-```
-
-The model helper downloads about 1.58 GB without a Hugging Face login. It checks both exports before installation. The iPhone app bundles them. Follow [the signing steps](podcasts/README.md#run-on-an-iphone) to use your own Apple development team. The [51-second podcast sample](podcasts/README.md#try-the-podcast-sample) remains in Advanced in builds with the optional recording. No research archive is needed to play episodes.
-
-## Results
-
 **[Phone choices](docs/PHONE_VALIDATION.md)** · [Listening tradeoffs](docs/PHONE_VALIDATION.md#catch-more-words-or-have-fewer-interruptions) · [One-page PDF](output/pdf/cutline-listening-choices.pdf) · [Compare on your phone](podcasts/README.md#choosing-a-setting) · [Blind listening setup](docs/PHONE_REPLAY.md#listen-without-model-names) · [Replay the validation](docs/PHONE_REPLAY.md) · [Earlybird distillation](docs/EARLYBIRD_DISTILL.md) · [Protocol](docs/EARLYBIRD_DISTILL_PROTOCOL.md)
 
-For prerecorded podcasts, start with **Nemotron at 500 ms** for coverage and speed. Try **Tuned 20 ms at 500 ms** if extra mutes are distracting, or **Tuned 20 ms at 250 ms** for a shorter preview. Under [podcast playback rules](docs/PHONE_VALIDATION.md#the-phone-and-the-research-clocks), Original and Tuned muted 755 and 702 of 938 marked words in time at 500 ms, allowing the opening sound. On 8.92 hours of separate conversation they made 54 and 30 distinct cuts entirely outside the marked words. Some labels may be missing. Both detectors are in build 6. The “Safe” and “Accurate” buttons are proposals.
+The earlier phone study compares Nemotron and compact detectors on shorter previews. Its proposed listening modes and the live timing results below belong to those experiments.
 
 **[How much of Nemotron can we keep?](docs/DEPTH_RESULTS.md)** We distilled both teachers into 16, 12, 8 and 6 speech layers on Modal. The smallest export reached 98.4 MB. At 500 ms it caught 531 words in time within both alert limits, against 741 for Original. Neither 4-bit nor FP16 students retained 95% of the leading count while keeping both alert limits. [All tables](docs/DEPTH_TABLES.md) · [4-bit CSV](artifacts/detection/depth/w4/comparison.csv) · [FP16 CSV](artifacts/detection/depth/w16/comparison.csv) · [See the chart](docs/depth-comparison.svg) · [Compare the four sizes](docs/DEPTH_TABLES.md#primary-4-bit-results) · [Listening setup](docs/DEPTH_REPLAY.md#hear-the-differences) · [Replay without training](docs/DEPTH_REPLAY.md)
 
@@ -40,11 +58,11 @@ For prerecorded podcasts, start with **Nemotron at 500 ms** for coverage and spe
 
 ## Earlier experiments
 
-The entries below preserve the clocks, comparisons and recommendations from each run. Use [Phone choices](docs/PHONE_VALIDATION.md) for the current recommendations.
+The entries below preserve the clocks, comparisons and recommendations from each run. Use [the podcast comparison](docs/PODCAST_PLAYBACK.md) for the current recommendations.
 
 **[Can we catch a word in time?](docs/CUTLINE_STORY.md)** · [20 ms experiment](docs/CADENCE20.md) · [Interactive results](https://huggingface.co/spaces/kamikaz1k/cutline) · [Private listening setup](docs/LOCAL_DEMOS.md#cadence) · [Tables](docs/CADENCE20_TABLES.md) · [Repeat the test](docs/CADENCE20_REPLAY.md) · [Release notes](docs/HUGGING_FACE.md)
 
-With the first sound allowed and 10 ms mute precision, checking every 20 ms reached **156, 602 and 700** of 938 targets at 100, 250 and 500 ms of playback delay. The previous leaders reached 102, 597 and 741. Both false-alert counts fell on the original clips. Only the 100 ms gain also held within both limits on the uninterrupted subset. That leaves 782 failures at 100 ms. Keep the current player defaults.
+With the first sound allowed and 10 ms mute precision, checking every 20 ms reached **156, 602 and 700** of 938 targets at 100, 250 and 500 ms of playback delay. The previous leaders reached 102, 597 and 741. Both false-alert counts fell on the original clips. Only the 100 ms gain also held within both limits on the uninterrupted subset. That leaves 782 failures at 100 ms. These results apply to the short-delay experiment.
 
 The research dashboard requires private files on the Mac. Follow the [dashboard setup](docs/LOCAL_DEMOS.md#dashboard), then open the address it prints on your phone over Tailscale. Pick a delay and tap a group below the dots to highlight gains or losses. **Settings** changes the comparison, alert limits and cut precision.
 

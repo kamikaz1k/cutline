@@ -36,7 +36,10 @@ enum Theme {
 
 actor Covers {
     static let shared = Covers()
-    private let memory = NSCache<NSURL,UIImage>()
+    // NSCache supports concurrent reads while the actor fills it.
+    private final class Memory: NSCache<NSURL,UIImage>, @unchecked Sendable {}
+    private nonisolated let memory = Memory()
+    nonisolated func cached(_ url:URL) -> UIImage? { memory.object(forKey:url as NSURL) }
     private var requests = [URL:Task<UIImage?,Never>]()
     init() { memory.totalCostLimit = 24 * 1024 * 1024 }
 
@@ -53,7 +56,7 @@ actor Covers {
     }
 
     func image(_ url: URL) async -> UIImage? {
-        if let known = memory.object(forKey:url as NSURL) { return known }
+        if let known = cached(url) { return known }
         if let request = requests[url] { return await request.value }
         let request = Task<UIImage?,Never> {
             guard let data = await artwork(url),
@@ -79,12 +82,19 @@ struct Cover: View {
     var size: CGFloat
     var radius: CGFloat = 14
     var wide: Bool = false
-    @State private var picture: UIImage?
+    var fallbackURL: URL? = nil
+    @State private var loaded: (url:URL, image:UIImage)?
+
+    private func picture(for address:URL?) -> UIImage? {
+        guard let address else { return nil }
+        if let loaded, loaded.url == address { return loaded.image }
+        return Covers.shared.cached(address)
+    }
 
     var body: some View {
         ZStack {
             SleevePlaceholder(title:title,size:size)
-            if let picture {
+            if let picture = picture(for:url) ?? picture(for:fallbackURL) {
                 Image(uiImage:picture).resizable().scaledToFill()
             }
         }
@@ -93,9 +103,12 @@ struct Cover: View {
         .overlay(RoundedRectangle(cornerRadius:radius).strokeBorder(.black.opacity(0.05),lineWidth:0.7))
         .accessibilityHidden(true)
         .task(id:url) {
-            picture = nil
-            guard let url, let image = await Covers.shared.image(url), !Task.isCancelled else { return }
-            picture = image
+            guard let url, loaded?.url != url else { return }
+            if let cached = Covers.shared.cached(url) {
+                loaded = (url,cached)
+            } else if let image = await Covers.shared.image(url), !Task.isCancelled {
+                loaded = (url,image)
+            }
         }
     }
 }

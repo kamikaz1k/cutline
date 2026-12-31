@@ -96,6 +96,12 @@ struct CutlinePods: App {
                     } else if let i = args.firstIndex(of:"-checkFullPlayer"), i+1 < args.count,
                               let id = UUID(uuidString:args[i+1]) {
                         await EpisodePhoneCheck.run(id)
+                    } else if let i = args.firstIndex(of:"-checkPodcastPlayer"), i+1 < args.count,
+                              let id = UUID(uuidString:args[i+1]) {
+                        await EpisodePhoneCheck.run(id,listener:audio)
+                    } else if let i = args.firstIndex(of:"-readPodcastDefault"), i+1 < args.count,
+                              let id = UUID(uuidString:args[i+1]) {
+                        EpisodePhoneCheck.settings(id,listener:audio)
                     } else { await ListeningCheck.runIfRequested() }
                 }
                 .onOpenURL { url in

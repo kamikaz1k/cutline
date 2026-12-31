@@ -3,6 +3,7 @@ import Foundation
 import Speech
 
 enum FilterEngine: String, Sendable {
+    case tiny = "TinyASR"
     case nemotron = "Nemotron"
     case rapid = "Tuned 20 ms"
     case speech = "Apple Speech"

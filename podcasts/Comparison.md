@@ -1,5 +1,7 @@
 # Nemotron and Apple Speech on the same podcast audio
 
+This page records the earlier two-engine study. For the current **TinyASR · 3 s** recommendation, see [podcast playback](../docs/PODCAST_PLAYBACK.md) and the [detector guide](Tuned.md).
+
 **Nemotron reacted earlier on the simulated live stream.** That test measures how quickly a complete detector can act on arriving audio. For a prerecorded episode, the player can finish analyzing short windows before playback. The live results below do not rank the two podcast playback paths.
 
 **Build 6** adds [Tuned 20 ms](Tuned.md) at 100, 250 and 500 ms in Mac replay. Tap it to compare with the original Nemotron, then tap Apple Speech to return to the pair described here. The results below refer to the original pair. For live tuned inference, use the full player.

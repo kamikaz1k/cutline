@@ -2,6 +2,8 @@
 
 The [public model repository](https://huggingface.co/kamikaz1k/cutline-pods) is a small, independent distribution for the iPhone app. Keep the [research archives](../../backups/README.md) private. Never copy a research repository's history into the public repository.
 
+**Build 12** uses [Telegram TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) and Silero VAD by default for podcasts. They are fetched from the upstream repository by [the setup script](../Scripts/prepare-pods.sh). This release procedure covers only the two Cutline Nemotron exports. Updating this card does not require republishing the weights or changing the pinned download revision.
+
 ## Review the candidate
 
 1. Record the upstream model revision, modification history, training data sources, license and redistribution terms. Confirm the required notices travel with both the release and the app. Review the [release notes](../../docs/HUGGING_FACE.md).

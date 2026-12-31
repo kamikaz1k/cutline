@@ -2,6 +2,8 @@
 
 [Results](PHONE_VALIDATION.md) · [Locked comparison](EARLYBIRD_DISTILL_PROTOCOL.md) · [Training setup and prior device work](CADENCE20_REPLAY.md) · [App checks](../podcasts/Tuned.md)
 
+For the current TinyASR release, use the [Build 12 checks](../podcasts/README.md#build-12-with-tinyasr) and [playback comparison](PODCAST_PLAYBACK.md). The instructions below reproduce the earlier short-preview study.
+
 Run from the project directory on this Mac using zsh. All paths here are local. The report and grading tools need no network access. The display can be refreshed without a training account, a phone or the GPU. Leave the original files and receipts in place.
 
 ## Rebuild the dashboard from saved decisions

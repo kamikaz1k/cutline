@@ -36,8 +36,15 @@ import XCTest
         tap("advanced-settings")
     }
 
-    private func openPlayerControls() {
+    private func openPlayerControls(checkStability:Bool = false) {
         tap("More options")
+        if checkStability {
+            // Leave the menu open across multiple filtered playback updates.
+            let action = app.buttons["Advanced controls"].firstMatch
+            XCTAssertTrue(action.waitForExistence(timeout:5))
+            XCTAssertFalse(action.waitForNonExistence(timeout:2))
+            XCTAssertTrue(action.isHittable)
+        }
         tap("Advanced controls")
         XCTAssertTrue(app.staticTexts["episode-active"].waitForExistence(timeout:10))
     }
@@ -183,7 +190,7 @@ import XCTest
         settingsAdvanced()
         tap("real-mix")
         waitForStatus("Now playing")
-        openPlayerControls()
+        openPlayerControls(checkStability:true)
         waitForStatus("queued")
         XCTAssertEqual(app.buttons["transport"].label,"Pause")
         XCTAssertFalse(app.staticTexts["playback-error"].exists)

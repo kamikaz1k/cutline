@@ -58,11 +58,13 @@ class Handler(BaseHTTPRequestHandler):
 with tempfile.TemporaryDirectory() as tmp:
     playback = "--playback" in sys.argv
     paired = "--paired" in sys.argv
-    player = "--player" in sys.argv
+    tiny = "--tinyasr" in sys.argv
+    player = "--player" in sys.argv or tiny
     binary = root / "artifacts/podcasts/checks/analysis/EpisodeCheck" if playback else Path(tmp) / "StreamCheck"
     if player:
         assert not playback and not paired
-        binary = root / "artifacts/podcasts/paired/FullPlayerCheck"
+        binary = root / ("artifacts/podcasts/tinyasr/macosx/FullPlayerCheck" if tiny
+                         else "artifacts/podcasts/paired/FullPlayerCheck")
     elif paired:
         assert not playback
         binary = root / "artifacts/podcasts/paired/PairedEpisodeCheck"
@@ -97,6 +99,8 @@ with tempfile.TemporaryDirectory() as tmp:
                 args = [binary, url, str(seconds)] if playback else [binary, clip, url, "long" if long else "short"]
                 if player:
                     args = [binary, clip, url, str(seconds)]
+                    if tiny:
+                        args.append("--tinyasr")
                 run = subprocess.run(args, timeout=(1200 if long else 300) if player else (600 if long and playback else 95))
                 print(ext, server.downloaded, "bytes in total. File size", clip.stat().st_size, flush=True)
                 if player and server.downloaded > clip.stat().st_size + 384*1024:

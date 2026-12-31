@@ -1,5 +1,7 @@
 # Cutline · learning from recorded podcasts
 
+> **Earlier experiment.** See [Build 12 playback results](PODCAST_PLAYBACK.md) for the current TinyASR recommendation. The settings below belong to this study.
+
 [Run this experiment](PODCAST.md) · [Original measurements](MATCHBOX_RESULTS.md) · [Fixed protocol](PODCAST_PROTOCOL.md) · [Recording overlap check](PODCAST_SPLIT_AUDIT.md)
 
 Numbered notes give [local file paths](LOCAL_DEMOS.md#research-files) for the original research Mac.

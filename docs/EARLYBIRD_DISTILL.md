@@ -1,5 +1,7 @@
 # Can a 26 MB Earlybird learn Nemotron’s decisions?
 
+> **Earlier experiment.** See [Build 12 playback results](PODCAST_PLAYBACK.md) for the current TinyASR recommendation. The settings below belong to this study.
+
 29 December 2026 · [Phone choices](PHONE_VALIDATION.md) · [Five runs](LOCAL_DEMOS.md#dashboard) · [Listening tradeoffs](LOCAL_DEMOS.md#dashboard) · [Protocol](EARLYBIRD_DISTILL_PROTOCOL.md) · [Reproduce locally](PHONE_REPLAY.md#e02-stages)
 
 **The small model learned something useful from Original. It still missed the target at all three previews.** With 500 ms of preview, the best development pick gained 48 timely catches over the same classifier design trained on labels alone. It finished 56 words short of the compact milestone. The older 24.3 MB Earlybird caught 15 more, although it also triggered more often on clean speech.

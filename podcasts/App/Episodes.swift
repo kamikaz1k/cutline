@@ -20,7 +20,7 @@ struct ShowView: View {
         ScrollView {
             LazyVStack(alignment:.leading,spacing:0) {
                 HStack(alignment:.center,spacing:17) {
-                    Cover(url:show.cover,title:show.title,size:118,radius:20)
+                    Cover(url:show.cover,title:show.title,size:118,radius:20,fallbackURL:initial.cover)
                     VStack(alignment:.leading,spacing:6) {
                         if let genre = show.genre?.nonempty { Eyebrow(text:genre).foregroundStyle(Theme.green) }
                         Text(show.title).font(.system(.title2,design:.rounded,weight:.bold)).tracking(-0.4)
@@ -215,13 +215,8 @@ struct EpisodeDetail: View {
     }
 }
 
-struct PlayerView:View {
-    @EnvironmentObject private var nav:Navigation
-    @EnvironmentObject private var audio:Playback
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var dragging:Double?
-    @State private var advanced = false
-    private var position:Double { dragging ?? audio.position }
+private struct PlayerStatus: View {
+    @EnvironmentObject private var audio: Playback
     private var state:String {
         if audio.issue != nil { return "Playback interrupted" }
         if audio.loading { return "Loading" }
@@ -230,6 +225,42 @@ struct PlayerView:View {
         return "Paused"
     }
 
+    var body: some View {
+        Text(state).font(Theme.label(14)).tracking(0.2).foregroundStyle(.white.opacity(0.86))
+            .accessibilityIdentifier("player-state")
+    }
+}
+
+private struct PlayerTimeline: View {
+    @EnvironmentObject private var audio: Playback
+    @Binding var dragging: Double?
+    private var position:Double { dragging ?? audio.position }
+    var body:some View {
+        VStack(spacing:0) {
+            Slider(value:Binding(get:{min(position,max(1,audio.length))},set:{dragging = $0}),
+                   in:0...max(1,audio.length)) { editing in
+                if !editing, let target = dragging { audio.seek(target); dragging = nil }
+            }.tint(Theme.lime).environment(\.colorScheme,.dark).disabled(audio.length <= 0)
+                .accessibilityLabel("Episode position").accessibilityValue(ClockText.time(position))
+            HStack {
+                Text(ClockText.time(position)).accessibilityIdentifier("elapsed")
+                Spacer()
+                if audio.loading {
+                    ProgressView().tint(Theme.lime).controlSize(.small).accessibilityIdentifier("player-buffering")
+                }
+                Spacer()
+                Text(audio.length > 0 ? "−" + ClockText.time(audio.length - position) : "–:––")
+            }.font(.caption.monospacedDigit()).foregroundStyle(.white.opacity(0.8))
+        }
+    }
+}
+
+struct PlayerView:View {
+    @EnvironmentObject private var nav:Navigation
+    @EnvironmentObject private var audio:Playback
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var dragging:Double?
+    @State private var advanced = false
     var body:some View {
         GeometryReader { proxy in
             ScrollView {
@@ -240,8 +271,7 @@ struct PlayerView:View {
                                 Image(systemName:"chevron.down").frame(width:44,height:44)
                             }.accessibilityLabel("Minimize player")
                             Spacer()
-                            Text(state).font(Theme.label(14)).tracking(0.2).foregroundStyle(.white.opacity(0.86))
-                                .accessibilityIdentifier("player-state")
+                            PlayerStatus()
                             Spacer()
                             Bookmark(item:item)
                         }.fontWeight(.semibold)
@@ -264,7 +294,7 @@ struct PlayerView:View {
                                 }.accessibilityHint("View show")
                             }
                         }.multilineTextAlignment(.center).fixedSize(horizontal:false,vertical:true)
-                        timeline
+                        PlayerTimeline(dragging:$dragging).padding(.top,advanced ? 7:16)
                         if let error = audio.issue {
                             Text(error).font(.footnote).multilineTextAlignment(.center).padding(.top,12)
                                 .accessibilityIdentifier("playback-error")
@@ -345,25 +375,6 @@ struct PlayerView:View {
         }
     }
 
-    private var timeline:some View {
-        VStack(spacing:0) {
-            Slider(value:Binding(get:{min(position,max(1,audio.length))},set:{dragging = $0}),
-                   in:0...max(1,audio.length)) { editing in
-                if !editing, let target = dragging { audio.seek(target); dragging = nil }
-            }.tint(Theme.lime).environment(\.colorScheme,.dark).disabled(audio.length <= 0)
-                .accessibilityLabel("Episode position").accessibilityValue(ClockText.time(position))
-            HStack {
-                Text(ClockText.time(position)).accessibilityIdentifier("elapsed")
-                Spacer()
-                if audio.loading {
-                    ProgressView().tint(Theme.lime).controlSize(.small).accessibilityIdentifier("player-buffering")
-                }
-                Spacer()
-                Text(audio.length > 0 ? "−" + ClockText.time(audio.length - position) : "–:––")
-            }.font(.caption.monospacedDigit()).foregroundStyle(.white.opacity(0.8))
-        }.padding(.top,advanced ? 7:16)
-    }
-
     private func transport(_ item:QueueItem) -> some View {
         HStack(spacing:0) {
             Menu {
@@ -410,12 +421,15 @@ struct PlayerView:View {
         withAnimation(reduceMotion ? nil:.easeInOut(duration:0.24)) { advanced.toggle() }
     }
 
+    private var comparisonStart: Double {
+        audio.length > 0 && audio.position >= audio.length ? max(0,audio.length-30):audio.position
+    }
+
     @ViewBuilder private func comparisons(_ item:QueueItem) -> some View {
-        let start = audio.length > 0 && audio.position >= audio.length ? max(0,audio.length-30):audio.position
         if #available(iOS 26,*),NemoMetal.bundled {
             Button {
                 audio.pause(release:true)
-                nav.panel = .episodeLab(item,start)
+                nav.panel = .episodeLab(item,comparisonStart)
             } label: {
                 Label("Compare detectors",systemImage:"waveform.badge.magnifyingglass")
                     .frame(maxWidth:.infinity,minHeight:46,alignment:.leading)
@@ -424,7 +438,7 @@ struct PlayerView:View {
         if SpeechModels.bundled {
             Button {
                 audio.pause(release:true)
-                nav.panel = .preview(item,start)
+                nav.panel = .preview(item,comparisonStart)
             } label: {
                 Label("Compare a clip",systemImage:"waveform")
                     .frame(maxWidth:.infinity,minHeight:46,alignment:.leading)

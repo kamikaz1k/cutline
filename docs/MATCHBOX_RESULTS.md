@@ -1,5 +1,7 @@
 # Cutline · what the first local build can do
 
+> **Earlier experiment.** See [Build 12 playback results](PODCAST_PLAYBACK.md) for the current TinyASR recommendation. The settings below belong to this study.
+
 **Research build, December 26, 2026 on a Mac with M1 Max and 32 GB memory.** [Run the player or replay a file](MATCHBOX.md) · [Locate the original and filtered examples](MATCHBOX.md#listen-and-test)
 
 Numbered notes give [local file paths](LOCAL_DEMOS.md#research-files) for the original research Mac.

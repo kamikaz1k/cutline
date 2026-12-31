@@ -1,5 +1,7 @@
 # Cutline listening guide
 
+For the current **TinyASR · 3 s** podcast player, see [Cutline Pods](../podcasts/README.md#prepare-a-mac) and [the listening comparison](../docs/PODCAST_PLAYBACK.md). This guide covers the earlier experiment.
+
 ## Second-classifier comparison
 
 Turn on Tailscale, then open the [51-second recovery test](../docs/LOCAL_DEMOS.md#recovery) in Safari. It contains explicit speech. Tap a changed clip and switch between **Verifier**, **Adaptive** and **Nemotron** while listening. Try clip 6 at 250 ms and clip 4 at 500 ms. Listen for any identifiable word beyond the first sound and for nearby clean speech that disappears. The changed-clip markers measure a difference in edited duration. A longer mute can be excessive.

@@ -1,4 +1,4 @@
-Cutline Pods is a local noncommercial research build. Podcast playback defaults to Nemotron at 500 ms. Apple Speech can take over in the background when its English model is installed. The optional compact fallback uses two fine-tuned NVIDIA MatchboxNet checkpoints. Optional research samples use stock Kokoro and Qwen3-TTS voices and human recordings from NaturalVoices.
+Cutline Pods is a local noncommercial research build. Podcast playback uses TinyASR at 3 seconds when included, or Nemotron at 500 ms. Apple Speech can take over from Metal detectors in the background when its English model is installed. The optional compact fallback uses two fine-tuned NVIDIA MatchboxNet checkpoints. Optional research samples use stock Kokoro and Qwen3-TTS voices and human recordings from NaturalVoices.
 
 NVIDIA MatchboxNet
 https://catalog.ngc.nvidia.com/orgs/nvidia/nemo/models/commandrecognition_en_matchboxnet3x1x64_v2/-

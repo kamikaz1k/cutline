@@ -1,13 +1,25 @@
 import AVFoundation
 import MediaPlayer
 import UIKit
+import Observation
+
+// Only views reading these counters should update on each playback tick.
+@Observable private final class PlaybackProgress {
+    var position = 0.0
+    var queued = 0.0
+    var cuts = 0
+}
 
 @MainActor
 final class Playback: NSObject, ObservableObject {
     @Published private(set) var current: QueueItem?
     @Published private(set) var playing = false
     @Published private(set) var loading = false
-    @Published private(set) var position = 0.0
+    private let progress = PlaybackProgress()
+    private(set) var position: Double {
+        get { progress.position }
+        set { progress.position = newValue }
+    }
     @Published private(set) var length = 0.0
     @Published private(set) var speed: Float
     @Published private(set) var issue: String?
@@ -23,17 +35,23 @@ final class Playback: NSObject, ObservableObject {
     @Published private(set) var speechReady: Bool?
     @Published private(set) var applied: EpisodeFilter?
     @Published private(set) var switching = false
-    @Published private(set) var queued = 0.0
+    private(set) var queued: Double {
+        get { progress.queued }
+        set { progress.queued = newValue }
+    }
     private var inBackground = false
     var availability:DetectorAvailability {
         DetectorAvailability(nemotron:NemoMetal.bundled,tuned:NemoRapid.bundled,
-                             speech:speechReady,compact:SpeechModels.bundled)
+                             speech:speechReady,compact:SpeechModels.bundled,tiny:FilterEngine.tinyAvailable)
     }
     var backgroundLabel:String {
         guard let engine = availability.background else { return "Pauses" }
         return "\(engine.rawValue) \(detectorLookaheads[engine].title)"
     }
     var backgroundExplanation:String {
+        if preferredEngine == .tiny && availability.tiny {
+            return "TinyASR keeps filtering on this iPhone when you leave the app or lock the screen."
+        }
         guard let engine = availability.background else {
             return "Filtered playback pauses when you leave the app or lock the screen. Apple Speech needs an installed English model on a supported device to keep filtering in the background."
         }
@@ -47,7 +65,10 @@ final class Playback: NSObject, ObservableObject {
         inBackground ? "Filtering paused. Open Cutline Pods and tap Play to continue." :
             "No detector is available. Use a phone build with Nemotron or install Apple’s English speech model in Advanced settings."
     }
-    @Published private(set) var cuts = 0
+    private(set) var cuts: Int {
+        get { progress.cuts }
+        set { progress.cuts = newValue }
+    }
 
     // Transcript inspection only exists while the player has it open. The ID
     // prevents a late block from a seek, or an earlier opt-in, from resurfacing.
@@ -98,7 +119,7 @@ final class Playback: NSObject, ObservableObject {
         let saved = prefs?.float(forKey:"podcast.rate") ?? 1
         self.speed = [0.75,1,1.25,1.5,1.75,2].contains(saved) ? saved : 1
         let initial = EpisodeFilter.restored(from:prefs,nemotron:NemoMetal.bundled,tuned:NemoRapid.bundled,
-                                             compact:SpeechModels.bundled)
+                                             compact:SpeechModels.bundled,tiny:FilterEngine.tinyAvailable)
         mode = initial.mode
         episodeMode = initial.mode
         preferredEngine = initial.engine
@@ -108,8 +129,9 @@ final class Playback: NSObject, ObservableObject {
         player.isMuted = isTesting
         // Opt in on a single development launch to apply the recommendation
         // to an existing installation. Ordinary launches respect saved choices.
-        if !isTesting, args.contains("-applyPodcastDefault"), NemoMetal.bundled {
-            let preset = EpisodeFilter.podcastDefault
+        if !isTesting, args.contains("-applyPodcastDefault") {
+            let preset = EpisodeFilter.restored(from:nil,nemotron:NemoMetal.bundled,tuned:NemoRapid.bundled,
+                                                 compact:SpeechModels.bundled,tiny:FilterEngine.tinyAvailable)
             setDetector(preset.engine,lookahead:preset.lookahead)
         }
         let center = NotificationCenter.default
@@ -350,15 +372,17 @@ final class Playback: NSObject, ObservableObject {
 
     func filteredProgress(_ source:FilteredPlayer) {
         guard source === filtered, let current else { return }
-        let changed = source.running != playing || (source.length != length)
+        let running = wantsPlay && source.running
+        let buffering = wantsPlay && !running
+        let changed = running != playing || source.length != length
         position = source.position
-        length = source.length
+        if length != source.length { length = source.length }
         queued = source.secondsQueued
         cuts = source.edits
-        applied = source.applied
-        switching = source.switching
-        playing = wantsPlay && source.running
-        loading = wantsPlay && !playing
+        if applied != source.applied { applied = source.applied }
+        if switching != source.switching { switching = source.switching }
+        if playing != running { playing = running }
+        if loading != buffering { loading = buffering }
         recordIfNeeded(current)
         if changed { nowPlaying() }
     }

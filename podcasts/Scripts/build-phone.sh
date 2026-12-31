@@ -12,6 +12,11 @@ podcasts/Scripts/prepare-sdk.sh
 root=artifacts/podcasts
 mkdir -p "$root/checks"
 resources=podcasts/App/Resources
+tiny=NO
+if [[ -f "$root/tinyasr/iphoneos/module.modulemap" || -f "$resources/TinyASR.tzf" || "${CUTLINE_TINYASR:-NO}" == YES ]]; then
+  python3 -B podcasts/Scripts/prepare-tinyasr.py
+  tiny=YES
+fi
 sample="$root/Cutline-Podcast-Sample.zip"
 python="${CUTLINE_PYTHON:-python3}"
 if [[ -s "$sample" && ( ! -f "$resources/PodcastMix.wav" || ! -f "$resources/PodcastSources.txt" ) ]]; then
@@ -30,6 +35,16 @@ nice -n 12 xcodebuild -project podcasts/CutlinePods.xcodeproj -scheme CutlinePod
 app="$root/device/Build/Products/Release-iphoneos/CutlinePods.app"
 test -f "$app/embedded.mobileprovision"
 test -f "$app/Frameworks/SpotifyiOS.framework/SpotifyiOS"
+for file in TinyASR.tzf TinyVAD.onnx; do
+  if [[ "$tiny" = YES ]]; then
+    cmp "$resources/$file" "$app/$file"
+    test -s "$app/TinyASR-License.txt"
+    test -s "$app/Silero-License.txt"
+  elif [[ -e "$app/$file" ]]; then
+    echo "Unexpected TinyASR file from an earlier build. Clean the build folder." >&2
+    exit 1
+  fi
+done
 for file in Redactor.mlmodelc Phonetic.mlmodelc MFCC.bin; do
   if [[ -f "$resources/MFCC.bin" ]]; then
     test -e "$app/$file" || { echo "Missing local detector resource $file" >&2; exit 1; }

@@ -1,5 +1,7 @@
 # Stock Earlybird vs Nemotron on podcast speech
 
+> **Earlier experiment.** See [Build 12 playback results](PODCAST_PLAYBACK.md) for the current TinyASR recommendation. The settings below belong to this study.
+
 The later [local fine-tuning study](EARLYBIRD_LOCAL.md) keeps these stock measurements as a separate baseline. It covers 10,610 clips with the new detector and the same Nemotron reference.
 
 [Protocol and reproduction](EARLYBIRD_PROTOCOL.md) · [Original listening test](../podcasts/Comparison.md) · [Private progress monitor](LOCAL_DEMOS.md#dashboard)

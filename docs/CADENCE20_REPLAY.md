@@ -1,5 +1,7 @@
 # Replaying the 20 ms detection experiment
 
+> **Earlier experiment.** See [Build 12 playback results](PODCAST_PLAYBACK.md) for the current TinyASR recommendation. The settings below belong to this study.
+
 [Results](CADENCE20.md) · [Scoring plan](CADENCE20_PROTOCOL.md) · [Earlier 80 ms study](NEMOTRON_FINETUNE.md)
 
 Run in this project on the Mac. The original model, input arrays, training receipts, both checkpoints, development decisions, score traces and PCM checks stay local. All replay commands work without Modal credentials. Running a new detector on audio needs Metal. Analysis can use the retained scores on CPU.

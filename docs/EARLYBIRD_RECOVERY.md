@@ -1,5 +1,7 @@
 # At 250 ms the verifier covered more words on time in isolated clips
 
+> **Earlier experiment.** See [Build 12 playback results](PODCAST_PLAYBACK.md) for the current TinyASR recommendation. The settings below belong to this study.
+
 28 December 2026 · [Phone player](LOCAL_DEMOS.md#recovery) · [Dashboard](LOCAL_DEMOS.md#dashboard) · [Measurements](EARLYBIRD_RECOVERY_TABLES.md) · [Repeat the experiment](EARLYBIRD_RECOVERY_REPLAY.md)
 
 **Compare the 250 ms Earlybird verifier with Adaptive in the next listening test. Keep staged Nemotron for 500 ms and prerecorded material.** The verifier's timing advantage did not repeat in the [continuous check](#what-happens-without-resets). At 100 ms, even the strongest first-sound result from the main comparison covered only 110 of 938 words. The more conservative verifier avoids extra false alerts there, but most of its gains are late partial cuts.

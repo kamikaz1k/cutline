@@ -68,14 +68,27 @@ private struct DetectorGuide:View {
                 VStack(alignment:.leading,spacing:20) {
                     VStack(alignment:.leading,spacing:13) {
                         Eyebrow(text:"Recommended for podcasts").foregroundStyle(Theme.lime)
-                        Text("Nemotron · 500 ms").font(.system(.title,design:.rounded,weight:.bold))
-                        Text("A half second of lookahead gives the recognizer time to identify words that sounded ambiguous at first.")
+                        Text(audio.availability.tiny ? "TinyASR · 3 s" : "Nemotron · 500 ms")
+                            .font(.system(.title,design:.rounded,weight:.bold))
+                        Text(audio.availability.tiny
+                             ? "TinyASR reads ahead to place cuts around words. On a 19-minute mix tested on Mac, it covered 105 of 116 words with the first sound allowed. It touched 4 of 120 clean clips. Nemotron at 500 ms covered 89 and touched 9."
+                             : "A half second of lookahead gives the recognizer time to identify words that sounded ambiguous at first.")
                             .font(.subheadline).foregroundStyle(.white.opacity(0.87))
+                        if audio.availability.tiny {
+                            Button {
+                                audio.setDetector(.tiny,lookahead:.threeSeconds)
+                                if audio.mode == .original { audio.select(.bleep) }
+                                dismiss()
+                            } label: {
+                                Text(audio.mode == .original ? "Use TinyASR and turn on Bleep" : "Use TinyASR · 3 s")
+                                    .font(.subheadline.bold()).frame(minHeight:44)
+                            }.buttonStyle(.plain).foregroundStyle(Theme.lime).accessibilityIdentifier("results-tiny")
+                        }
                     }.frame(maxWidth:.infinity,alignment:.leading).padding(19)
                         .foregroundStyle(.white).background(Theme.dark,in:.rect(cornerRadius:22))
                     VStack(alignment:.leading,spacing:10) {
                         SectionTitle(title:"Caught in time",detail:"\(study.n) WORDS")
-                        Text("Only the first sound could be audible. Everything after it had to be covered through the end of the word.")
+                        Text("These shorter deadlines compare the two Nemotron detectors on a separate clip test. Only the first sound could be audible.")
                             .font(.footnote).foregroundStyle(Theme.soft)
                         ForEach(study.rows) { r in
                             Button { ms = r.ms } label: {
@@ -161,6 +174,9 @@ private struct DetectorGuide:View {
     private var explanation:some View {
         VStack(alignment:.leading,spacing:15) {
             SectionTitle(title:"How the detectors work")
+            if audio.availability.tiny {
+                note("TinyASR · podcast preview","A local recognizer estimates each word’s start and end. It checks overlapping sections for listed English words and common variants. Three seconds is how far it can read ahead in the episode.")
+            }
             note("Check interval vs lookahead","An interval tells you how often the model can decide. Lookahead sets how far ahead of the playback position it can listen. The player queues already filtered audio separately.")
             note("Nemotron · sound + text","Also called staged Nemotron. Every 80 ms it can act on sound, reconsider a weaker start using the next 240 ms of speech, or rescue a miss when the recognizer spells out the word. It doesn’t wait for all three.")
             note("Tuned 20 ms · sound only","We fine-tuned all 24 speech layers to recognize words sooner. It checks every 20 ms and can extend a cut while the word continues. It has no text fallback.")

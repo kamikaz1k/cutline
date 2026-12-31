@@ -1,5 +1,7 @@
 # Cutline · local word detection
 
+> **Earlier experiment.** See [Build 12 playback results](PODCAST_PLAYBACK.md) for the current TinyASR recommendation. The settings below belong to this study.
+
 [Measurements and limits](DETECTION_RESULTS.md) · [Latency and predictive context](LATENCY.md) · [Frozen protocol](DETECTION_PROTOCOL.md) · [Dashboard setup](#follow-the-measurements) · [Prior small model](PODCAST_RESULTS.md)
 
 ## Try a recording

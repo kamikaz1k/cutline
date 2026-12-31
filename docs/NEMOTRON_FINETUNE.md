@@ -1,5 +1,7 @@
 # Does fine-tuning Nemotron catch words earlier?
 
+> **Earlier experiment.** See [Build 12 playback results](PODCAST_PLAYBACK.md) for the current TinyASR recommendation. The settings below belong to this study.
+
 28 December 2026 · [Phone comparison](LOCAL_DEMOS.md#tuned-nemotron) · [Progress and results](LOCAL_DEMOS.md#dashboard) · [Local listening instructions](NEMOTRON_FINETUNE_REPLAY.md#inspect-selected-disagreements-locally) · [All measurements](NEMOTRON_FINETUNE_TABLES.md) · [Reproduce](NEMOTRON_FINETUNE_REPLAY.md)
 
 **Keep the existing detectors as defaults and hold off on distillation.** Updating the speech encoder helped at all three delays relative to freezing it. The main experiment fell short of the previous best at all three. The closest result used a second preset chosen on development data. It covered seven fewer words on time at 250 ms, fully muted 108 more, left 48 fewer completely audible and reduced false alerts in both groups on the isolated clips.

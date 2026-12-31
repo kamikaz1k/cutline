@@ -1,5 +1,7 @@
 # Cutline · podcast training on Apple silicon
 
+> **Earlier experiment.** See [Build 12 playback results](PODCAST_PLAYBACK.md) for the current TinyASR recommendation. The settings below belong to this study.
+
 This experiment keeps the [first player](../apple/README.md) intact and adds a second small detector. The player consumes audio from a file or a cooperating PCM source. The research question is whether transfer learning on recorded podcast speech improves the chance of hiding the entire word within a half-second playback buffer.
 
 Numbered notes give [local file paths](LOCAL_DEMOS.md#research-files) for the original research Mac.

@@ -1,0 +1,7 @@
+platform,duration_s,detector,lookahead_ms,targets,whole,first_sound_allowed,clean_clips,clean_touched,clean_cut_ms,total_cut_ms,unmatched_cuts,first_block_ms,scan_s,scan_speed
+M1 Max,1157.26,TinyASR,3000,116,102,105,120,4,500,99400,2,329,114.45,10.11
+M1 Max,1157.26,Nemotron,500,116,83,89,120,9,3420,84560,8,1637,69.18,16.73
+M1 Max,1157.26,Nemotron,3000,116,108,108,120,37,42960,356040,4,1206,70.67,16.37
+iPhone 17 Pro,50.97,TinyASR,3000,8,8,,4,0,0,7720,0,270,3.54,14.40
+iPhone 17 Pro,50.97,TinyASR,2000,8,8,,4,0,0,7400,0,176,4.90,10.41
+iPhone 17 Pro,50.97,Nemotron,500,8,5,,4,1,740,6660,2,293,4.58,11.13

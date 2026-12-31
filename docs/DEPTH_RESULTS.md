@@ -1,5 +1,7 @@
 # E13 · How small can Nemotron go?
 
+> **Earlier experiment.** See [Build 12 playback results](PODCAST_PLAYBACK.md) for the current TinyASR recommendation. The settings below belong to this study.
+
 29 December 2026 · [Interactive comparison](LOCAL_DEMOS.md#dashboard) · [Hear the edits](LOCAL_DEMOS.md#depth-comparison) · [All tables](DEPTH_TABLES.md) · [Protocol](DEPTH_PROTOCOL.md) · [Replay](DEPTH_REPLAY.md)
 
 **Keep the current phone models.** We got six layers down to **98.4 MB**. We could not keep the earlier coverage. None of the 90 comparisons with 4-bit weights or the 72 checks with FP16 weights reached even 95% of the earlier leader’s count while meeting both false-alert limits. With half a second of preview, the smallest file caught **531 of 938** on time. Original caught **741**. The student left **400** words completely audible against **101** for Original.

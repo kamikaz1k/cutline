@@ -117,7 +117,7 @@ private struct AdvancedSettings:View {
                 }
             } header: { Text("Episode filter") } footer: {
                 Text("Each detector remembers its own lookahead.")
-                if audio.preferredEngine.usesMetal {
+                if audio.preferredEngine.usesMetal || audio.preferredEngine == .tiny {
                     Text(audio.backgroundExplanation)
                 }
                 if audio.episodeMode == .original { Text("The episode filter is off. Choose Bleep or Mute to use these settings.") }
@@ -161,6 +161,19 @@ private struct CreditsView: View {
             VStack(alignment:.leading,spacing:14) {
                 if let credits = read("PodcastSources").nonempty {
                     Text(verbatim:credits)
+                    Divider()
+                }
+                if FilterEngine.tinyAvailable {
+                    Text("Telegram TinyASR").font(.headline)
+                    Text("The en-ru-uk model runs in English on this device. Cutline uses the native decoder with Silero voice activity detection and applies its own word list and timing rules.")
+                    Link("Model and credits",destination:URL(string:"https://huggingface.co/TelegramMessenger/TinyASR")!)
+                    Link("Native decoder",destination:URL(string:"https://github.com/dkaraush/tinyasr")!)
+                    DisclosureGroup("TinyASR · Apache 2.0") {
+                        Text(verbatim:read("TinyASR-License")).font(.footnote)
+                    }
+                    DisclosureGroup("Silero VAD · MIT") {
+                        Text(verbatim:read("Silero-License")).font(.footnote)
+                    }
                     Divider()
                 }
                 Text("Nemotron 3.5 ASR Streaming").font(.headline)

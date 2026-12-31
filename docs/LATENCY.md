@@ -1,5 +1,7 @@
 # How early could Cutline decide?
 
+> **Earlier experiment.** See [Build 12 playback results](PODCAST_PLAYBACK.md) for the current TinyASR recommendation. The settings below belong to this study.
+
 [Measured 500 ms results](DETECTION_RESULTS.md) · [Streaming detector](DETECTION.md) · [Available context and timing counts](#what-the-evidence-can-support)
 
 Numbered notes give [local file paths](LOCAL_DEMOS.md#research-files) for the original research Mac.

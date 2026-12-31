@@ -1,8 +1,8 @@
 # Cutline Pods
 
-Cutline Pods plays podcasts on iPhone and filters strong language as you listen. It runs on iOS 18 or later. With the signed app installed, you can start listening immediately. Both Nemotron models come with the app. You do not need a Hugging Face login, API keys or a separate model download.
+Cutline Pods filters English podcast audio on iPhone. With the recommended build, press Play and **TinyASR** reads up to **3 seconds** ahead to place a bleep around a detected word. All speech processing happens on your phone. Once installed, the player needs no account, API key or model download for RSS playback. Requires iOS 18 or later.
 
-**Building from GitHub?** [Download both iPhone models](#prepare-a-mac) with one command. The [public model repository](https://huggingface.co/kamikaz1k/cutline-pods) holds the release files. The [comparison Space](https://huggingface.co/spaces/kamikaz1k/cutline) explains the experiments.
+**[Build the app](#prepare-a-mac)** · [Why TinyASR](../docs/PODCAST_PLAYBACK.md) · [Try the sample](#try-the-podcast-sample) · [Change detectors](#choosing-a-setting) · [Compare results](https://huggingface.co/spaces/kamikaz1k/cutline)
 
 ## Try it
 
@@ -22,17 +22,17 @@ In a build with the [optional recording](#install-the-podcast-sample), open **Se
 
 Use **Language filter** in **Settings** or **Now Playing**. **Bleep** plays a tone over detected words. **Mute** leaves silence. **Off** plays the original audio. The app remembers your choice.
 
-On a fresh phone install, **Bleep** uses **Nemotron · 500 ms**. The filter covers direct podcast audio. Some explicit words can still get through, and the filter can cover clean speech. YouTube and Spotify use their own players and always play unfiltered.
+On a fresh phone install with the [TinyASR pack](#add-tinyasr), **Bleep** uses **TinyASR · 3 s**. Builds without that pack start on **Nemotron · 500 ms**. The filter covers direct podcast audio. Some explicit words can still get through, and the filter can cover clean speech. YouTube and Spotify use their own players and always play unfiltered.
 
 ## Full episode controls
 
-- **Settings → Advanced** contains the detector, lookahead and **Detector results & presets**. New installs start with **Nemotron · 500 ms · Bleep**. To return to a detector’s starting delay, select it and tap **Use suggested** if you have changed the delay.
+- **Settings → Advanced** contains the detector, lookahead and **Detector results & presets**. To return to a detector’s starting delay, select it and tap **Use suggested** if you have changed the delay.
 - **Now Playing → More options (•••) → Advanced controls** reveals the detector, lookahead and playback diagnostics for the current episode. Tap **Hide** to return to the listening view. Changes persist across episodes. In builds with the optional compact models, **Compare a clip** pauses playback for a separate MatchboxNet comparison of up to 30 seconds. The main filter runs for the full episode.
-- Each detector remembers its own lookahead across episodes and launches. **Nemotron** starts at **500 ms**, **Tuned 20 ms** at **250 ms**, and **Apple Speech** at **2 s**. The 20 ms in the name is the time between checks. Tuned offers 100, 250 and 500 ms of lookahead. Other detectors also offer 2 and 3 s. An upgrade keeps the last valid delay for the previously selected detector.
+- Each detector remembers its own lookahead across episodes and launches. **TinyASR** starts at **3 s** and also offers **2 s**. **Nemotron** starts at **500 ms**, **Tuned 20 ms** at **250 ms**, and **Apple Speech** at **2 s**. The 20 ms in the name is the time between checks. Tuned offers 100, 250 and 500 ms of lookahead. An upgrade keeps the last valid delay for the previously selected detector.
 - For prerecorded podcasts, Apple Speech can read ahead to finish a phrase before you hear it. **Compare detectors** uses one shared delay for a fair test on the same clip. Its live-stream scores and settings are separate from episode playback.
-- When you lock your phone or leave the app, either Nemotron hands off to Apple Speech if its English model is ready. [iOS limits background GPU commands](https://developer.apple.com/documentation/metal/preparing-your-metal-app-to-run-in-the-background). Without a background detector, filtered playback pauses. Reopen the app and tap Play to continue with your selection. Research builds with MatchboxNet can use it as a fallback.
+- TinyASR runs on the CPU and keeps the same selection when the app goes into the background. Both Nemotron options hand off to Apple Speech if ready, then TinyASR or the optional MatchboxNet if available. [iOS limits background GPU commands](https://developer.apple.com/documentation/metal/preparing-your-metal-app-to-run-in-the-background). Without a background detector, filtered playback pauses.
 
-**Lookahead** limits how much future episode audio can inform a cut. **Queued** is audio already filtered and waiting to play. During a switch the app plays the checked audio first, then updates the active detector display. Neither value measures startup time. See the [listening tradeoffs](../docs/PHONE_VALIDATION.md) and [model guide](Tuned.md).
+**Lookahead** limits how much future episode audio can inform a cut. **Queued** is audio already filtered and waiting to play. During a switch the app plays the checked audio first, then updates the active detector display. Neither value measures startup time. See [why TinyASR is the default](../docs/PODCAST_PLAYBACK.md) and the [model guide](Tuned.md).
 
 ## Inspect the Apple transcript
 
@@ -59,6 +59,8 @@ The short [real podcast mix](#try-the-podcast-sample) is separate from this rese
 
 **Bleep** and **Mute** process the entire episode as it plays. The player buffers a few seconds of source audio and schedules only checked PCM. Playback can begin as soon as the first checked buffers are ready. This adds a startup wait that depends on the network and device. The amount scanned ahead is measured in seconds of episode audio, independently of the time needed to process it.
 
+**TinyASR** uses one English recognizer from Telegram’s en-ru-uk pack. At 3 s it finishes a 4.8 s window every 1.6 s, leaving 960 ms of following speech before accepting a word start. The 2 s option checks 2.56 s every 640 ms with a 480 ms guard. Each estimated word start belongs to one window. The player adds 320 ms on each side, merges overlaps and respects the preview limit. A seek reads up to 1.6 s of earlier speech, then checks the new position before playback resumes. The decoder processes a mono copy on the phone. It stores no transcript.
+
 - **Nemotron** uses the same bundled 4-bit Metal model, early classifier and text fallback as the paired lab. It consumes the first 20 ms and then contiguous 80 ms steps. The alert at time T mutes or bleeps from T minus the selected budget to T plus 240 ms. Overlapping edits merge. A silent drain at EOF can recover late detections, and never adds audio to the episode. At 3 s this rule can remove several seconds of adjacent speech.
 - **Tuned 20 ms** uses the 24 fine-tuned FP16 speech layers and the new streaming classifier. Four staggered histories share one Metal submission. Decisions remain isolated on the source timeline. The app uses a 20 ms safety margin and can extend a cut while the word continues.
 - **Apple Speech** is optional on supported devices running iOS 26 or later. Install the English (US) speech model from **Settings → Advanced** if needed. This separate Apple download is only for Apple Speech. [SpeechAnalyzer](https://developer.apple.com/videos/play/wwdc2025/277/) recognizes overlapping windows locally with 1.6 s of history and final word timings. Every new edit starts at or after the end of the analyzed prefix minus the selected budget. Build 9 checks every 100 ms at 100 ms lookahead and every 250 ms at 250 and 500 ms. The 100 ms preset can require more processing than the phone can sustain at high playback speeds. Padding of up to 320 ms before and 360 ms after a match helps with imprecise word boundaries. The vocabulary includes inflections and common compounds of six English targets.
@@ -71,7 +73,33 @@ This is a research filter. Explicit speech can get through, and clean speech can
 
 ## Listening check
 
-The short podcast sample uses recordings tagged CC BY in NaturalVoices. [The builder](Scripts/build-listening-mix.py) verifies the original WAV hashes and license tags, applies gain and short fades, and inserts short gaps between unrelated clips. It selects no recordings by detector scores. The builder writes reference marks locally to `Tests/PodcastMix.labels.json` for scoring and display. The two recognizers and the filter renderer never receive the marks. To rebuild from the retained local corpus, run `python3 podcasts/Scripts/build-listening-mix.py` from the project root.
+The short podcast sample uses recordings tagged CC BY in NaturalVoices. [The builder](Scripts/build-listening-mix.py) verifies the original WAV hashes and license tags, applies gain and short fades, and inserts short gaps between unrelated clips. It selects no recordings by detector scores. The builder writes reference marks locally to `Tests/PodcastMix.labels.json` for scoring and display. The recognizers and the filter renderer never receive the marks. To rebuild from the retained local corpus, run `python3 podcasts/Scripts/build-listening-mix.py` from the project root.
+
+### Build 12 with TinyASR
+
+The iPhone 17 Pro kept **TinyASR · 3 s · Bleep** after a fresh launch without any settings override. The installed app scanned the original 50.97-second podcast sample locally. Each pass verified 815,520 stereo frames against a second decoder. Only the Mac received the reference word times for scoring.
+
+| iPhone 17 Pro | Whole words / 8 | Unmatched cuts | Clean clips touched / 4 | Muted | First processed block | Scan time | Scan speed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| TinyASR · 3 s | 8 | 0 | 0 | 7.72 s | 270 ms | 3.54 s | 14.4× |
+| TinyASR · 2 s | 8 | 0 | 0 | 7.40 s | 176 ms | 4.90 s | 10.4× |
+| Nemotron · 500 ms | 5 | 2 | 1 | 6.66 s | 293 ms | 4.58 s | 11.1× |
+
+The first block measures processing of the bundled file. Startup over a network also depends on how quickly the source audio arrives and how much filtered audio is queued. At 3 s TinyASR runs fewer overlapping checks than it does at 2 s. The longer preview took more time to deliver the first block and less time for the full pass in this run.
+
+The playback tests below measure whether the output audio covered the marked intervals. They count any overlapping edits regardless of which word triggered them. The research tables also check the predicted word class and may use different vocabulary, delivery deadlines or padding. A clean clip is touched even if only a few milliseconds are removed. The test reuses earlier recordings, so it cannot establish accuracy on new shows.
+
+| 19 min 17 s mix on M1 Max | Whole words / 116 | Allow opening sound / 116 | Clean clips touched / 120 | Removed on clean clips | Total removed | Scan speed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| TinyASR · 3 s | 102 | 105 | 4 | 0.50 s | 99.40 s | 10.1× |
+| Nemotron · 500 ms | 83 | 89 | 9 | 3.42 s | 84.56 s | 16.7× |
+| Nemotron · 3 s | 108 | 108 | 37 | 42.96 s | 356.04 s | 16.4× |
+
+The player checked all 18,516,160 stereo frames per pass. TinyASR covered 16 more words than the former 500 ms default with the first sound allowed. Giving Nemotron three seconds covered three more words than TinyASR and removed another 256.64 seconds of audio. Nemotron extends the cut backward by its full preview. TinyASR estimates word boundaries and uses the preview to improve recognition.
+
+The iPhone and the iPhone 17 Pro simulator produced identical cut intervals across all three sample runs. A separate Mac check with the same 3 s preview covered all eight with Nemotron and muted 27.42 seconds, including 4.75 seconds from clean excerpts.
+
+The phone and simulator passed ten silent player checks each, including a detector change, saved preview restoration, a paused change, 2× speed, a seek, the background policy and the end of playback. The test called the background policy directly and kept the screen unlocked. On the Mac, 21 seeks and two 152.91-second stereo streams passed. Both MP3 and M4A handled six live preview changes without a second download.
 
 ### Build 11 for listeners
 
@@ -145,32 +173,54 @@ The provider controls availability, sign-in, ads and playback restrictions. Each
 
 ### Model access
 
-**Listeners** get both Nemotron detectors inside the installed iPhone app. The phone never needs a Hugging Face account or a model server. Apple Speech has its own optional download from Apple.
+**Listeners** get TinyASR, Nemotron and Tuned 20 ms inside the recommended iPhone build. The phone never needs a Hugging Face account or a model server. Apple Speech has its own optional download from Apple.
 
-**Developers** get source, the Xcode project, license notices and the release checksums from GitHub. The [public Cutline Pods repository](https://huggingface.co/kamikaz1k/cutline-pods/tree/main) supplies the iPhone weights without a sign-in. No training data, raw checkpoints, prediction archive, Modal account or Python packages are required. Generic Nemotron weights lack the player's classifier and decision rules.
+**Developers** get source, the Xcode project, license notices and the release checksums from GitHub. The setup script downloads the [TinyASR pack and Silero voice activity detector](https://huggingface.co/TelegramMessenger/TinyASR) from Telegram and the two [public Nemotron exports](https://huggingface.co/kamikaz1k/cutline-pods/tree/main) from Cutline. Both sources work without a sign-in. No training data, raw checkpoints, prediction archive, Modal account or Python packages are required. Generic Nemotron weights lack the player's classifier and decision rules.
 
 | Detector | Files | Availability |
 | --- | --- | --- |
-| Nemotron | `NemoStream.bin` and `NemoStream.json`, about 399 MB | Bundled on iPhone. Default at 500 ms with Bleep. |
+| TinyASR | `TinyASR.tzf` and `TinyVAD.onnx`, 40.46 MB together | The recommended build includes this pack and starts at 3 s with Bleep. |
+| Nemotron | `NemoStream.bin` and `NemoStream.json`, about 399 MB | Bundled on iPhone. Default at 500 ms when TinyASR is absent. |
 | Tuned 20 ms | `NemoRapid.bin` and `NemoRapid.json`, about 1.18 GB | Bundled on iPhone. Select under Advanced. Starts at 250 ms. |
 | Apple Speech | English (US) speech model from iOS | Optional on supported devices with iOS 26 or later. Install from Settings → Advanced for background filtering. |
 | MatchboxNet | `Redactor.mlpackage`, `Phonetic.mlpackage` and `MFCC.bin` | Optional research fallback. Excluded from the public model release. The build verifies the complete set if present. |
 
 ### Prepare a Mac
 
-Use Xcode 26, Python 3.9 or later, Git and curl. From a new terminal, clone the project and download the models. If you already have the project, run the last command from its root.
+Use an Apple silicon Mac with Xcode 26, Git, curl, Python 3.9 or later and stable Rust managed by [rustup](https://rustup.rs/). The following commands prepare the recommended Build 12 configuration. If you have the checkout, start at the Rust step.
 
 ```sh
 git clone https://github.com/kamikaz1k/cutline.git
 cd cutline
-podcasts/Scripts/prepare-models.sh --restore
+rustup target add aarch64-apple-ios --toolchain stable
+podcasts/Scripts/prepare-pods.sh
 ```
+
+The [setup script](Scripts/prepare-pods.sh) compiles the native decoder, installs the 40.46 MB of TinyASR and Silero files, verifies both Nemotron exports and prepares the Spotify SDK. [Continue to signing and installation](#run-on-an-iphone). The models are downloaded during setup and bundled during the build. No weights are stored in Git.
+
+**Without Rust**, skip the Rust and `prepare-pods.sh` steps in a fresh checkout and run `podcasts/Scripts/prepare-models.sh --restore`. This prepares the two Nemotron options and leaves the default at 500 ms. [Add TinyASR](#add-tinyasr) later to enable the recommended setting.
 
 The helper downloads about 1.58 GB to `artifacts/podcasts/paired/` from the [pinned release](Release/revision.txt). It verifies each file against the [SHA-256 manifest](Release/manifest.json) before installing it. Git already supplies the matching `NemoRapid.json`. Repeating the command skips verified files. If an existing file differs, move that file aside and try again. Use `podcasts/Scripts/prepare-models.sh --check` for an offline integrity check.
 
 Keep the [NVIDIA license](App/Resources/NVIDIA-License.txt) and [attribution](Release/Notice.txt) with the exports. See [promoting a new model](Release/Promote.md) for the release procedure.
 
-Simulator builds omit both Metal exports. Use the simulator for browsing and settings. Filtering needs an available speech model there. Use a physical iPhone to evaluate the two Nemotron options.
+Simulator builds omit TinyASR and both Metal exports. Use the simulator for browsing and settings. Filtering needs an available speech model there. Use a physical iPhone to evaluate the two Nemotron options.
+
+### Add TinyASR
+
+Build 12 can include the [Telegram TinyASR model](https://huggingface.co/TelegramMessenger/TinyASR) and [native decoder](https://github.com/dkaraush/tinyasr). The Cutline model repository still supplies the two Nemotron options. If you already ran `prepare-pods.sh`, this step is complete. To upgrade a checkout that already has the Nemotron files, use stable Rust managed by rustup on an Apple silicon Mac with Xcode.
+
+```sh
+rustup target add aarch64-apple-ios --toolchain stable
+python3 -B -m detection.tinyasr.prepare --packs en-ru-uk
+python3 -B podcasts/Scripts/prepare-tinyasr.py
+```
+
+The first preparation command verifies the upstream source and compressed model files. It reuses the local cache on later runs. The second builds the iPhone static library offline, verifies the unpacked weights and stages the resources in the app. After this step the installer checks the TinyASR files on every build. The simulator skips the native iPhone decoder and both weights. Keep both license notices in the device build.
+
+The scored checks below require the private sample and `Tests/PodcastMix.labels.json` on the Mac. The sample ZIP alone is sufficient for listening. For a Mac check with labels, run `bash podcasts/Scripts/check-tinyasr.sh --seeks --streams --compare`. The streaming check uses a local HTTP server and requires ffmpeg. The comparison runs Nemotron at 500 ms and at the same 2 s and 3 s previews as TinyASR. The additional `--long` check needs the retained 19-minute WAV and labels.
+
+For a silent phone comparison with the sample and local scoring labels after installation, run `bash podcasts/Scripts/check-tinyasr-phone.sh` with the iPhone unlocked. This launches the app with a temporary player and measures both TinyASR previews and Nemotron at 500 ms. The phone sees only the bundled sample. The Mac uses the local labels to score the report. Pass `--apply-default` to select TinyASR at 3 s on an existing install. Pass `--settings` separately to check the saved detector, delay and sound on the next launch.
 
 ### Install the podcast sample
 

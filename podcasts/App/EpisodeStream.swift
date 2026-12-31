@@ -201,7 +201,7 @@ final class EpisodeStream {
     private var clock: StreamClock { source.clock }
     private let mode: SoundMode
     private let cancelled: ()->Bool
-    private let nemo: (any EpisodeDetector)?
+    private let detector: (any EpisodeDetector)?
     private let lookahead: EpisodeLookahead
     private let origin: Int
     private let resumeFrame: Int
@@ -219,39 +219,54 @@ final class EpisodeStream {
         try self.init(source:source,filter:filter,models:models,cancelled:cancelled)
     }
 
+    private static func start(source:EpisodeSource,fromFrame:Int) -> Int {
+        let clock = source.clock
+        return max(0,source.startFrame+fromFrame-WordCheck.historyMS*clock.framesPerMS)
+            / clock.framesPerBlock * clock.framesPerBlock
+    }
+
+    static func warmupMS(source:EpisodeSource,fromFrame:Int) -> Int {
+        (source.startFrame+fromFrame-start(source:source,fromFrame:fromFrame))/source.clock.framesPerMS
+    }
+
     init(source:EpisodeSource, filter:EpisodeFilter, fromFrame:Int = 0, models:SpeechModels? = nil,
-         nemotron:NemoMetal? = nil, rapid:NemoRapid? = nil, cancelled:@escaping ()->Bool = {false}) throws {
+         nemotron:NemoMetal? = nil, rapid:NemoRapid? = nil, tinyScan:(any EpisodeDetector)? = nil,
+         cancelled:@escaping ()->Bool = {false}) throws {
         guard filter.mode != .original,fromFrame >= 0 else { throw PodError.invalid("Invalid filter request.") }
         self.source = source
         mode = filter.mode
         lookahead = filter.lookahead
         self.cancelled = cancelled
         let period = source.clock.framesPerMS
-        let block = source.clock.framesPerBlock
         resumeFrame = source.startFrame + fromFrame
-        origin = max(0,resumeFrame - WordCheck.historyMS * period) / block * block
+        origin = Self.start(source:source,fromFrame:fromFrame)
         decodedThrough = origin
         tone = (0..<period).map { Float(0.14*sin(Double($0)*2*Double.pi/Double(period))) }
         switch filter.engine {
+        case .tiny:
+            guard let tinyScan else { throw PodError.invalid("The TinyASR model is missing.") }
+            detector = tinyScan
+            scan = nil
+            words = nil
         case .rapid:
             guard let rapid else { throw PodError.invalid("The tuned Nemotron model is missing.") }
-            nemo = try RapidEpisodeScan(model:rapid,lookahead:filter.lookahead)
+            detector = try RapidEpisodeScan(model:rapid,lookahead:filter.lookahead)
             scan = nil
             words = nil
         case .nemotron:
             guard let nemotron else { throw PodError.invalid("The Nemotron model is missing.") }
-            nemo = NemoEpisodeScan(model:nemotron,lookahead:filter.lookahead)
+            detector = NemoEpisodeScan(model:nemotron,lookahead:filter.lookahead)
             scan = nil
             words = nil
         case .speech:
             words = WordCheck(lookaheadMS:filter.lookahead.rawValue,checkedMS:(resumeFrame-origin)/period)
             scan = nil
-            nemo = nil
+            detector = nil
         case .compact:
             guard let models else { throw PodError.invalid("The MatchboxNet models are missing.") }
             scan = try SpeechScan(models,lookaheadMS:filter.lookahead.rawValue)
             words = nil
-            nemo = nil
+            detector = nil
         }
     }
 
@@ -271,8 +286,8 @@ final class EpisodeStream {
         ended = audio.count/2 < clock.framesPerBlock
         if let words {
             words.append(analysis)
-        } else if let nemo {
-            try nemo.append(analysis,ending:ended)
+        } else if let detector {
+            try detector.append(analysis,ending:ended)
         } else if let scan {
             var i = 0
             while i+320 <= analysis.count {
@@ -317,13 +332,13 @@ final class EpisodeStream {
                 let through = (end-origin)/framesPerMS
                 scan?.discard(throughMS:through)
                 words?.discard(throughMS:through)
-                nemo?.discard(throughMS:through)
+                detector?.discard(throughMS:through)
             }
             guard end > first else { continue }
             var out = first == block.first ? block.data : Array(block.data.dropFirst((first-block.first)*2))
             var starts = [Int]()
             var replaced = [Range<Int>]()
-            for span in words?.masks ?? scan?.pending ?? nemo?.masks ?? [] {
+            for span in words?.masks ?? scan?.pending ?? detector?.masks ?? [] {
                 let a = origin + span.startMS*framesPerMS
                 let b = min(decodedThrough,origin + span.endMS*framesPerMS)
                 let lower = max(first,a), upper = min(end,b)

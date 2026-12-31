@@ -10,6 +10,8 @@ Research reports give local paths relative to the checkout root. In reports with
 
 Recordings, rendered audio, private listening pages and many intermediate logs stay on the research Mac. A fresh checkout cannot start these demos by itself. The launcher links below open the source code on GitHub. Run them from a checkout that has the required data.
 
+For the current **TinyASR · 3 s** setting, use [Cutline Pods](../podcasts/README.md#choosing-a-setting) and the [playback results](PODCAST_PLAYBACK.md). The older listening pages below compare earlier detectors at shorter delays.
+
 ## Dashboard
 
 Start [monitor_podcast.command](../scripts/monitor_podcast.command) on port 8767. Try `/#tradeoffs` for coverage versus interruptions, `/#choices` for phone results or `/#training-run` for the depth comparison. Other sections include `/#playback`, `/#archive`, `/#ideas`, `/#iphone`, `/#models` and `/#spelling`.

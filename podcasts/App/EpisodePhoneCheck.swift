@@ -13,12 +13,30 @@ import UIKit
     }
     struct Report:Encodable {
         let version:String
+        var selection:Selection?
         var streams = [String:FullEpisodeCheck.Result]()
         var transport = [Mark]()
         var error:String?
     }
 
-    static func run(_ id:UUID) async {
+    // Return only the active settings. No library, recording, title or transcript.
+    struct Selection:Encodable {
+        let build,detector,sound:String
+        let lookaheadMS:Int
+    }
+
+    private static func selection(_ audio:Playback) -> Selection {
+        Selection(build:Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "",
+                  detector:audio.preferredEngine.rawValue,sound:audio.episodeMode.rawValue,
+                  lookaheadMS:audio.lookahead.rawValue)
+    }
+
+    static func settings(_ id:UUID,listener:Playback) {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("CutlineSettings-\(id.uuidString).json")
+        try? JSONEncoder().encode(selection(listener)).write(to:file,options:.atomic)
+    }
+
+    static func run(_ id:UUID,listener:Playback? = nil) async {
         let idle = UIApplication.shared.isIdleTimerDisabled
         UIApplication.shared.isIdleTimerDisabled = true
         defer { UIApplication.shared.isIdleTimerDisabled = idle }
@@ -32,6 +50,22 @@ import UIKit
         }
         do {
             let url = QueueItem.podcastMix.mediaURL
+            // This path uses the public listener's real-speech sample only.
+            // The larger research suite below needs separate opt-in fixtures.
+            if let listener {
+                report.selection = selection(listener)
+                guard FilterEngine.tinyAvailable,QueueItem.hasPodcastMix else {
+                    throw PodError.invalid("The TinyASR model or bundled podcast sample is missing.")
+                }
+                for delay in [EpisodeLookahead.threeSeconds,.twoSeconds] {
+                    report.streams["tiny-\(delay.rawValue)"] = try await FullEpisodeCheck.measure(url,changes:[(0,.tiny,delay)])
+                }
+                report.streams["staged-500"] = try await FullEpisodeCheck.measure(url,changes:[(0,.nemotron,.ms500)])
+                let player = Playback(library:Library(file:temp),silentCheck:true)
+                defer { player.stop() }
+                try await transport(player,tiny:true) { report.transport.append($0) }
+                return
+            }
             guard let study = DetectorStudy.shared,study.rows.map(\.best) == [156,602,741] else {
                 throw PodError.invalid("The detector guide is missing.")
             }
@@ -52,7 +86,7 @@ import UIKit
         } catch { report.error = error.localizedDescription }
     }
 
-    private static func transport(_ audio:Playback,save:(Mark)->Void) async throws {
+    private static func transport(_ audio:Playback,tiny:Bool = false,save:(Mark)->Void) async throws {
         func verify(_ condition:Bool,_ text:String) throws {
             guard condition else { throw PodError.invalid(text) }
         }
@@ -77,9 +111,51 @@ import UIKit
             }
         }
 
+        try verify(audio.mode == .bleep,"Filtering was off on a fresh launch.")
+        if tiny {
+            try verify(audio.preferredEngine == .tiny && audio.lookahead == .threeSeconds,
+                       "Unexpected podcast default.")
+            try verify(audio.availableLookaheads == [.twoSeconds,.threeSeconds],"Invalid TinyASR choices.")
+            audio.demo()
+            try await observe("start",.tiny,.threeSeconds,from:0,until:0.25)
+            audio.setLookahead(.twoSeconds)
+            try await observe("short preview",.tiny,.twoSeconds,from:audio.position)
+            audio.choose(.nemotron)
+            try await observe("switch to Nemotron",.nemotron,.ms500,from:audio.position)
+            audio.choose(.tiny)
+            try await observe("restore preview",.tiny,.twoSeconds,from:audio.position)
+            audio.pause()
+            let paused = audio.position
+            audio.setLookahead(.threeSeconds)
+            audio.select(.mute)
+            audio.changeSpeed(2)
+            try verify(!audio.engaged && audio.position == paused,"Changing a paused filter moved playback.")
+            audio.resume()
+            try await observe("resume at 2x",.tiny,.threeSeconds,from:paused,until:paused+0.4)
+            try verify(audio.applied?.mode == .mute && audio.speed == 2,"Mute or speed wasn’t applied.")
+            audio.seek(32.75)
+            try await observe("seek",.tiny,.threeSeconds,from:32.75,until:33.1)
+            audio.setBackground(true)
+            try await observe("background policy",.tiny,.threeSeconds,from:audio.position,until:audio.position+0.6)
+            audio.setBackground(false)
+            audio.select(.bleep)
+            try await observe("foreground",.tiny,.threeSeconds,from:audio.position,until:audio.position+0.4)
+            audio.changeSpeed(1)
+            audio.seek(49.1)
+            try await observe("end seek",.tiny,.threeSeconds,from:49.1)
+            let deadline = ProcessInfo.processInfo.systemUptime+8
+            while audio.engaged && ProcessInfo.processInfo.systemUptime < deadline {
+                try await Task.sleep(for:.milliseconds(100))
+            }
+            try verify(audio.issue == nil && !audio.engaged && abs(audio.position-50.97)<0.002,
+                       "The sample did not finish at its original duration.")
+            save(Mark(action:"finished",detector:audio.preferredEngine.rawValue,
+                      lookaheadMS:audio.lookahead.rawValue,position:audio.position,seconds:0))
+            return
+        }
         await audio.refreshSpeech()
         try verify(audio.speechReady == true,"Apple Speech isn’t ready.")
-        try verify(audio.mode == .bleep,"Filtering was off on a fresh launch.")
+        audio.choose(.nemotron)
         audio.start(.podcastMix,at:8)
         try await observe("start",.nemotron,.ms500,from:8,until:8.6)
         audio.choose(.speech)

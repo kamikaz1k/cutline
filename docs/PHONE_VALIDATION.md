@@ -1,10 +1,12 @@
 # Which model should I use in Cutline Pods?
 
-29 December 2026 · [Private dashboard](LOCAL_DEMOS.md#dashboard) · [Listen blind](LOCAL_DEMOS.md#blind-listening) · [Plan and limits](EARLYBIRD_DISTILL_PROTOCOL.md) · [Device checks](../podcasts/Tuned.md#on-the-iphone-17-pro) · [Previous benchmark](CADENCE20.md)
+Earlier validation, 29 December 2026 · [Private dashboard](LOCAL_DEMOS.md#dashboard) · [Listen blind](LOCAL_DEMOS.md#blind-listening) · [Plan and limits](EARLYBIRD_DISTILL_PROTOCOL.md) · [Device checks](../podcasts/Tuned.md#on-the-iphone-17-pro) · [Previous benchmark](CADENCE20.md)
 
 ## Which setting to use
 
-For podcasts, **start with Nemotron at 500 ms**. This is the original detector with two acoustic checks and a spelling fallback. It catches the most words on the main benchmark, leaves far fewer completely untouched and has the fastest measured iPhone scan. If unnecessary mutes spoil the show, **try Tuned 20 ms at 500 ms** on the same passage. For a shorter preview, choose **Tuned at 250 ms**. Leave 100 ms for testing. In Cutline Pods, use **Discover → Detector results**, apply a setting and replay a passage after the change reaches the playhead.
+**For recorded podcasts use [TinyASR · 3 s · Bleep](PODCAST_PLAYBACK.md)** in Build 12. It covered 105 of 116 marked words with the first sound allowed and touched 4 of 120 clean clips in the Mac player. The earlier Nemotron default covered 89 and touched 9 on the same mix. On an existing phone, open **Settings → Advanced** to choose TinyASR. [Install the recommended build](../podcasts/README.md#prepare-a-mac) if that option is missing.
+
+**For half a second or less**, use Nemotron at 500 ms or Tuned 20 ms at 250 ms. Coverage at 100 ms is still low. This report compares the shorter settings available before TinyASR joined the app. Its 938-word study and proposed modes use different scoring from the [Build 12 playback test](PODCAST_PLAYBACK.md#what-the-numbers-mean).
 
 <!-- listener priorities begin -->
 ### Catch more words or have fewer interruptions?

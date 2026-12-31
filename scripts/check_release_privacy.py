@@ -31,7 +31,7 @@ RESTRICTED = re.compile(
     r"local\.xcconfig|device\.local|\.cache|\.hf|\.huggingface|xcuserdata)(?:/|$)|"
     r"\.(?:mp[34]|webm|wav|flac|caf|aiff|aac|m4a|ogg|opus|pcm|mov|local|mobileprovision|"
     r"p8|pfx|keychain|key|pem|p12|cer|zip|tar|zst|gz|pt|pth|np[yz]|bin|sqlite3?|db|"
-    r"mlmodel|onnx|ckpt|safetensors|pkl|ipa|log|ses)$"
+    r"mlmodel|onnx|tzf|ckpt|safetensors|pkl|ipa|log|ses)$"
 )
 GENERATED = {
     "artifacts/detection/depth/w4/comparison.csv",

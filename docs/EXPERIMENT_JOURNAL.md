@@ -398,3 +398,9 @@ Started [E01](PHONE_VALIDATION.md) with the existing contenders and locked input
 **Artifacts retained:**
 
 **Decision and next experiment:**
+
+### 2026-12-30 — E18 · Cutline Pods Build 12
+
+We chose **TinyASR with a 3 s preview and Bleep for prerecorded podcasts**. The [same-player comparison](PODCAST_PLAYBACK.md) covered 105/116 words with the first sound allowed and 102/116 in full. It touched 4/120 clean clips. The earlier Nemotron 500 ms setting covered 89/116 with allowance and touched 9. At equal preview, Nemotron covered 108 but removed 356.04 s of audio against 99.40 s. This is a playback decision. Keep the 100, 250 and 500 ms live benchmarks unchanged.
+
+The [iPhone check](../podcasts/README.md#build-12-with-tinyasr) covered eight whole words on the 50.97 s listening sample with no cuts on its four clean clips. All ten transport checks passed. Measure sustained listening, power and misses on unfamiliar shows before drawing broader conclusions.

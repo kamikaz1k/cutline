@@ -9,8 +9,17 @@ enum EpisodeLookahead: Int, CaseIterable, Sendable {
 }
 
 extension FilterEngine {
+    static var tinyAvailable:Bool {
+        #if canImport(TinyASRNative)
+        return TinyASRModel.bundled
+        #else
+        return false
+        #endif
+    }
+
     var recommendedLookahead:EpisodeLookahead {
         switch self {
+        case .tiny: return .threeSeconds
         case .nemotron: return .ms500
         case .rapid: return .ms250
         case .speech,.compact: return .twoSeconds
@@ -18,7 +27,8 @@ extension FilterEngine {
     }
 
     var availableLookaheads:[EpisodeLookahead] {
-        self == .rapid ? EpisodeLookahead.tuned : EpisodeLookahead.allCases
+        if self == .tiny { return [.twoSeconds,.threeSeconds] }
+        return self == .rapid ? EpisodeLookahead.tuned : EpisodeLookahead.allCases
     }
 
     static func saved(in prefs:UserDefaults?) -> Self? {
@@ -66,14 +76,15 @@ struct EpisodeFilter:Equatable, Sendable {
     let lookahead:EpisodeLookahead
     let mode:SoundMode
 
-    static let podcastDefault = Self(engine:.nemotron,lookahead:FilterEngine.nemotron.recommendedLookahead,mode:.bleep)
+    static let podcastDefault = Self(engine:.tiny,lookahead:FilterEngine.tiny.recommendedLookahead,mode:.bleep)
 
     // A nil store models a fresh install for the silent playback and UI checks.
-    static func restored(from prefs:UserDefaults?,nemotron:Bool,tuned:Bool,compact:Bool = true) -> Self {
+    static func restored(from prefs:UserDefaults?,nemotron:Bool,tuned:Bool,compact:Bool = true,tiny:Bool = false) -> Self {
         var engine = FilterEngine.saved(in:prefs) ?? podcastDefault.engine
-        if engine == .compact && !compact { engine = nemotron ? .nemotron : .speech }
+        if engine == .tiny && !tiny { engine = nemotron ? .nemotron : .speech }
+        if engine == .compact && !compact { engine = tiny ? .tiny : (nemotron ? .nemotron : .speech) }
         if (engine == .nemotron && !nemotron) || (engine == .rapid && !tuned) {
-            engine = .speech
+            engine = tiny ? .tiny : .speech
         }
         let sound = SoundMode(rawValue:prefs?.string(forKey:"podcast.sound") ?? "")
         return Self(engine:engine,lookahead:DetectorLookaheads(from:prefs)[engine],mode:sound ?? podcastDefault.mode)
@@ -87,14 +98,17 @@ struct DetectorAvailability {
     let tuned:Bool
     let speech:Bool?
     let compact:Bool
+    var tiny = false
 
     var background:FilterEngine? {
         if speech == true { return .speech }
+        if tiny { return .tiny }
         return compact ? .compact : nil
     }
 
     var engines:[FilterEngine] {
         var choices:[FilterEngine] = []
+        if tiny { choices.append(.tiny) }
         if nemotron { choices.append(.nemotron) }
         if tuned { choices.append(.rapid) }
         if speech != false { choices.append(.speech) }
@@ -104,6 +118,7 @@ struct DetectorAvailability {
 
     func resolve(_ preferred:FilterEngine,backgrounded:Bool) -> FilterEngine? {
         if backgrounded {
+            if preferred == .tiny && tiny { return .tiny }
             if preferred == .compact && compact { return .compact }
             return background
         }
@@ -255,6 +270,9 @@ actor EpisodeWorker {
     private var nextFrame = 0
     private var nemotron:NemoMetal?
     private var rapid:NemoRapid?
+    #if canImport(TinyASRNative)
+    private var tiny:TinyASRModel?
+    #endif
     private var compact:SpeechModels?
     nonisolated let remote: RangedAudio?
 
@@ -276,7 +294,27 @@ actor EpisodeWorker {
             if filter.engine != .nemotron { nemotron = nil }
             if filter.engine != .rapid { rapid = nil }
             if filter.engine != .compact { compact = nil }
+            #if canImport(TinyASRNative)
+            if filter.engine != .tiny { tiny = nil }
+            #endif
+            let tinyScan:(any EpisodeDetector)?
+            if filter.engine == .tiny {
+                #if canImport(TinyASRNative)
+                guard let folder = Bundle.main.resourceURL,TinyASRModel.bundled else {
+                    throw PodError.invalid("The TinyASR speech files are missing.")
+                }
+                if tiny == nil { tiny = try TinyASRModel(folder:folder) }
+                guard let tiny else { throw PodError.invalid("TinyASR couldn’t start.") }
+                let resumeMS = EpisodeStream.warmupMS(source:source,fromFrame:frame)
+                tinyScan = try TinyEpisodeScan(model:tiny,lookahead:filter.lookahead,resumeMS:resumeMS)
+                #else
+                throw PodError.invalid("TinyASR isn’t included in this build.")
+                #endif
+            } else {
+                tinyScan = nil
+            }
             switch filter.engine {
+            case .tiny: break
             case .rapid:
                 if rapid == nil {
                     guard let folder = Bundle.main.resourceURL,NemoRapid.bundled else {
@@ -300,7 +338,7 @@ actor EpisodeWorker {
             }
             try Task.checkCancellation()
             reader = try EpisodeStream(source:source,filter:filter,fromFrame:frame,models:compact,
-                                       nemotron:nemotron,rapid:rapid,cancelled:{Task.isCancelled})
+                                       nemotron:nemotron,rapid:rapid,tinyScan:tinyScan,cancelled:{Task.isCancelled})
         }
         guard let stream = reader else { throw PodError.invalid("Couldn’t prepare the episode filter.") }
         // A cancelled SpeechAnalyzer may still be finishing on another executor.

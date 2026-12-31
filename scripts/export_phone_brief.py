@@ -1,7 +1,6 @@
-"""Export the one-page print companion to docs/PHONE_VALIDATION.md."""
-
+"""Render the public, one-page Cutline listening guide from aggregate playback data."""
 import argparse
-import json
+import csv
 from io import BytesIO
 from pathlib import Path
 
@@ -9,174 +8,110 @@ from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 
-from scripts import listening_burden
-from scripts import phone_tradeoffs as chart
-
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "artifacts/detection/student/phone.json"
+SOURCE = ROOT / "docs/podcast-playback.csv"
 DEST = ROOT / "output/pdf/cutline-listening-choices.pdf"
+INK, GREEN, DIM, LINE = "#102e29", "#006750", "#465f58", "#cedbd4"
+MINT, LIME, ORANGE, RUST = "#a4efd3", "#d5fb98", "#ff8658", "#a73f1e"
+DETAILS = "https://github.com/kamikaz1k/cutline/blob/master/docs/PODCAST_PLAYBACK.md"
+SETUP = "https://github.com/kamikaz1k/cutline/blob/master/podcasts/README.md#prepare-a-mac"
 
 
-def render(data):
-    rows = chart.rows(data)
-    chart.priorities(data, rows)
-    a, b, c = rows[:3]
-    d, e = (r for r in rows if r.method == "rapid" and r.ms < 500)
-    pair = data["paired"]["old-500-app"]["staged-rapid"]
-    output = BytesIO()
-    page = canvas.Canvas(output, pagesize=letter, invariant=True, pageCompression=1)
-    page.setTitle("Cutline Pods | Choosing a listening mode")
+def render(rows):
+    mac, phone = rows[:3], rows[3:]
+    expected = [("TinyASR", "3000"), ("Nemotron", "500"), ("Nemotron", "3000"),
+                ("TinyASR", "3000"), ("TinyASR", "2000"), ("Nemotron", "500")]
+    assert [(r["detector"], r["lookahead_ms"]) for r in rows] == expected
+    assert [(r["platform"], r["targets"], r["clean_clips"]) for r in rows] == (
+        [("M1 Max", "116", "120")] * 3 + [("iPhone 17 Pro", "8", "4")] * 3)
+    hits = [int(r["first_sound_allowed"]) for r in mac]
+    touch = [int(r["clean_touched"]) for r in mac]
+    assert hits == [105, 89, 108] and touch == [4, 9, 37], "Review the editorial claims"
+    out = BytesIO()
+    page = canvas.Canvas(out, pagesize=letter, invariant=True, pageCompression=1)
+    page.setTitle("Cutline Pods | Choosing a podcast filter")
     page.setAuthor("Cutline research")
-    page.setSubject("Original Nemotron, Tuned and Earlybird at three preview lengths")
-    page.setCreator("Cutline validation report")
-    scale = letter[0] / 1110
-    page.scale(scale, scale)
-    height = letter[1] / scale
-    y0 = 0
+    page.setSubject("TinyASR and Nemotron in the Build 12 podcast player")
+    page.setCreator("Cutline listening guide")
 
     def rect(x, y, w, h, color, radius=0):
         page.setFillColor(HexColor(color))
-        page.roundRect(x, height - y0 - y - h, w, h, radius, stroke=0, fill=1)
+        page.roundRect(x, 792-y-h, w, h, radius, fill=1, stroke=0)
 
-    def text(x, y, s, size, color=chart.INK, bold=False, align="start"):
-        style = "Helvetica-Bold" if bold else "Helvetica"
+    def txt(x, y, s, size=11, color=INK, font="Helvetica", right=False, limit=572):
+        page.setFont(font, size)
         page.setFillColor(HexColor(color))
-        page.setFont(style, size)
-        width = page.stringWidth(s, style, size)
-        start = x - width if align == "end" else x
-        if start < 0 or start + width > chart.WIDTH or y0 + y > height:
-            raise ValueError(f"Off page: {s}")
-        page.drawString(start, height - y0 - y, s)
+        width = page.stringWidth(s, font, size)
+        origin = x-width if right else x
+        if origin < 36 or origin+width > limit+.1 or y>766:
+            raise ValueError(f"Outside text bounds at {origin+width}: {s}")
+        page.drawString(origin, 792-y, s)
 
-    page.translate(35, 0)
-    ink, dim, green = chart.INK, chart.DIM, chart.GREEN
-    rect(32, 49, 26, 6, green, 2)
-    text(70, 60, "CUTLINE  /  PODCAST PLAYBACK", 17, ink, True)
-    text(1008, 60, "IPHONE 17 PRO     /     29 DEC 2026", 16, dim, True, "end")
-    text(32, 124, "Choosing a listening mode", 49, ink, True)
-    text(
-        32,
-        162,
-        "Keep a 500 ms preview for podcasts. Choose which mistake bothers you more.",
-        23,
-        dim,
-    )
-    rect(32, 194, 976, 178, ink, 14)
-    rect(509, 217, 1, 130, "#476560")
-    for x, label, choice, line1, line2 in (
-        (
-            59,
-            "SAFE   /   ORIGINAL NEMOTRON",
-            "Catch more words",
-            f"{a.hits} of {a.n} muted in time. {a.open} left untouched.",
-            "Start here for coverage and scan speed.",
-        ),
-        (
-            539,
-            "ACCURATE   /   TUNED 20 MS",
-            "Fewer interruptions",
-            f"{b.extra} extra alerts in {b.hours:.2f} hours versus {a.extra} for Original.",
-            f"The tradeoff is {b.open} words left untouched.",
-        ),
-    ):
-        text(x, 233, label, 16, "#c8f787", True)
-        text(x, 274, choice, 30, "#ffffff", True)
-        text(x, 310, line1, 20, "#e0eded")
-        text(x, 338, line2, 20, "#e0eded")
-    text(
-        32,
-        404,
-        "Both detectors are in the app. These labels are proposals. Fewer alerts alone cannot establish overall accuracy.",
-        18,
-        dim,
-    )
-    y0 = 418
-    chart.chart(rows, rect, text)
-    y0 = 0
-    if len(rows) == 10:
-        first, second = (
-            data["cells"]["long-500-app"][r.method]["unrelated"] for r in (a, b)
-        )
-        text(
-            32,
-            1253,
-            f"The first sound can pass. At 500 ms, Original alone caught {pair['gains']} words and Tuned alone caught {pair['losses']}.",
-            20,
-        )
-        text(
-            32,
-            1281,
-            f"Cuts outside marked words fell from {first['cuts']} to {second['cuts']}. Switching to Tuned avoided {first['unique']} gaps and added {second['unique']} elsewhere.",
-            20,
-        )
-        text(
-            32,
-            1309,
-            "“Over alert limit” uses separate tests of ordinary speech and soundalikes. Neither Earlybird ran on the phone.",
-            20,
-        )
-    else:
-        text(32, 1126, "What the numbers mean", 27, ink, True)
-        text(
-            32,
-            1156,
-            f"The opening sound can pass. Both models caught {a.hits - pair['gains']} words in time, Original alone caught {pair['gains']},",
-            20,
-        )
-        text(
-            32,
-            1183,
-            f"and Tuned alone caught {pair['losses']}. Alert counts come from separate conversations with four speaker pairs.",
-            20,
-        )
-        text(
-            32,
-            1210,
-            "Several alerts can produce one audible interruption. The difference may be smaller on another show.",
-            20,
-        )
-        text(32, 1249, "Why keep the longer preview?", 23, ink, True)
-        text(
-            32,
-            1282,
-            f"At 250 ms, Tuned caught {b.hits - d.hits} fewer words than at 500 ms. At 100 ms it missed {e.n - e.hits} deadlines. Earlybird",
-            20,
-        )
-        text(
-            32,
-            1309,
-            f"is compact at 24.3 MB. At 500 ms, Tuned caught {b.hits - c.hits} more words and raised {c.extra - b.extra} fewer extra alerts.",
-            20,
-        )
-    rect(32, 1340, 976, 1, chart.LINE)
-    text(
-        32,
-        1376,
-        "Source   /   Cutline phone validation, app timing and both original alert limits",
-        17,
-        dim,
-    )
-    text(1008, 1376, "READ REPORT", 17, green, True, "end")
-    page.linkURL(
-        "https://github.com/kamikaz1k/cutline/blob/master/docs/PHONE_VALIDATION.md",
-        (831, height - 1388, 1008, height - 1355),
-        relative=1,
-        thickness=0,
-    )
+    def title(y, label):
+        txt(40, y, label, 21, INK, "Times-Bold")
+
+    bold = "Helvetica-Bold"
+    rect(0, 0, 612, 792, "#fbfaf5")
+    for i, h in enumerate((7, 13, 19, 10)):
+        rect(40+i*5, 43-h/2, 3, h, GREEN, 1.5)
+    rect(60, 41.5, 7, 3, RUST, 1)
+    txt(75, 47, "CUTLINE PODS", 11, GREEN, bold)
+    txt(572, 47, "LISTENING GUIDE    /    BUILD 12", 9, DIM, bold, True)
+    rect(40, 61, 532, 1, INK)
+    txt(40, 106, "Choosing a podcast filter", 37, INK, "Times-Bold")
+    rect(40, 128, 532, 111, INK, 9)
+    txt(57, 151, "FOR RECORDED PODCASTS", 9, MINT, bold)
+    txt(57, 183, "TinyASR", 27, "#ffffff", bold)
+    txt(185, 183, "3 seconds  /  Bleep", 17, LIME, bold)
+    txt(57, 207, "The player reads ahead in the episode to place cuts around individual words.", 11.6, "#ffffff")
+    txt(57, 223, "Three seconds describes the preview. Playback can start while the scan continues.", 11.6, "#ffffff")
+    title(277, "Which edits would you hear?")
+    txt(572, 277, "19 MIN 17 S MIX    /    MAC M1 MAX", 9, DIM, bold, True)
+    txt(40, 300, "All three settings processed the same recording. The first sound of a word could pass.", 11.3, DIM)
+    for x, label in [(40,"Detector and preview"), (217,"Words covered"), (355,"Clean clips hit"), (484,"Clean audio lost")]:
+        txt(x, 329, label, 10, DIM, bold)
+    for i, (r, name) in enumerate(zip(mac, ["TinyASR   /   3 s", "Nemotron   /   500 ms", "Nemotron   /   3 s"])):
+        y = 356 + 38*i
+        if not i:
+            rect(33, y-18, 546, 32, "#dff1e4", 4)
+        else:
+            rect(40, y+16, 532, .65, LINE)
+        txt(40, y+2, name, 11.6, GREEN if not i else INK, bold if not i else "Helvetica")
+        for x, count, total, color in [(217,hits[i],116,GREEN),(355,touch[i],120,RUST)]:
+            rect(x, y-5, 59, 6.5, "#c5d6cc", 2)
+            rect(x, y-5, 59*count/total, 6.5, color, min(2,29*count/total))
+            txt(x+118, y+2, f"{count} / {total}", 10.8, color, bold, True)
+        txt(563, y+2, f"{int(r['clean_cut_ms'])/1000:.2f} s", 11.5, INK, bold, True)
+    txt(40, 472, "TinyASR hid 102 whole words. It covered 16 more words than the 500 ms setting when the", 11.1)
+    txt(40, 488, "first sound could pass. At 3 s, Nemotron covered three more than TinyASR but cut into", 11.1)
+    txt(40, 504, "33 more clean clips. Even a brief overlap counted. Both models can miss explicit words.", 11.1)
+    title(544, "A separate iPhone 17 Pro check")
+    txt(572, 544, "50.97 S SAMPLE", 9, DIM, bold, True)
+    first = phone[0]
+    assert first["whole"] == "8" and first["clean_touched"] == "0"
+    txt(40, 566, f"TinyASR covered all eight words and left all four clean clips intact. It scanned the sample in {first['scan_s']} s.", 11)
+    txt(40, 582, "This small local test checks playback on the phone. Results will vary across shows and speakers.", 11, DIM)
+    rect(40, 605, 532, .8, LINE)
+    title(636, "Try the same passage twice")
+    txt(40, 659, "In Settings > Advanced, pick TinyASR at 3 s. Choose Bleep or Mute for the language filter.", 11)
+    txt(40, 675, "Switch to Nemotron at 500 ms, let the queued audio play, then rewind 15 seconds to compare.", 11)
+    txt(40, 697, "TinyASR requires the model pack. Only direct podcast audio is filtered. Spotify and YouTube play as is.", 10.4, DIM)
+    rect(40, 722, 532, 1, INK)
+    txt(40, 746, "SOURCE   /   CUTLINE PLAYER TESTS", 8.8, DIM, bold)
+    for x, label, url in [(454,"FULL RESULTS",DETAILS),(572,"IPHONE SETUP",SETUP)]:
+        txt(x, 746, label, 9, GREEN, bold, True)
+        page.linkURL(url, (x-89, 35, x+1, 61), thickness=0)
     page.showPage()
     page.save()
-    return output.getvalue()
+    return out.getvalue()
 
 
 def main(check=False):
-    data = json.loads(SOURCE.read_text())
-    listening_burden.attach(SOURCE.parent, data)
-    pdf = render(data)
+    with SOURCE.open(encoding="utf-8") as handle:
+        pdf = render(list(csv.DictReader(handle)))
     if check:
         if not DEST.exists() or DEST.read_bytes() != pdf:
-            raise ValueError(
-                "Regenerate the listening brief with the same ReportLab version"
-            )
+            raise ValueError("Regenerate the listening brief with the same ReportLab version")
     else:
         DEST.parent.mkdir(parents=True, exist_ok=True)
         DEST.write_bytes(pdf)

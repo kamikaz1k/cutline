@@ -5,8 +5,22 @@ import Foundation
         do {
             let args = CommandLine.arguments
             let file = URL(fileURLWithPath:args[1])
+            if args[2] == "--tiny-seek" {
+                // Seek positions are supplied by the test driver. The player
+                // only receives a start time and the normal playback request.
+                var results = [FullEpisodeCheck.Result]()
+                for value in args.dropFirst(3) {
+                    guard let offset = Double(value),offset.isFinite,offset >= 0 else {
+                        throw PodError.invalid("Invalid seek request.")
+                    }
+                    results.append(try await FullEpisodeCheck.measure(file,from:offset,
+                                   changes:[(0,.tiny,.threeSeconds)],stopAfter:1.6))
+                }
+                print(String(decoding:try JSONEncoder().encode(results),as:UTF8.self))
+                return
+            }
             if let url = URL(string:args[2]),url.host == "127.0.0.1" {
-                try await remote(file,url:url,seconds:Double(args[3])!)
+                try await remote(file,url:url,seconds:Double(args[3])!,tiny:args.contains("--tinyasr"))
                 return
             }
             var changes = FullEpisodeCheck.switches
@@ -26,7 +40,7 @@ import Foundation
 
     // A loopback publisher supplies real byte ranges. Compare the output to a
     // separate local decoder, including after every handoff and near EOF.
-    static func remote(_ file:URL,url:URL,seconds:Double) async throws {
+    static func remote(_ file:URL,url:URL,seconds:Double,tiny:Bool = false) async throws {
         let clock = ContinuousClock.now
         let local = try EpisodeSource(url:file,backing:nil,from:0,estimate:seconds)
         let player = EpisodeWorker(url:url,from:0,estimate:seconds)
@@ -41,6 +55,13 @@ import Foundation
             schedule.append((seconds*0.75,.speech,.twoSeconds))
         }
         schedule.append((seconds-14,.nemotron,.twoSeconds))
+        if tiny {
+            // Switch at awkward edges and again just before the final word.
+            schedule = [(0,.tiny,.threeSeconds),(12.3,.tiny,.twoSeconds),
+                        (31.15,.tiny,.threeSeconds),(47.8,.tiny,.twoSeconds),
+                        (seconds/2,.tiny,.threeSeconds),(seconds-12,.tiny,.twoSeconds),
+                        (seconds-3,.tiny,.threeSeconds)]
+        }
         while true {
             let time = Double(frame)/Double(rate)
             if changes < schedule.count,time >= schedule[changes].0 { changes += 1 }

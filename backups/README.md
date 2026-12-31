@@ -2,6 +2,8 @@
 
 Start with a checkout of the [research code](https://github.com/kamikaz1k/cutline). Use Python 3.11 or 3.12 and run the commands from the project root. The [Space](https://huggingface.co/spaces/kamikaz1k/cutline) and [offline page](../output/cutline-huggingface/space/index.html) show the timing comparison without needing any of the large files.
 
+**For the app**, use the [public player setup](../podcasts/README.md#prepare-a-mac). The TinyASR pack and Silero VAD come from [Telegram](https://huggingface.co/TelegramMessenger/TinyASR). The two Nemotron exports come from [Cutline Pods](https://huggingface.co/kamikaz1k/cutline-pods). The private archives below are only for research recovery.
+
 ## What is stored where
 
 | Group | Contents | Files | Size, decimal GB | Source |

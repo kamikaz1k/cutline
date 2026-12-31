@@ -1,5 +1,7 @@
 # Cutline for iPhone
 
+For the current **TinyASR · 3 s** podcast player, see [Cutline Pods](../podcasts/README.md#prepare-a-mac) and [the listening comparison](../docs/PODCAST_PLAYBACK.md). This guide covers the earlier experiment.
+
 Cutline compares the original and filtered versions of a local audio file. The project includes the trained Core ML model, its analysis matrices and a synthetic example. The app runs offline. **Both versions contain explicit language.** This is a listening experiment with frequent misses.
 
 ## Run

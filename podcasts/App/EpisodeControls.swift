@@ -58,6 +58,7 @@ struct LookaheadSuggestion:View {
 
     private var reason:String {
         switch audio.preferredEngine {
+        case .tiny: return "TinyASR checks the next 3 seconds of the episode before you hear them."
         case .nemotron: return "500 ms gives Nemotron time to check sound and spelling."
         case .rapid: return "250 ms is a good starting point for testing shorter delays."
         case .speech: return "2 s gives Apple Speech time to finish more words before playback."
@@ -148,7 +149,7 @@ struct EpisodeControls:View {
         .alert("How lookahead works",isPresented:$explaining) {
             Button("Got it",role:.cancel) {}
         } message: {
-            Text("Lookahead is how far into a podcast each detector can listen before a cut. Your choice is saved separately for each detector.\n\nStart with Nemotron at 500 ms. Tuned checks sounds every 20 ms and starts at 250 ms of lookahead. Apple Speech starts at 2 s so it can read ahead. Its transcript is available here during playback.\n\nAlready filtered audio plays first when you switch. \(audio.backgroundExplanation)")
+            Text("Lookahead is how far into a podcast each detector can listen before a cut. Your choice is saved separately for each detector.\n\n\(audio.availability.tiny ? "TinyASR reads 3 seconds ahead for podcasts. " : "")For shorter previews, try Nemotron at 500 ms or Tuned at 250 ms. Apple Speech starts at 2 s and can show a live transcript.\n\nAlready filtered audio plays first when you switch. \(audio.backgroundExplanation)")
         }
     }
 

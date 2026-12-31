@@ -1,5 +1,7 @@
 # Checking every 20 ms with Nemotron
 
+> **Earlier experiment.** See [Build 12 playback results](PODCAST_PLAYBACK.md) for the current TinyASR recommendation. The settings below belong to this study.
+
 December 28–29, 2026 · [Read the story](CUTLINE_STORY.md) · [Read on your phone](LOCAL_DEMOS.md#cadence) · [Listen privately](LOCAL_DEMOS.md#cadence) · [Dashboard](LOCAL_DEMOS.md#dashboard) · [Tables](CADENCE20_TABLES.md) · [Replay](CADENCE20_REPLAY.md) · [Hugging Face recommendation](HUGGING_FACE.md)
 
 **Keep the 20 ms detector as the 100 ms research candidate.** It gained 54 timely mutes on isolated podcast clips and another comparison on 116 of those same words also favored it. It still failed on 782 of 938 targets. At 250 ms there is a quality tradeoff worth listening to. At 500 ms keep the staged system. Leave the player defaults alone.

@@ -1,5 +1,7 @@
 # Cutline · how quickly can we recognize the right words?
 
+> **Earlier experiment.** See [Build 12 playback results](PODCAST_PLAYBACK.md) for the current TinyASR recommendation. The settings below belong to this study.
+
 [Try a recording](DETECTION.md) · [Measured 500 ms replay](#single-stream-replay-at-500-ms) · [Precision comparison](#did-compression-cost-accuracy) · [Other speech](#transfer-beyond-the-podcast-sample) · [Allowing the first sound](DETECTION_FIRST_SOUND.md) · [Predictive context](LATENCY.md) · [What was frozen](DETECTION_PROTOCOL.md) · [Monitor setup](DETECTION.md#follow-the-measurements) · [Earlier study](PODCAST_RESULTS.md)
 
 Numbered notes give [local file paths](LOCAL_DEMOS.md#research-files) for the original research Mac.

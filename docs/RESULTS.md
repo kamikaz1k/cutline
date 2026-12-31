@@ -1,5 +1,7 @@
 # Prototype results
 
+> **Earlier experiment.** See [Build 12 playback results](PODCAST_PLAYBACK.md) for the current TinyASR recommendation. The settings below belong to this study.
+
 Test host: M1 Max MacBook Pro, macOS 26.5.2. Fixtures used the Samantha macOS
 voice and 16 kHz mono PCM. These are smoke tests, not accuracy validation.
 
